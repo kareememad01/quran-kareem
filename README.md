@@ -6,7 +6,7 @@ An Arabic Quran reader with all 114 surahs, recitation, Arabic site search, sour
 
 ## Privacy
 
-Device location is requested only after pressing the location button. Coordinates are sent to AlAdhan for prayer time calculations and are not stored by this site. Manual city search uses Open-Meteo/GeoNames. Reading bookmarks stay in the visitor’s browser only. GitHub Pages and external content services may log requests under their own privacy policies.
+Device location is requested only after pressing the location button. Coordinates are sent to AlAdhan for prayer time calculations and are not stored by this site. Manual city search uses Open-Meteo/GeoNames. Reading bookmarks stay in the visitor’s browser only. The optional reading reminder (off by default) stores only the browser's notification address and the chosen reminder hour on a free Cloudflare Worker, never reading data; turning it off deletes them. GitHub Pages and external content services may log requests under their own privacy policies.
 
 ## Sources and licenses
 
