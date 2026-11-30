@@ -1,0 +1,19 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="القرآن الكريم مع التلاوة والبحث ومواقيت الصلاة. by Kareem Emad"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><meta name="theme-color" content="#0a6b55"><title>أثر طيّب | قرآن وذكر | by Kareem Emad</title></head><body><p id="status">جارٍ فتح المصحف...</p><noscript>يرجى تفعيل JavaScript لعرض المصحف.</noscript><script src="./content-1.js"></script><script src="./content-2.js"></script><script src="./content-3.js"></script><script>(async()=>{function removeDirection(page){
+const requestStart=page.indexOf('let ll=await A(`https://api.aladhan.com/v1/qibla/');
+if(requestStart<0)throw new Error('Expected legacy prayer section');
+page=page.slice(0,requestStart)+page.slice(page.indexOf('}catch',requestStart));
+const drawStart=page.indexOf(',v!==null&&c.default.createElement("div",{className:"qr-qibla"}');
+const drawEnd=page.indexOf(',c.default.createElement(dl,{title:',drawStart);
+if(drawStart<0||drawEnd<0)throw new Error('Expected legacy direction drawing');
+page=page.slice(0,drawStart)+')'+page.slice(drawEnd);
+page=page.replace(',[v,g]=(0,c.useState)(null)','').replaceAll(',g(null)','');
+const cssStart=page.indexOf('.qr-qibla{');const cssEnd=page.indexOf('}',page.indexOf('.qr-needle span{',cssStart))+1;
+if(cssStart>=0&&cssEnd>cssStart)page=page.slice(0,cssStart)+page.slice(cssEnd);
+page=page.replace(/,c.default.createElement\(Ft,\{href:"https:\/\/aladhan.com\/qibla-api"\},"[^"]+"\)/,'');
+page=page.replaceAll(' واتجاه القبلة','').replaceAll(' والقبلة','').replaceAll('المواقيت والقبلة:','المواقيت:');
+page=page.replace('لا يعمل هذا الموقع كتطبيق دون إنترنت.','يمكن تجهيز المصحف للقراءة دون إنترنت؛ راجع دليل الاستخدام.');
+page=page.replace('n&&c.default.createElement("div",{className:"qr-directory"}', 'c.default.createElement("div",{className:"qr-directory",role:"navigation","aria-label":"اختر السورة"}');
+page=page.replace('c.default.createElement(Tt,{onClick:()=>l(!n)},n?"إغلاق الفهرس":"فهرس السور · ١١٤ سورة")','c.default.createElement("strong",null,"اختر السورة · ١١٤ سورة")');
+return page;
+}
+try{const b=Uint8Array.from(atob(window.__quran_payload),c=>c.charCodeAt(0));const t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();const page=removeDirection(t).replace('</head>','<meta name="referrer" content="strict-origin-when-cross-origin"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><meta name="theme-color" content="#0a6b55"><link rel="stylesheet" href="./design.css?v=21"></head>').replace('</body>','<script src="./content-divisions.js?v=21"><\/script><script src="./design.js?v=31"><\/script><script src="./extras.js?v=35"><\/script><script src="./hadith.js?v=31"><\/script><script src="./reader-tools.js?v=33"><\/script><script src="./install.js?v=34"><\/script><script src="./reminder.js?v=37"><\/script><script src="./counter.js?v=38"><\/script></body>');document.open();document.write(page);document.close()}catch(e){document.getElementById('status').textContent='تعذر فتح الموقع. استخدم متصفحًا حديثًا يدعم DecompressionStream مثل Chrome أو Safari أو Firefox.'}})()</script></body></html>
