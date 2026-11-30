@@ -1,7 +1,7 @@
 /* Offline Quran reader. No audio, location responses or third-party pages are cached. */
 'use strict';
-const CACHE='quran-kareem-offline-v37';
-const FILES=['index.html','content-1.js','content-2.js','content-3.js','content-divisions.js','design.css','design.js','extras.js','hadith.js','reader-tools.js','reader-tools.css','reader-data.js','reader-data-1.js','reader-data-2.js','reader-data-3.js','reader-sources.txt','install.js','reminder.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
+const CACHE='quran-kareem-offline-v38';
+const FILES=['index.html','content-1.js','content-2.js','content-3.js','content-divisions.js','design.css','design.js','extras.js','hadith.js','reader-tools.js','reader-tools.css','reader-data.js','reader-data-1.js','reader-data-2.js','reader-data-3.js','reader-sources.txt','install.js','reminder.js','counter.js','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 const base=new URL('./',self.location.href);
 const core=new Set(FILES.map(p=>new URL(p,base).pathname));
 self.addEventListener('install',event=>{
