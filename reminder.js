@@ -1,4 +1,4 @@
-/* Athar Tayeb v35: gentle welcome-back message and an optional reminder. Adds behaviour only; existing features and saved data are never changed.
+/* Athar Tayeb v36: gentle welcome-back message and an optional reminder. Adds behaviour only; existing features and saved data are never changed.
    Welcome-back works fully on this device. The closed-site reminder is opt-in, off by default, and the site works the same if its server is off. */
 (()=>{
 'use strict';
@@ -20,7 +20,7 @@ async function post(path,sub){const r=await fetch(SERVER+path,{method:'POST',hea
 async function getSub(create){const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s&&create)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(PUB)});return s}
 async function sync(){if(!S.on||!ok()||Notification.permission!=='granted')return;if(Date.now()-S.synced<6*36e5)return;try{const s=await getSub(false);if(!s)return;await post('/sync',s);S.synced=Date.now();save()}catch(e){}}
 const css=document.createElement('style');
-css.textContent='.at-wb{position:fixed;inset-inline:12px;bottom:12px;z-index:9997;max-width:440px;margin-inline:auto;background:#fffdf6;color:#1c2b24;border:1px solid rgba(201,162,74,.7);border-radius:16px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);line-height:1.8}.at-wb{bottom:12px}body:has(#at-install-float) .at-wb{bottom:92px}.at-wb b{display:block;margin-bottom:2px}.at-wb .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.at-wb button,.at-rem-card button{min-height:44px;padding:8px 16px;border-radius:12px;border:0;font:inherit;cursor:pointer}.at-wb .go,.at-rem-card .go{background:#0a6b55;color:#fff;font-weight:700}.at-wb .later,.at-rem-card .alt{background:transparent;color:inherit;border:1px solid rgba(10,107,85,.5)}.at-wb button:focus-visible,.at-rem-card button:focus-visible{outline:3px solid #c9a24a;outline-offset:2px}.at-rem-card{margin:14px 0;padding:16px;border:1px solid rgba(201,162,74,.55);border-radius:16px;line-height:1.9}.at-rem-card b{display:block}.at-rem-card .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.at-rem-card select{min-height:44px;padding:6px 10px;font:inherit;border-radius:10px}.at-rem-msg{margin:6px 0 0;font-size:.95rem}';
+css.textContent='.at-wb{position:fixed;inset-inline:12px;bottom:12px;z-index:9997;max-width:440px;margin-inline:auto;background:#fffdf6;color:#1c2b24;border:1px solid rgba(201,162,74,.7);border-radius:16px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);line-height:1.8}.at-wb{bottom:12px}.at-wb b{display:block;margin-bottom:2px}.at-wb .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.at-wb button,.at-rem-card button{min-height:44px;padding:8px 16px;border-radius:12px;border:0;font:inherit;cursor:pointer}.at-wb .go,.at-rem-card .go{background:#0a6b55;color:#fff;font-weight:700}.at-wb .later,.at-rem-card .alt{background:transparent;color:inherit;border:1px solid rgba(10,107,85,.5)}.at-wb button:focus-visible,.at-rem-card button:focus-visible{outline:3px solid #c9a24a;outline-offset:2px}.at-rem-card{margin:14px 0;padding:16px;border:1px solid rgba(201,162,74,.55);border-radius:16px;line-height:1.9}.at-rem-card b{display:block}.at-rem-card .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.at-rem-card select{min-height:44px;padding:6px 10px;font:inherit;border-radius:10px}.at-rem-msg{margin:6px 0 0;font-size:.95rem}';
 document.head.append(css);
 function plan(){try{const p=JSON.parse(localStorage.getItem('quran.plan.v1'));if(p&&Array.isArray(p.done)&&p.days>p.done.length)return p}catch(e){}return null}
 function mark(){try{const m=JSON.parse(localStorage.getItem('quran.mark.v1'));return m&&m.s&&m.v?m:null}catch(e){return null}}
@@ -37,6 +37,7 @@ function welcome(){
  go.onclick=()=>{w.remove();if(plan()){location.hash='#/khatma'}else if(mark()){const r=document.querySelector('.platform-resume');if(r)r.click()}};
  later.onclick=()=>w.remove();
  row.append(go,later);w.append(t,p,row);document.body.append(w);
+ const fit=()=>{if(!w.isConnected){clearInterval(iv);return}const f=document.getElementById('at-install-float');w.style.bottom=f?(f.offsetHeight+24)+'px':'12px'};const iv=setInterval(fit,600);fit();
 }
 function hoursOpts(sel){for(let h=0;h<24;h++){const o=document.createElement('option');o.value=h;o.textContent=(h%12||12)+':00 '+(h<12?L('ص','AM'):L('م','PM'));sel.append(o)}sel.value=S.hour}
 function card(){
@@ -56,7 +57,7 @@ function card(){
   msg.textContent='';
   if(S.on){btn.disabled=true;try{const s=await getSub(false);if(s){try{await fetch(SERVER+'/unsub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:s.toJSON()})})}catch(e){}await s.unsubscribe()}}catch(e){}S.on=false;save();paint();btn.disabled=false;msg.textContent=L('تم إيقاف التذكير.','Reminder is off.');return}
   if(!ok()){msg.textContent=/iPad|iPhone|iPod/.test(navigator.userAgent)?L('على الآيفون: أضف الموقع إلى الشاشة الرئيسية ثم افتحه من الأيقونة لتفعيل التذكير.','On iPhone: add the site to your Home Screen, then open it from the icon to turn the reminder on.'):L('هذا المتصفح لا يدعم التذكير. جرّب Chrome.','This browser does not support reminders. Try Chrome.');return}
-  btn.disabled=true;
+  btn.disabled=true;msg.textContent=L('جارٍ التفعيل…','Turning on…');
   try{
    const perm=await Notification.requestPermission();
    if(perm!=='granted'){msg.textContent=L('لم يُسمح بالإشعارات. يمكنك السماح بها من إعدادات المتصفح ثم المحاولة مرة أخرى.','Notifications were not allowed. You can allow them in browser settings and try again.');btn.disabled=false;return}
