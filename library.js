@@ -281,7 +281,7 @@ function copy(url,btn){
 }
 
 /* ---------- routing ---------- */
-const ROUTES=[['#/stories','px-stories','stories'],['#/kids','px-kids','kids'],['#/radio','px-radio','radio']];
+const ROUTES=[['#/stories','px-stories','stories'],['#/kids','px-kids','kids'],['#/radio','px-radio','radio'],['#/prophets','px-prophets','prophets']];
 function route(){
  const nav=document.getElementById('platform-navigation'),main=document.querySelector('main.site-card');
  if(!nav||!main||!document.getElementById('site-contact'))return;
@@ -301,7 +301,7 @@ function route(){
   if(sec&&sec.dataset.atScrolled!==location.hash){sec.dataset.atScrolled=location.hash;requestAnimationFrame(()=>sec.scrollIntoView({block:'start',behavior:'instant'}))}
  }else{
   document.querySelectorAll('.qr-enter').forEach(e=>{if(e.dataset.sectionHidden==='true')delete e.dataset.sectionHidden});
-  if(document.body.dataset.page!=='mushaf'&&['stories','kids','radio'].includes(document.body.dataset.page)){
+  if(document.body.dataset.page!=='mushaf'&&['stories','kids','radio','prophets'].includes(document.body.dataset.page)){
    hide('.qr-site-search',false);hide('.qr-sources',false);document.body.dataset.page='mushaf';
   }
   for(const [,id] of ROUTES){const sec=document.getElementById(id);if(sec)delete sec.dataset.atScrolled}
