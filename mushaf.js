@@ -81,11 +81,11 @@ function css(){
     '.at-mp-foot span{font-family:"Amiri Quran",serif;font-size:15px;color:#5c4a1e;border:1px solid #a8863f;border-radius:999px;padding:1px 12px;background:#f7efd9}',
     '.at-mp-sajda{font-family:"Amiri",serif;font-size:12px;color:#7a2b2b;border:1px solid #c9a3a3;border-radius:10px;padding:1px 8px;background:#fbeeee}',
     '.at-mp-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:420px}',
-    '.at-mp-bar button{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 12px;border-radius:12px;border:1px solid #cbb489;background:linear-gradient(#fffdf6,#f3e9d2);color:#4a3a17;box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:pointer}',
+    '.at-mp-bar button{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;font-family:inherit;font-size:12.5px;font-weight:600;padding:9px 9px;border-radius:12px;border:1px solid #cbb489;background:linear-gradient(#fffdf6,#f3e9d2);color:#4a3a17;box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:pointer}',
     '.at-mp-bar button:disabled{opacity:.42;box-shadow:none;cursor:default}',
-    '.at-mp-pill{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:12px;border:1px solid #cbb489;background:linear-gradient(#fffdf6,#f7efdc);color:#4a3a17;box-shadow:inset 0 1px 2px rgba(0,0,0,.05)}',
-    '.at-mp-pill span{font-size:11px;color:#7a6532;white-space:nowrap}',
-    '.at-mp-pill input{width:46px;flex:0 0 auto;border:0;background:transparent;text-align:center;font-family:inherit;font-size:15px;font-weight:700;color:#3d3113;padding:0;-moz-appearance:textfield}',
+    '.at-mp-pill{flex:1 1 auto;min-width:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:7px;padding:6px 8px;border-radius:12px;border:1px solid #cbb489;background:linear-gradient(#fffdf6,#f7efdc);color:#4a3a17;box-shadow:inset 0 1px 2px rgba(0,0,0,.05)}',
+    '.at-mp-pill span{font-size:11px;color:#7a6532;white-space:nowrap;line-height:1}',
+    '.at-mp-pill input{width:56px;flex:0 0 auto;border:0;border-bottom:1px solid #d9c69b;background:transparent;text-align:center;font-family:inherit;font-size:16px;font-weight:700;color:#3d3113;padding:1px 0;letter-spacing:.5px;-moz-appearance:textfield}',
     '.at-mp-pill input::-webkit-outer-spin-button,.at-mp-pill input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}',
     '.at-mp-surahrow{width:100%;max-width:420px;display:flex;align-items:center;gap:8px}',
     '.at-mp-surahrow select{flex:1 1 auto;min-width:0;font-family:inherit;font-size:12.5px;padding:7px 10px;border-radius:10px;border:1px solid #cbb489;background:linear-gradient(#fffdf6,#f7efdc);color:#4a3a17}',
@@ -233,14 +233,13 @@ function pagesSection(){
   wrap.append(scaleBox);
 
   var bar = el('div','at-mp-bar');
-  var prev = el('button',null,'\u2039 ' + L('السابقة','Prev')); prev.type = 'button'; prev.id = 'at-mp-prev';
-  var next = el('button',null, L('التالية','Next') + ' \u203A'); next.type = 'button'; next.id = 'at-mp-next';
+  var prev = el('button',null,'\u2039 ' + L('السابق','Prev')); prev.type = 'button'; prev.id = 'at-mp-prev';
+  var next = el('button',null, L('التالي','Next') + ' \u203A'); next.type = 'button'; next.id = 'at-mp-next';
   var pill = el('label','at-mp-pill');
-  pill.append(el('span',null, L('صفحة','Page')));
   var inp = el('input'); inp.id = 'at-mp-input'; inp.type = 'number'; inp.min = 1; inp.max = MAX;
   inp.setAttribute('inputmode','numeric'); inp.setAttribute('aria-label', L('رقم الصفحة','Page number'));
   pill.append(inp);
-  pill.append(el('span',null, L('من ' + ar(MAX), 'of ' + MAX)));
+  pill.append(el('span',null, '/ ' + ar(MAX)));
   bar.append(prev, pill, next);
 
   var surahRow = el('div','at-mp-surahrow');
