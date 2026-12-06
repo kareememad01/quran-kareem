@@ -2,7 +2,7 @@
    Adds behaviour only. The Quran bundle and existing data are not modified. Personal data in localStorage is never touched here. */
 (()=>{
 'use strict';
-const VERSION='38';
+const VERSION='40';
 const AC=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 const RECS=[
  {id:'basit',ar:'عبد الباسط عبد الصمد (مرتل)',en:'Abdul Basit Abdus-Samad (Murattal)',read:51,base:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/'},
@@ -18,12 +18,167 @@ const RECS=[
  {id:'shuraim',ar:'سعود الشريم',en:'Saud Al-Shuraim',read:31,base:'https://cdn.mp3quran.net/audio/saud-shuraim/r1/'},
  {id:'ajmi',ar:'أحمد بن علي العجمي',en:'Ahmed ibn Ali Al-Ajmi',read:5,base:'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/'},
  {id:'qatami',ar:'ناصر القطامي',en:'Nasser Al-Qatami',read:86,base:'https://cdn.mp3quran.net/audio/nasser-qatami/r1/'},
- {"id":"shatri","ar":"شيخ أبو بكر الشاطري","en":"Abu Bakr Al-Shatri","read":4,"base":"https://cdn.mp3quran.net/audio/abubakr-shatri/r1/"},
- {"id":"basfar","ar":"عبدالله بصفر","en":"Abdullah Basfar","read":60,"base":"https://cdn.mp3quran.net/audio/abdullah-basfar/r1/"},
- {"id":"fares","ar":"فارس عباد","en":"Fares Abbad","read":81,"base":"https://cdn.mp3quran.net/audio/fares-abbad/r1/"},
- {"id":"ayyub","ar":"محمد أيوب","en":"Muhammad Ayyub","read":109,"base":"https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/"},
- {"id":"yamani","ar":"وديع اليمني","en":"Wadee Al-Yamani","read":219,"base":"https://cdn.mp3quran.net/audio/wadee-yamani/r1/"},
- {"id":"baleela","ar":"بندر بليله","en":"Bandar Baleela","read":217,"base":"https://cdn.mp3quran.net/audio/bandar-baleela/r1/"}
+ {id:'shatri',ar:'شيخ أبو بكر الشاطري',en:'Abu Bakr Al-Shatri',read:4,base:'https://cdn.mp3quran.net/audio/abubakr-shatri/r1/'},
+ {id:'basfar',ar:'عبدالله بصفر',en:'Abdullah Basfar',read:60,base:'https://cdn.mp3quran.net/audio/abdullah-basfar/r1/'},
+ {id:'fares',ar:'فارس عباد',en:'Fares Abbad',read:81,base:'https://cdn.mp3quran.net/audio/fares-abbad/r1/'},
+ {id:'ayyub',ar:'محمد أيوب',en:'Muhammad Ayyub',read:109,base:'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/'},
+ {id:'yamani',ar:'وديع اليمني',en:'Wadee Al-Yamani',read:219,base:'https://cdn.mp3quran.net/audio/wadee-yamani/r1/'},
+ {id:'baleela',ar:'بندر بليله',en:'Bandar Baleela',read:217,base:'https://cdn.mp3quran.net/audio/bandar-baleela/r1/'},
+ {id:'ibrahim-akhdar',ar:'إبراهيم الأخضر',en:'Ibrahim Al-Akdar',read:1,base:'https://cdn.mp3quran.net/audio/ibrahim-akhdar/r1/'},
+ {id:'akram-alaqmi',ar:'أكرم العلاقمي',en:'Akram Alalaqmi',read:10,base:'https://cdn.mp3quran.net/audio/akram-alaqmi/r1/'},
+ {id:'muhammad-tablawi',ar:'محمد الطبلاوي',en:'Mohammad Al-Tablaway',read:106,base:'https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/'},
+ {id:'muhammad-luhaidan',ar:'محمد اللحيدان',en:'Mohammed Al-Lohaidan',read:107,base:'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/'},
+ {id:'muhammad-muhaisni',ar:'محمد المحيسني',en:'Mohammed Al-Muhasny',read:108,base:'https://cdn.mp3quran.net/audio/muhammad-muhaisni/r1/'},
+ {id:'muhammad-shah',ar:'محمد صالح عالم شاه',en:'Mohammad Saleh Alim Shah',read:110,base:'https://cdn.mp3quran.net/audio/muhammad-shah/r1/'},
+ {id:'muhammad-jibreel',ar:'محمد جبريل',en:'Mohammed Jibreel',read:111,base:'https://cdn.mp3quran.net/audio/muhammad-jibreel/r1/'},
+ {id:'muhammad-abdulkareem',ar:'محمد عبدالكريم',en:'Mohammad Abdullkarem',read:115,base:'https://cdn.mp3quran.net/audio/muhammad-abdulkareem/r1/'},
+ {id:'muhammad-abdullah',ar:'محمد عبدالحكيم سعيد العبدالله — الدوري عن الكسائي',en:'Mohammad Al-Abdullah — Rewayat AlDorai A\'n Al-Kisa\'ai',read:117,base:'https://cdn.mp3quran.net/audio/muhammad-abdullah/r2/'},
+ {id:'idrees-abkar',ar:'إدريس أبكر',en:'Idrees Abkr',read:12,base:'https://cdn.mp3quran.net/audio/idrees-abkar/r1/'},
+ {id:'mahmoud-banna',ar:'محمود علي البنا',en:'Mahmoud Ali  Albanna',read:121,base:'https://cdn.mp3quran.net/audio/mahmoud-banna/r1/'},
+ {id:'mustafa-ismail',ar:'مصطفى إسماعيل',en:'Mustafa Ismail',read:125,base:'https://cdn.mp3quran.net/audio/mustafa-ismail/r1/'},
+ {id:'mustafa-lahouni',ar:'مصطفى اللاهوني',en:'Mustafa Al-Lahoni',read:126,base:'https://cdn.mp3quran.net/audio/mustafa-lahouni/r1/'},
+ {id:'mustafa-azzawi',ar:'مصطفى رعد العزاوي',en:'Mustafa raad Alazawy',read:127,base:'https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/'},
+ {id:'muftah-saltani',ar:'مفتاح السلطني',en:'Muftah Alsaltany',read:182,base:'https://cdn.mp3quran.net/audio/muftah-saltani/r3/'},
+ {id:'zain-ahmad',ar:'الزين محمد أحمد',en:'Alzain Mohammad Ahmad',read:13,base:'https://cdn.mp3quran.net/audio/zain-ahmad/r1/'},
+ {id:'muhammad-saayed',ar:'محمد سايد — ورش عن نافع',en:'Mohammad Saayed — Rewayat Warsh A\'n Nafi\'',read:134,base:'https://cdn.mp3quran.net/audio/muhammad-saayed/r1/'},
+ {id:'abdulelah-aoun',ar:'عبدالإله بن عون',en:'Abdulelah bin Aoun',read:136,base:'https://cdn.mp3quran.net/audio/abdulelah-aoun/r1/'},
+ {id:'noreen-siddiq',ar:'نورين محمد صديق — الدوري عن أبي عمرو',en:'Noreen Mohammad Siddiq — Rewayat Aldori A\'n Abi Amr',read:138,base:'https://cdn.mp3quran.net/audio/noreen-siddiq/r1/'},
+ {id:'majed-zamil',ar:'ماجد الزامل',en:'Majed Al-Zamil',read:139,base:'https://cdn.mp3quran.net/audio/majed-zamil/r1/'},
+ {id:'yassen-jazairi',ar:'القارئ ياسين — ورش عن نافع',en:'Al-Qaria Yassen — Rewayat Warsh A\'n Nafi\'',read:14,base:'https://cdn.mp3quran.net/audio/yassen-jazairi/r1/'},
+ {id:'maher-shakhashiro',ar:'ماهر شخاشيرو',en:'Maher Shakhashero',read:149,base:'https://cdn.mp3quran.net/audio/maher-shakhashiro/r1/'},
+ {id:'mahmoud-sheimy',ar:'محمود الشيمي — الدوري عن الكسائي',en:'Mahmood AlSheimy — Rewayat AlDorai A\'n Al-Kisa\'ai',read:151,base:'https://cdn.mp3quran.net/audio/mahmoud-sheimy/r1/'},
+ {id:'yasser-salama',ar:'ياسر سلامة',en:'Yasser Salamah',read:152,base:'https://cdn.mp3quran.net/audio/yasser-salama/r1/'},
+ {id:'khalid-mohanna',ar:'خالد المهنا',en:'Khalid Almohana',read:159,base:'https://cdn.mp3quran.net/audio/khalid-mohanna/r1/'},
+ {id:'laayoun-kouchi',ar:'العيون الكوشي — ورش عن نافع',en:'Aloyoon Al-Koshi — Rewayat Warsh A\'n Nafi\'',read:16,base:'https://cdn.mp3quran.net/audio/laayoun-kouchi/r1/'},
+ {id:'adel-kalbani',ar:'عادل الكلباني',en:'Adel Al-Khalbany',read:160,base:'https://cdn.mp3quran.net/audio/adel-kalbani/r1/'},
+ {id:'musa-bilal',ar:'موسى بلال',en:'Mousa Bilal',read:161,base:'https://cdn.mp3quran.net/audio/musa-bilal/r1/'},
+ {id:'hatem-waer',ar:'حاتم فريد الواعر',en:'Hatem Fareed Alwaer',read:163,base:'https://cdn.mp3quran.net/audio/hatem-waer/r1/'},
+ {id:'ibrahim-jormy',ar:'إبراهيم الجرمي',en:'Ibrahim Aljormy',read:164,base:'https://cdn.mp3quran.net/audio/ibrahim-jormy/r1/'},
+ {id:'mahmoud-rifai',ar:'محمود الرفاعي',en:'Mahmood Al rifai',read:165,base:'https://cdn.mp3quran.net/audio/mahmoud-rifai/r1/'},
+ {id:'tawfeeq-sayegh',ar:'توفيق الصايغ',en:'Tawfeeq As-Sayegh',read:17,base:'https://cdn.mp3quran.net/audio/tawfeeq-sayegh/r1/'},
+ {id:'ibrahim-dosari',ar:'إبراهيم الدوسري',en:'Ibrahim Aldosari',read:232,base:'https://cdn.mp3quran.net/audio/ibrahim-dosari/r2/'},
+ {id:'jamal-abdullah',ar:'جمال شاكر عبدالله',en:'Jamal Shaker Abdullah',read:18,base:'https://cdn.mp3quran.net/audio/jamal-abdullah/r1/'},
+ {id:'jamaan-osaimi',ar:'جمعان العصيمي',en:'Jamaan Alosaimi',read:181,base:'https://cdn.mp3quran.net/audio/jamaan-osaimi/r1/'},
+ {id:'yousef-ahmad',ar:'يوسف بن نوح أحمد',en:'Yousef Bin Noah Ahmad',read:193,base:'https://cdn.mp3quran.net/audio/yousef-ahmad/r1/'},
+ {id:'moeedh-harthi',ar:'معيض الحارثي',en:'Moeedh Alharthi',read:197,base:'https://cdn.mp3quran.net/audio/moeedh-harthi/r1/'},
+ {id:'muhammad-shareef',ar:'محمد رشاد الشريف',en:'Mohammad Rashad Alshareef',read:198,base:'https://cdn.mp3quran.net/audio/muhammad-shareef/r1/'},
+ {id:'ahmad-tarabulsi',ar:'أحمد الطرابلسي',en:'Ahmed Al-trabulsi',read:201,base:'https://cdn.mp3quran.net/audio/ahmad-tarabulsi/r2/'},
+ {id:'abdullah-kandari',ar:'عبدالله الكندري',en:'Abdullah Al-Kandari',read:202,base:'https://cdn.mp3quran.net/audio/abdullah-kandari/r1/'},
+ {id:'ahmad-amer',ar:'أحمد عامر',en:'Ahmed Amer',read:203,base:'https://cdn.mp3quran.net/audio/ahmad-amer/r1/'},
+ {id:'muhammad-khan',ar:'محمد عثمان خان',en:'Mohammed Osman Khan',read:206,base:'https://cdn.mp3quran.net/audio/muhammad-khan/r1/'},
+ {id:'dokali-alim',ar:'الدوكالي محمد العالم — قالون عن نافع',en:'Addokali Mohammad Alalim — Rewayat Qalon A\'n Nafi\'',read:208,base:'https://cdn.mp3quran.net/audio/dokali-alim/r1/'},
+ {id:'khalid-qahtani',ar:'خالد القحطاني',en:'Khaled Al-Qahtani',read:21,base:'https://cdn.mp3quran.net/audio/khalid-qahtani/r1/'},
+ {id:'fateh-zubair',ar:'الفاتح محمد الزبير — الدوري عن أبي عمرو',en:'Alfateh Alzubair — Rewayat Aldori A\'n Abi Amr',read:211,base:'https://cdn.mp3quran.net/audio/fateh-zubair/r1/'},
+ {id:'abdullah-qarafi',ar:'عبدالله القرافي',en:'Abdullah Alqarafi',read:10914,base:'https://cdn.mp3quran.net/audio/abdullah-qarafi/r1/'},
+ {id:'abdulbadi-ghailan',ar:'عبدالبديع غيلان',en:'Abdulbadi Ghailan',read:10915,base:'https://cdn.mp3quran.net/audio/abdulbadi-ghailan/r1/'},
+ {id:'muhammad-burhaji',ar:'محمد برهجي',en:'Muhammad Burhaji',read:340,base:'https://cdn.mp3quran.net/audio/muhammad-burhaji/r1/'},
+ {id:'yousef-aidarous',ar:'يوسف العيدروس — حفص عن عاصم',en:'Yusuf ALaidroos — Rewayat Hafs A\'n Assem',read:10904,base:'https://cdn.mp3quran.net/audio/yousef-aidarous/r1/'},
+ {id:'hassan-daghriri',ar:'حسن الدغريري',en:'Hassan Aldaghriri',read:10905,base:'https://cdn.mp3quran.net/audio/hassan-daghriri/r1/'},
+ {id:'muhammad-faqih',ar:'محمد الفقيه',en:'Muhammad Al Faqih',read:10906,base:'https://cdn.mp3quran.net/audio/muhammad-faqih/r1/'},
+ {id:'junaid-abdullah',ar:'جنيد آدم عبدالله',en:'Junaid Adam Abdullah',read:10908,base:'https://cdn.mp3quran.net/audio/junaid-abdullah/r1/'},
+ {id:'khalid-ziyadi',ar:'خالد الزيادي',en:'Khalid Alziyadi',read:10909,base:'https://cdn.mp3quran.net/audio/khalid-ziyadi/r1/'},
+ {id:'abdulrahman-badr',ar:'عبدالرحمن بن عبدالرزاق البدر',en:'Abdul Rahman bin Abdul Razzaq Al Badr',read:10913,base:'https://cdn.mp3quran.net/audio/abdulrahman-badr/r1/'},
+ {id:'alijon-hamdan',ar:'عليجان قوري حمدان',en:'Alijon Qori',read:10917,base:'https://cdn.mp3quran.net/audio/alijon-hamdan/r1/'},
+ {id:'muhammad-zubaidi',ar:'محمد الزبيدي',en:'Mohammed Al-Zubaidi',read:10918,base:'https://cdn.mp3quran.net/audio/muhammad-zubaidi/r1/'},
+ {id:'abdelmoujib-benkirane',ar:'عبد المجيب بنكيران — ورش عن نافع',en:'Abdelmoujib Benkirane — Rewayat Warsh A\'n Nafi\'',read:10920,base:'https://cdn.mp3quran.net/audio/abdelmoujib-benkirane/r1/'},
+ {id:'tareq-daawob',ar:'طارق عبدالغني دعوب — قالون عن نافع',en:'Tareq Abdulgani daawob — Rewayat Qalon A\'n Nafi\'',read:212,base:'https://cdn.mp3quran.net/audio/tareq-daawob/r1/'},
+ {id:'asim-luhaidan',ar:'عاصم اللحیدان',en:'Asim Al-Luhaidan',read:10922,base:'https://cdn.mp3quran.net/audio/asim-luhaidan/r1/'},
+ {id:'mahmoud-harfoush',ar:'محمود حرفوش',en:'Mahmoud Harfoush',read:10923,base:'https://cdn.mp3quran.net/audio/mahmoud-harfoush/r1/'},
+ {id:'server15-mp3quran-net-a-rushdi-lmusshaf-l-o-lim',ar:'أيمن رشدي سويد — حفص عن عاصم',en:'Ayman Rushdi Swaid — Rewayat Hafs A\'n Assem',read:10925,base:'https://server15.mp3quran.net/a-rushdi/Almusshaf-Al-Mo-lim/'},
+ {id:'server15-mp3quran-net-m-gharbi-ewayat-arsh-n-afi',ar:'مصطفى غربي — ورش عن نافع',en:'Mustapha Gharbi — Rewayat Warsh A\'n Nafi\'',read:10926,base:'https://server15.mp3quran.net/m-gharbi/Rewayat-Warsh-A-n-Nafi/'},
+ {id:'khalid-abdulkafi',ar:'خالد عبدالكافي',en:'Khalid Abdulkafi',read:22,base:'https://cdn.mp3quran.net/audio/khalid-abdulkafi/r1/'},
+ {id:'raad-kurdi',ar:'رعد محمد الكردي',en:'Raad Al Kurdi',read:221,base:'https://cdn.mp3quran.net/audio/raad-kurdi/r1/'},
+ {id:'abdulrahman-oosi',ar:'عبدالرحمن العوسي',en:'Abdulrahman Aloosi',read:225,base:'https://cdn.mp3quran.net/audio/abdulrahman-oosi/r1/'},
+ {id:'muhammad-khalil',ar:'محمد خليل القارئ',en:'Mohammad Khalil Al-Qari',read:229,base:'https://cdn.mp3quran.net/audio/muhammad-khalil/r1/'},
+ {id:'rami-duais',ar:'رامي الدعيس',en:'Rami Aldeais',read:230,base:'https://cdn.mp3quran.net/audio/rami-duais/r1/'},
+ {id:'abdulrahman-majed',ar:'عبدالرحمن الماجد',en:'Abdulrahman Al-Majed',read:236,base:'https://cdn.mp3quran.net/audio/abdulrahman-majed/r1/'},
+ {id:'marwan-akri',ar:'مروان العكري — قالون عن نافع',en:'Marwan Alakri — Rewayat Qalon A\'n Nafi\'',read:287,base:'https://cdn.mp3quran.net/audio/marwan-akri/r1/'},
+ {id:'khalifa-tunaiji',ar:'خليفة الطنيجي',en:'Khalifa Altunaiji',read:24,base:'https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/'},
+ {id:'abdullah-mousa',ar:'عبدالله الموسى',en:'Abdullah Al-Mousa',read:243,base:'https://cdn.mp3quran.net/audio/abdullah-mousa/r1/'},
+ {id:'abdullah-khalaf',ar:'عبدالله الخلف',en:'Abdullah Al-Khalaf',read:244,base:'https://cdn.mp3quran.net/audio/abdullah-khalaf/r1/'},
+ {id:'nasser-asfour',ar:'ناصر العصفور',en:'Nasser Alosfor',read:248,base:'https://cdn.mp3quran.net/audio/nasser-asfour/r1/'},
+ {id:'dawood-hamza',ar:'داود حمزة',en:'Dawood Hamza',read:25,base:'https://cdn.mp3quran.net/audio/dawood-hamza/r1/'},
+ {id:'muhammad-bukhait',ar:'محمد البخيت',en:'Mohammad Albukheet',read:250,base:'https://cdn.mp3quran.net/audio/muhammad-bukhait/r1/'},
+ {id:'nasser-majed',ar:'ناصر الماجد',en:'Nasser Almajed',read:251,base:'https://cdn.mp3quran.net/audio/nasser-majed/r1/'},
+ {id:'ahmad-suwailem',ar:'أحمد السويلم',en:'Ahmed Al-Swailem',read:252,base:'https://cdn.mp3quran.net/audio/ahmad-suwailem/r1/'},
+ {id:'badr-turki',ar:'بدر التركي',en:'Bader Alturki',read:254,base:'https://cdn.mp3quran.net/audio/badr-turki/r1/'},
+ {id:'ahmad-shaheen',ar:'أحمد خليل شاهين',en:'Ahmad Shaheen',read:256,base:'https://cdn.mp3quran.net/audio/ahmad-shaheen/r1/'},
+ {id:'saad-muqrin',ar:'سعد المقرن',en:'Saad Almqren',read:257,base:'https://cdn.mp3quran.net/audio/saad-muqrin/r1/'},
+ {id:'ahmad-nufais',ar:'أحمد النفيس',en:'Ahmad Al Nufais',read:259,base:'https://cdn.mp3quran.net/audio/ahmad-nufais/r1/'},
+ {id:'omar-duraiwiz',ar:'عمر الدريويز',en:'Omar Al Darweez',read:260,base:'https://cdn.mp3quran.net/audio/omar-duraiwiz/r1/'},
+ {id:'ahmad-deeban',ar:'أحمد ديبان',en:'Ahmad Deban',read:265,base:'https://cdn.mp3quran.net/audio/ahmad-deeban/r1/'},
+ {id:'abdullah-kamel',ar:'عبدالله كامل',en:'Abdullah Kamel',read:267,base:'https://cdn.mp3quran.net/audio/abdullah-kamel/r1/'},
+ {id:'peshawa-kurdi',ar:'بيشه وا قادر الكردي',en:'Peshawa Qadr Al-Kurdi',read:268,base:'https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/'},
+ {id:'rachid-belalia',ar:'رشيد بلعالية — ورش عن نافع',en:'Rachid Belalya — Rewayat Warsh A\'n Nafi\'',read:27,base:'https://cdn.mp3quran.net/audio/rachid-belalia/r1/'},
+ {id:'nadhir-maliki',ar:'نذير المالكي',en:'Nathier Almalki',read:271,base:'https://cdn.mp3quran.net/audio/nadhir-maliki/r1/'},
+ {id:'okasha-kameny',ar:'عكاشة كميني — البزي عن ابن كثير',en:'Okasha Kameny — Rewayat Albizi A\'n Ibn Katheer',read:296,base:'https://cdn.mp3quran.net/audio/okasha-kameny/r2/'},
+ {id:'haitham-dukhain',ar:'هيثم الدخين — حفص عن عاصم',en:'Haitham Aldukhain — Rewayat Hafs A\'n Assem',read:273,base:'https://cdn.mp3quran.net/audio/haitham-dukhain/r1/'},
+ {id:'muhammad-abusnaina',ar:'محمد أبو سنينة — قالون عن نافع',en:'Muhammad Abu Sneina — Rewayat Qalon A\'n Nafi\'',read:274,base:'https://cdn.mp3quran.net/audio/muhammad-abusnaina/r1/'},
+ {id:'muhammad-qeniwa',ar:'محمد الأمين قنيوة — قالون عن نافع',en:'Mohammed Al-Amin Qeniwa — Rewayat Qalon A\'n Nafi\'',read:275,base:'https://cdn.mp3quran.net/audio/muhammad-qeniwa/r1/'},
+ {id:'mahmoud-abdulhakam',ar:'محمود عبدالحكم',en:'Mahmoud Abdul Hakam',read:277,base:'https://cdn.mp3quran.net/audio/mahmoud-abdulhakam/r1/'},
+ {id:'ahmad-masarawi',ar:'أحمد عيسى المعصراوي',en:'Ahmad Issa Al Maasaraawi',read:289,base:'https://cdn.mp3quran.net/audio/ahmad-masarawi/r1/'},
+ {id:'ibrahim-kshidan',ar:'إبراهيم كشيدان — قالون عن نافع',en:'Ibrahim Kshidan — Rewayat Qalon A\'n Nafi\'',read:291,base:'https://cdn.mp3quran.net/audio/ibrahim-kshidan/r1/'},
+ {id:'hashim-abudalal',ar:'هاشم أبو دلال',en:'Hashim Abu Dalal',read:292,base:'https://cdn.mp3quran.net/audio/hashim-abudalal/r1/'},
+ {id:'fouad-khamiri',ar:'فؤاد الخامري',en:'Fouad Alkhamery',read:293,base:'https://cdn.mp3quran.net/audio/fouad-khamiri/r1/'},
+ {id:'sayed-hashemi',ar:'سيد أحمد هاشمي',en:'Sayed Ahmad Hashemi',read:294,base:'https://cdn.mp3quran.net/audio/sayed-hashemi/r1/'},
+ {id:'khalid-mohammadi',ar:'خالد كريم محمدي',en:'Khalid Mohammadi',read:295,base:'https://cdn.mp3quran.net/audio/khalid-mohammadi/r1/'},
+ {id:'malallah-jaber',ar:'مال الله عبدالرحمن الجابر',en:'Mal-Allah Abdulrhman Aljaber',read:297,base:'https://cdn.mp3quran.net/audio/malallah-jaber/r1/'},
+ {id:'salman-siddiq',ar:'سلمان الصديق',en:'Salman Alsadeiq',read:298,base:'https://cdn.mp3quran.net/audio/salman-siddiq/r1/'},
+ {id:'hassan-saleh',ar:'حسن صالح',en:'Hasan Saleh',read:299,base:'https://cdn.mp3quran.net/audio/hassan-saleh/r1/'},
+ {id:'abdulrahman-shahat',ar:'عبدالرحمن الشحات',en:'Abdulrahman Alshahhat',read:302,base:'https://cdn.mp3quran.net/audio/abdulrahman-shahat/r1/'},
+ {id:'issa-sanankoua',ar:'عيسى عمر سناكو',en:'Issa Omar Sanankoua',read:303,base:'https://cdn.mp3quran.net/audio/issa-sanankoua/r1/'},
+ {id:'saleh-quraishi',ar:'صالح القريشي',en:'Saleh Alquraishi',read:306,base:'https://cdn.mp3quran.net/audio/saleh-quraishi/r1/'},
+ {id:'ibrahim-asiri',ar:'إبراهيم العسيري',en:'Ibrahim Al-Asiri',read:3,base:'https://cdn.mp3quran.net/audio/ibrahim-asiri/r1/'},
+ {id:'saleh-shamrani',ar:'صالح الشمراني',en:'Saleh Alshamrani',read:300,base:'https://cdn.mp3quran.net/audio/saleh-shamrani/r1/'},
+ {id:'faisal-hajri',ar:'فيصل الهاجري',en:'Faisal Al-Hajry',read:307,base:'https://cdn.mp3quran.net/audio/faisal-hajri/r1/'},
+ {id:'anas-emadi',ar:'أنس العمادي',en:'Anas Alemadi',read:314,base:'https://cdn.mp3quran.net/audio/anas-emadi/r1/'},
+ {id:'abdulkareem-hazmi',ar:'عبدالكريم الحازمي',en:'Abdulkareem Alhazmi',read:316,base:'https://cdn.mp3quran.net/audio/abdulkareem-hazmi/r1/'},
+ {id:'sahl-yassin',ar:'سهل ياسين',en:'Sahl Yassin',read:32,base:'https://cdn.mp3quran.net/audio/sahl-yassin/r1/'},
+ {id:'zaki-daghistani',ar:'زكي داغستاني',en:'Zaki Daghistani',read:33,base:'https://cdn.mp3quran.net/audio/zaki-daghistani/r1/'},
+ {id:'sayed-ramadan',ar:'سيد رمضان',en:'Sayeed Ramadan',read:36,base:'https://cdn.mp3quran.net/audio/sayed-ramadan/r1/'},
+ {id:'shirzad-taher',ar:'شيرزاد عبدالرحمن طاهر',en:'Shirazad Taher',read:38,base:'https://cdn.mp3quran.net/audio/shirzad-taher/r1/'},
+ {id:'saber-abdulhakam',ar:'صابر عبدالحكم',en:'Saber Abdulhakm',read:322,base:'https://cdn.mp3quran.net/audio/saber-abdulhakam/r2/'},
+ {id:'saleh-sahood',ar:'صالح الصاهود',en:'Saleh Alsahood',read:40,base:'https://cdn.mp3quran.net/audio/saleh-sahood/r1/'},
+ {id:'saleh-habdan',ar:'صالح الهبدان',en:'Saleh Al-Habdan',read:42,base:'https://cdn.mp3quran.net/audio/saleh-habdan/r1/'},
+ {id:'salah-budair',ar:'صلاح البدير',en:'Salah Albudair',read:43,base:'https://cdn.mp3quran.net/audio/salah-budair/r1/'},
+ {id:'salah-hashim',ar:'صلاح الهاشم',en:'Salah Alhashim',read:44,base:'https://cdn.mp3quran.net/audio/salah-hashim/r1/'},
+ {id:'salah-bukhatir',ar:'صلاح بو خاطر',en:'Slaah Bukhatir',read:46,base:'https://cdn.mp3quran.net/audio/salah-bukhatir/r1/'},
+ {id:'mukhtar-haj',ar:'مختار الحاج',en:'Mukhtar Al-Haj',read:283,base:'https://cdn.mp3quran.net/audio/mukhtar-haj/r1/'},
+ {id:'adel-rayyan',ar:'عادل ريان',en:'Adel Ryyan',read:48,base:'https://cdn.mp3quran.net/audio/adel-rayyan/r1/'},
+ {id:'abdulbari-thubaiti',ar:'عبدالبارئ الثبيتي',en:'Abdelbari Al-Toubayti',read:49,base:'https://cdn.mp3quran.net/audio/abdulbari-thubaiti/r1/'},
+ {id:'abdulbari-muhammad',ar:'عبدالبارئ محمد',en:'Abdulbari Mohammad',read:50,base:'https://cdn.mp3quran.net/audio/abdulbari-muhammad/r1/'},
+ {id:'abdulaziz-ahmad',ar:'عبدالعزيز الأحمد',en:'Abdul Aziz Al-Ahmad',read:55,base:'https://cdn.mp3quran.net/audio/abdulaziz-ahmad/r1/'},
+ {id:'abdulaziz-zahrani',ar:'عبدالعزيز الزهراني',en:'Abdulaziz Az-Zahrani',read:56,base:'https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/'},
+ {id:'abdullah-buaijan',ar:'عبدالله البعيجان',en:'Abdullah Albuajan',read:58,base:'https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/'},
+ {id:'abdullah-matrood',ar:'عبدالله المطرود',en:'Abdullah Al-Mattrod',read:59,base:'https://cdn.mp3quran.net/audio/abdullah-matrood/r1/'},
+ {id:'ahmad-hawashi',ar:'أحمد الحواشي',en:'Ahmad Al-Hawashi',read:6,base:'https://cdn.mp3quran.net/audio/ahmad-hawashi/r1/'},
+ {id:'abdullah-khayyat',ar:'عبدالله خياط',en:'Abdullah Khayyat',read:61,base:'https://cdn.mp3quran.net/audio/abdullah-khayyat/r1/'},
+ {id:'abdullah-juhani',ar:'عبدالله عواد الجهني',en:'Abdullah Al-Johany',read:62,base:'https://cdn.mp3quran.net/audio/abdullah-juhani/r1/'},
+ {id:'abdullah-ghailan',ar:'عبدالله غيلان',en:'Abdullah Qaulan',read:63,base:'https://cdn.mp3quran.net/audio/abdullah-ghailan/r1/'},
+ {id:'abdulrasheed-sufi',ar:'عبدالرشيد صوفي',en:'Abdulrasheed Soufi',read:258,base:'https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r3/'},
+ {id:'abdulmohsen-harthi',ar:'عبدالمحسن الحارثي',en:'Abdulmohsin Al-Harthy',read:66,base:'https://cdn.mp3quran.net/audio/abdulmohsen-harthi/r1/'},
+ {id:'abdulmohsen-qasim',ar:'عبدالمحسن القاسم',en:'Abdulmohsen Al-Qasim',read:67,base:'https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/'},
+ {id:'abdulmohsen-obaikan',ar:'عبدالمحسن العبيكان',en:'Abdulmohsin Al-Obaikan',read:69,base:'https://cdn.mp3quran.net/audio/abdulmohsen-obaikan/r1/'},
+ {id:'abdulhadi-kanakeri',ar:'عبدالهادي أحمد كناكري',en:'Abdulhadi Kanakeri',read:70,base:'https://cdn.mp3quran.net/audio/abdulhadi-kanakeri/r1/'},
+ {id:'abdulwadood-haneef',ar:'عبدالودود حنيف',en:'Abdulwadood Haneef',read:71,base:'https://cdn.mp3quran.net/audio/abdulwadood-haneef/r1/'},
+ {id:'abdulwali-arkani',ar:'عبدالولي الأركاني',en:'Abdulwali Al-Arkani',read:72,base:'https://cdn.mp3quran.net/audio/abdulwali-arkani/r1/'},
+ {id:'ali-hudhaifi',ar:'علي بن عبدالرحمن الحذيفي',en:'Ali Alhuthaifi',read:74,base:'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/'},
+ {id:'ali-jaber',ar:'علي جابر',en:'Ali Jaber',read:76,base:'https://cdn.mp3quran.net/audio/ali-jaber/r1/'},
+ {id:'ali-souissi',ar:'علي حجاج السويسي',en:'Ali Hajjaj Alsouasi',read:77,base:'https://cdn.mp3quran.net/audio/ali-souissi/r1/'},
+ {id:'imad-hafez',ar:'عماد زهير حافظ',en:'Emad Hafez',read:78,base:'https://cdn.mp3quran.net/audio/imad-hafez/r1/'},
+ {id:'abdulaziz-turki',ar:'عبدالعزيز التركي',en:'Abdulaziz Alturki',read:282,base:'https://cdn.mp3quran.net/audio/abdulaziz-turki/r1/'},
+ {id:'ahmad-saber',ar:'أحمد صابر',en:'Ahmad Saber',read:8,base:'https://cdn.mp3quran.net/audio/ahmad-saber/r1/'},
+ {id:'omar-kazabri',ar:'عمر القزابري — ورش عن نافع',en:'Omar Al-Qazabri — Rewayat Warsh A\'n Nafi\'',read:80,base:'https://cdn.mp3quran.net/audio/omar-kazabri/r1/'},
+ {id:'nabil-rifai',ar:'نبيل الرفاعي',en:'Nabil Al Rifay',read:87,base:'https://cdn.mp3quran.net/audio/nabil-rifai/r1/'},
+ {id:'neama-hassan',ar:'نعمة الحسان',en:'Neamah Al-Hassan',read:88,base:'https://cdn.mp3quran.net/audio/neama-hassan/r1/'},
+ {id:'hani-rifai',ar:'هاني الرفاعي',en:'Hani Arrifai',read:89,base:'https://cdn.mp3quran.net/audio/hani-rifai/r1/'},
+ {id:'ahmad-naina',ar:'أحمد نعينع',en:'Ahmad Nauina',read:9,base:'https://cdn.mp3quran.net/audio/ahmad-naina/r1/'},
+ {id:'waleed-naehi',ar:'وليد النائحي — قالون عن نافع من طريق أبي نشيط',en:'Waleed Alnaehi — Rewayat Qalon A\'n Nafi\' Men Tariq Abi Nasheet',read:91,base:'https://cdn.mp3quran.net/audio/waleed-naehi/r1/'},
+ {id:'yasser-qurashi',ar:'ياسر القرشي',en:'Yasser Al-Qurashi',read:93,base:'https://cdn.mp3quran.net/audio/yasser-qurashi/r1/'},
+ {id:'yasser-mazrouei',ar:'ياسر المزروعي  — قراءة يعقوب الحضرمي بروايتي رويس وروح',en:'Yasser Al-Mazroyee — Rewayat Rowis and Rawh A\'n Yakoob Al Hadrami',read:95,base:'https://cdn.mp3quran.net/audio/yasser-mazrouei/r1/'},
+ {id:'yahya-hawwa',ar:'يحيى حوا',en:'Yahya Hawwa',read:96,base:'https://cdn.mp3quran.net/audio/yahya-hawwa/r1/'},
+ {id:'yousef-shoaey',ar:'يوسف الشويعي',en:'Yousef Alshoaey',read:97,base:'https://cdn.mp3quran.net/audio/yousef-shoaey/r1/'},
+ {id:'abdullah-abdal',ar:'عبدالله عبدل',en:'Abdullah Abdal',read:284,base:'https://cdn.mp3quran.net/audio/abdullah-abdal/r1/'}
 ];
 const SURAHS=[{"n":"الفاتحة","e":"Al-Faatiha"},{"n":"البقرة","e":"Al-Baqara"},{"n":"آل عمران","e":"Aal-i-Imraan"},{"n":"النساء","e":"An-Nisaa"},{"n":"المائدة","e":"Al-Maaida"},{"n":"الأنعام","e":"Al-An'aam"},{"n":"الأعراف","e":"Al-A'raaf"},{"n":"الأنفال","e":"Al-Anfaal"},{"n":"التوبة","e":"At-Tawba"},{"n":"يونس","e":"Yunus"},{"n":"هود","e":"Hud"},{"n":"يوسف","e":"Yusuf"},{"n":"الرعد","e":"Ar-Ra'd"},{"n":"ابراهيم","e":"Ibrahim"},{"n":"الحجر","e":"Al-Hijr"},{"n":"النحل","e":"An-Nahl"},{"n":"الإسراء","e":"Al-Israa"},{"n":"الكهف","e":"Al-Kahf"},{"n":"مريم","e":"Maryam"},{"n":"طه","e":"Taa-Haa"},{"n":"الأنبياء","e":"Al-Anbiyaa"},{"n":"الحج","e":"Al-Hajj"},{"n":"المؤمنون","e":"Al-Muminoon"},{"n":"النور","e":"An-Noor"},{"n":"الفرقان","e":"Al-Furqaan"},{"n":"الشعراء","e":"Ash-Shu'araa"},{"n":"النمل","e":"An-Naml"},{"n":"القصص","e":"Al-Qasas"},{"n":"العنكبوت","e":"Al-Ankaboot"},{"n":"الروم","e":"Ar-Room"},{"n":"لقمان","e":"Luqman"},{"n":"السجدة","e":"As-Sajda"},{"n":"الأحزاب","e":"Al-Ahzaab"},{"n":"سبإ","e":"Saba"},{"n":"فاطر","e":"Faatir"},{"n":"يس","e":"Yaseen"},{"n":"الصافات","e":"As-Saaffaat"},{"n":"ص","e":"Saad"},{"n":"الزمر","e":"Az-Zumar"},{"n":"غافر","e":"Al-Ghaafir"},{"n":"فصلت","e":"Fussilat"},{"n":"الشورى","e":"Ash-Shura"},{"n":"الزخرف","e":"Az-Zukhruf"},{"n":"الدخان","e":"Ad-Dukhaan"},{"n":"الجاثية","e":"Al-Jaathiya"},{"n":"الأحقاف","e":"Al-Ahqaf"},{"n":"محمد","e":"Muhammad"},{"n":"الفتح","e":"Al-Fath"},{"n":"الحجرات","e":"Al-Hujuraat"},{"n":"ق","e":"Qaaf"},{"n":"الذاريات","e":"Adh-Dhaariyat"},{"n":"الطور","e":"At-Tur"},{"n":"النجم","e":"An-Najm"},{"n":"القمر","e":"Al-Qamar"},{"n":"الرحمن","e":"Ar-Rahmaan"},{"n":"الواقعة","e":"Al-Waaqia"},{"n":"الحديد","e":"Al-Hadid"},{"n":"المجادلة","e":"Al-Mujaadila"},{"n":"الحشر","e":"Al-Hashr"},{"n":"الممتحنة","e":"Al-Mumtahana"},{"n":"الصف","e":"As-Saff"},{"n":"الجمعة","e":"Al-Jumu'a"},{"n":"المنافقون","e":"Al-Munaafiqoon"},{"n":"التغابن","e":"At-Taghaabun"},{"n":"الطلاق","e":"At-Talaaq"},{"n":"التحريم","e":"At-Tahrim"},{"n":"الملك","e":"Al-Mulk"},{"n":"القلم","e":"Al-Qalam"},{"n":"الحاقة","e":"Al-Haaqqa"},{"n":"المعارج","e":"Al-Ma'aarij"},{"n":"نوح","e":"Nooh"},{"n":"الجن","e":"Al-Jinn"},{"n":"المزمل","e":"Al-Muzzammil"},{"n":"المدثر","e":"Al-Muddaththir"},{"n":"القيامة","e":"Al-Qiyaama"},{"n":"الانسان","e":"Al-Insaan"},{"n":"المرسلات","e":"Al-Mursalaat"},{"n":"النبإ","e":"An-Naba"},{"n":"النازعات","e":"An-Naazi'aat"},{"n":"عبس","e":"Abasa"},{"n":"التكوير","e":"At-Takwir"},{"n":"الإنفطار","e":"Al-Infitaar"},{"n":"المطففين","e":"Al-Mutaffifin"},{"n":"الإنشقاق","e":"Al-Inshiqaaq"},{"n":"البروج","e":"Al-Burooj"},{"n":"الطارق","e":"At-Taariq"},{"n":"الأعلى","e":"Al-A'laa"},{"n":"الغاشية","e":"Al-Ghaashiya"},{"n":"الفجر","e":"Al-Fajr"},{"n":"البلد","e":"Al-Balad"},{"n":"الشمس","e":"Ash-Shams"},{"n":"الليل","e":"Al-Lail"},{"n":"الضحى","e":"Ad-Dhuhaa"},{"n":"الشرح","e":"Ash-Sharh"},{"n":"التين","e":"At-Tin"},{"n":"العلق","e":"Al-Alaq"},{"n":"القدر","e":"Al-Qadr"},{"n":"البينة","e":"Al-Bayyina"},{"n":"الزلزلة","e":"Az-Zalzala"},{"n":"العاديات","e":"Al-Aadiyaat"},{"n":"القارعة","e":"Al-Qaari'a"},{"n":"التكاثر","e":"At-Takaathur"},{"n":"العصر","e":"Al-Asr"},{"n":"الهمزة","e":"Al-Humaza"},{"n":"الفيل","e":"Al-Fil"},{"n":"قريش","e":"Quraish"},{"n":"الماعون","e":"Al-Maa'un"},{"n":"الكوثر","e":"Al-Kawthar"},{"n":"الكافرون","e":"Al-Kaafiroon"},{"n":"النصر","e":"An-Nasr"},{"n":"المسد","e":"Al-Masad"},{"n":"الإخلاص","e":"Al-Ikhlaas"},{"n":"الفلق","e":"Al-Falaq"},{"n":"الناس","e":"An-Naas"}];
 const KEY='athar-reciter-v22';
@@ -105,9 +260,18 @@ document.addEventListener('click',e=>{
  if(st.active&&!st.fromRuq&&st.list[st.i]&&st.list[st.i].s===s&&st.list[st.i].a===a){stop(L('تم الإيقاف','Stopped'));return}
  startFrom(surahList(s,a),0,false)},true);
 
-function recSelect(){const sel=document.createElement('select');sel.className='at-reciter';sel.setAttribute('aria-label','القارئ');
- for(const r of RECS){const o=document.createElement('option');o.value=r.id;o.textContent=L(r.ar,r.en);sel.append(o)}
- sel.value=rec().id;sel.addEventListener('change',()=>{localStorage.setItem(KEY,sel.value);document.querySelectorAll('.at-reciter:not(.at-surah-sel)').forEach(x=>x.value=sel.value);if(st.active){const l=st.list,i=st.i,f=st.fromRuq,fl=st.fromListen;startFrom(l,i,f);if(fl)st.fromListen=true}});return sel}
+function recNorm(s){return String(s||'').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase()}
+function recSelect(){const wrap=document.createElement('div');wrap.className='at-rec-pick';
+ const inp=document.createElement('input');inp.type='search';inp.className='at-rec-search';inp.placeholder=L('ابحث عن قارئ…','Search a reciter…');inp.setAttribute('aria-label',L('بحث في أسماء القراء','Search reciter names'));
+ const sel=document.createElement('select');sel.className='at-reciter';sel.setAttribute('aria-label','القارئ');
+ const fill=q=>{const cur=sel.value||rec().id;const qq=recNorm(q);sel.textContent='';let n=0;
+  for(const r of RECS){if(qq&&!(recNorm(r.ar).includes(qq)||recNorm(r.en).includes(qq)))continue;const o=document.createElement('option');o.value=r.id;o.textContent=L(r.ar,r.en);sel.append(o);n++}
+  if(!n){const o=document.createElement('option');o.value='';o.textContent=L('مفيش قارئ بالاسم ده','No reciter with that name');sel.append(o)}
+  if([...sel.options].some(o=>o.value===cur))sel.value=cur};
+ fill('');sel.value=rec().id;
+ inp.addEventListener('input',()=>fill(inp.value));
+ sel.addEventListener('change',()=>{if(!sel.value)return;localStorage.setItem(KEY,sel.value);document.querySelectorAll('.at-reciter:not(.at-surah-sel)').forEach(x=>{if([...x.options].some(o=>o.value===sel.value))x.value=sel.value});if(st.active){const l=st.list,i=st.i,f=st.fromRuq,fl=st.fromListen;startFrom(l,i,f);if(fl)st.fromListen=true}});
+ wrap.append(inp,sel);return wrap}
 /* Download the whole surah as one MP3 with the chosen reciter. mp3quran's CDN allows cross-origin fetches, so the browser saves a real file. */
 let dlBusy=false;
 async function downloadSurah(btn,s0,nm0){
@@ -243,7 +407,8 @@ function badge(){const f=document.querySelector('.site-footer');if(!f||document.
  b.onclick=async()=>{b.disabled=true;b.textContent=L('جارٍ التحديث…','Updating…');try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('quran-kareem-offline-')).map(k=>caches.delete(k)))}catch(e){}
   location.replace(location.pathname+'?fresh='+Date.now()+location.hash)};
  const note=document.createElement('span');note.textContent=' '+L('(علاماتك وملاحظاتك ومفضلتك لا تُمسح)','(your bookmark, notes and favourites are kept)');d.append(b,note);f.append(d)}
-const css=document.createElement('style');css.textContent='.at-autonext{display:flex;gap:8px;align-items:center;cursor:pointer;margin:6px 0}.at-autonext input{width:20px;height:20px;accent-color:#c9a24a;flex:none}.platform-mushaf .qr-audio{display:block!important}.at-audio-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}.at-reciter{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;max-width:100%}.at-playing{outline:3px solid var(--platform-green,#0a6b55);outline-offset:4px;border-radius:12px}.at-ruq-card{margin:14px 0;padding:16px;border:1px solid rgba(127,127,127,.35);border-radius:16px}.at-ruq-text{font-family:Amiri,serif;font-size:1.5rem;line-height:2.3;direction:rtl;text-align:right}.at-ruq-now{background:rgba(10,107,85,.18);border-radius:8px}.at-version{margin-top:14px}.at-ruq-card h3{margin:0 0 8px}@media(max-width:700px){.qr-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}';document.head.append(css);
+window.atPlayList=(list,fromRuq)=>startFrom(list,0,!!fromRuq);window.atStop=()=>stop('');
+const css=document.createElement('style');css.textContent='.at-rec-pick{display:flex;flex-direction:column;gap:6px;min-width:200px;max-width:100%}.at-rec-search{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:13px}.at-autonext{display:flex;gap:8px;align-items:center;cursor:pointer;margin:6px 0}.at-autonext input{width:20px;height:20px;accent-color:#c9a24a;flex:none}.platform-mushaf .qr-audio{display:block!important}.at-audio-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}.at-reciter{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;max-width:100%}.at-playing{outline:3px solid var(--platform-green,#0a6b55);outline-offset:4px;border-radius:12px}.at-ruq-card{margin:14px 0;padding:16px;border:1px solid rgba(127,127,127,.35);border-radius:16px}.at-ruq-text{font-family:Amiri,serif;font-size:1.5rem;line-height:2.3;direction:rtl;text-align:right}.at-ruq-now{background:rgba(10,107,85,.18);border-radius:8px}.at-version{margin-top:14px}.at-ruq-card h3{margin:0 0 8px}@media(max-width:700px){.qr-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}';document.head.append(css);
 function tick(){try{enhanceAudio();routeRuq();routeListen();badge()}catch(e){}}
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>{tick();if(location.hash!=='#/ruqyah'&&st.fromRuq&&st.active)stop('')});tick();
 })();
