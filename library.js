@@ -125,7 +125,6 @@ function atBuildIndex(){
  const d=window.AT_READER_DATA;
  if(d&&d.surahs)for(let i=0;i<d.surahs.length;i++)out.push({t:d.surahs[i].name,k:'surah',s:i+1,sub:L('سورة','Surah')});
  for(const st of (LIB.stories||[]))out.push({t:st.ar,k:'story',id:st.id,sub:L('قصة','Story')});
- for(const c of (LIB.kids||[]))for(const v of (c.videos||[]))out.push({t:v.t,k:'video',v,c,sub:c.name});
  for(const r of (LIB.radios||[]))out.push({t:(r.ar||r.name||r.title||''),k:'radio',sub:L('إذاعة','Radio')});
  atSearchIndex=out;
  return out;
@@ -140,7 +139,6 @@ function atOpen(r){
  if(r.k==='surah'){atGoMushaf(r.s,1);return}
  if(r.k==='verse'){atGoMushaf(r.s,r.a);return}
  if(r.k==='story'){location.hash='#/stories';setTimeout(()=>{try{openStory(r.id)}catch(e){}},700);return}
- if(r.k==='video'){location.hash='#/kids';setTimeout(()=>{try{openVideo(r.v,r.c)}catch(e){}},800);return}
  if(r.k==='radio'){location.hash='#/radio';return}
 }
 function atEnsureReader(){
@@ -284,7 +282,7 @@ function copy(url,btn){
 }
 
 /* ---------- routing ---------- */
-const ROUTES=[['#/stories','px-stories','stories'],['#/kids','px-kids','kids'],['#/radio','px-radio','radio'],['#/prophets','px-prophets','prophets'],['#/pages','px-pages','pages']];
+const ROUTES=[['#/stories','px-stories','stories'],['#/radio','px-radio','radio'],['#/prophets','px-prophets','prophets'],['#/pages','px-pages','pages']];
 function route(){
  const nav=document.getElementById('platform-navigation'),main=document.querySelector('main.site-card');
  if(!nav||!main||!document.getElementById('site-contact'))return;
@@ -305,7 +303,7 @@ function route(){
   if(sec&&sec.dataset.atScrolled!==location.hash){sec.dataset.atScrolled=location.hash;requestAnimationFrame(()=>{try{sec.scrollIntoView({block:'start',behavior:'auto'})}catch(e){try{window.scrollTo(0,sec.offsetTop)}catch(_){}}})}
  }else{
   document.querySelectorAll('.qr-enter').forEach(e=>{if(e.dataset.sectionHidden==='true')delete e.dataset.sectionHidden});
-  if(document.body.dataset.page!=='mushaf'&&['stories','kids','radio','prophets','pages'].includes(document.body.dataset.page)){
+  if(document.body.dataset.page!=='mushaf'&&['stories','radio','prophets','pages'].includes(document.body.dataset.page)){
    hide('.qr-site-search',false);hide('.qr-sources',false);document.body.dataset.page='mushaf';
   }
   for(const [,id] of ROUTES){const sec=document.getElementById(id);if(sec)delete sec.dataset.atScrolled}
@@ -654,7 +652,6 @@ function mount(){
   const f=main.querySelector('.site-footer');
   const add=(sec,hash,icon,title,sub,id)=>{if(f)main.insertBefore(sec,f);else main.append(sec);nav.append(navItem(hash,icon,title,sub,id))};
   add(storiesSection(),'#/stories','❐',L('قصص','Stories'),L('قصص القرآن بالآيات والتفسير','Quran stories with tafsir'),'nav-stories');
-  add(kidsSection(),'#/kids','▶',L('قصص الأطفال','Kids'),L('فيديوهات قصص للأطفال','Story videos for children'),'nav-kids');
   add(radioSection(),'#/radio','◈',L('إذاعات','Radio'),L('القرآن من القاهرة والسعودية','Quran radio, Cairo and Saudi'),'nav-radio');
   add(prophetsSection(),'#/prophets','✧',L('الأنبياء','Prophets'),L('كل آية ذُكر فيها نبي','Every verse that names a prophet'),'nav-prophets');
   if(typeof window.AT_PAGES_SECTION==='function'){add(window.AT_PAGES_SECTION(),'#/pages','❖',L('المصحف المطبوع','Printed mushaf'),L('صفحة صفحة زي المصحف','Page by page, like the mushaf'),'nav-pages')}
