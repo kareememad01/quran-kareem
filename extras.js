@@ -412,3 +412,60 @@ const css=document.createElement('style');css.textContent='.at-rec-pick{display:
 function tick(){try{enhanceAudio();routeRuq();routeListen();badge()}catch(e){}}
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});addEventListener('hashchange',()=>{tick();if(location.hash!=='#/ruqyah'&&st.fromRuq&&st.active)stop('')});tick();
 })();
+
+/* ---------- custom dhikr: the user writes his own dhikr and picks a target ---------- */
+(()=>{
+ if(window.__atCustomDhikr)return;window.__atCustomDhikr=1;
+ const KEY='at.custom.dhikr.v1';
+ const en=()=>document.documentElement.lang==='en';
+ const T=(a,e)=>en()?e:a;
+ const ar=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
+ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+ const save=v=>{try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}};
+ function build(){
+  const sec=document.getElementById('px-tasbih');if(!sec)return;
+  const host=sec.querySelector('.px-tasbih')||sec;
+  if(!host||document.getElementById('at-custom-dhikr'))return;
+  const st=read();
+  const box=document.createElement('div');box.id='at-custom-dhikr';box.className='at-custom';
+  const h=document.createElement('h3');h.className='at-custom-title';h.textContent=T('ذكرك الخاص','Your own dhikr');
+  const note=document.createElement('p');note.className='at-custom-note';note.textContent=T('اكتب أي ذكر تحبه، واختار الهدف اللي تحبه، وعدّاد خاص بيه لوحده. الذكر والهدف بيتحفظوا على جهازك، والذكر الأصلي فوق ما اتغيرش.','Write any dhikr you like, pick your own target, and it gets its own counter. Your dhikr and target are saved on this device; the presets above are untouched.');
+  const f1=document.createElement('div');f1.className='at-custom-field';
+  const l1=document.createElement('label');l1.setAttribute('for','at-cd-text');l1.textContent=T('الذكر','Dhikr');
+  const inp=document.createElement('input');inp.id='at-cd-text';inp.type='text';inp.maxLength=160;inp.placeholder=T('اكتب الذكر هنا…','Type your dhikr here…');inp.value=st.text||'';
+  f1.append(l1,inp);
+  const f2=document.createElement('div');f2.className='at-custom-field';
+  const l2=document.createElement('label');l2.setAttribute('for','at-cd-target');l2.textContent=T('الهدف','Target');
+  const tgt=document.createElement('input');tgt.id='at-cd-target';tgt.type='number';tgt.min='1';tgt.max='100000';tgt.inputMode='numeric';tgt.value=String(st.target||33);
+  f2.append(l2,tgt);
+  const btn=document.createElement('button');btn.type='button';btn.className='at-cd-btn';
+  const cnt=document.createElement('span');cnt.className='at-cd-count';
+  const lbl=document.createElement('span');lbl.textContent=T('سبّح','Count');
+  btn.append(cnt,lbl);
+  const msg=document.createElement('p');msg.className='at-cd-msg';
+  const reset=document.createElement('button');reset.type='button';reset.className='at-cd-reset';reset.textContent=T('تصفير العدّاد','Reset the counter');
+  box.append(h,note,f1,f2,btn,msg,reset);
+  host.append(box);
+  let count=st.count||0;
+  const target=()=>{const n=parseInt(tgt.value,10);return (isFinite(n)&&n>0)?n:33};
+  const paint=()=>{
+   cnt.textContent=ar(count)+' / '+ar(target());
+   const hit=count>=target();
+   btn.classList.toggle('done',hit);
+   msg.classList.toggle('done',hit);
+   msg.textContent=hit?T('تمّ، وصلت للهدف: '+ar(count)+' ✔','Done, you reached the target: '+ar(count)+' ✔'):'';
+  };
+  btn.addEventListener('click',()=>{
+   count+=1;
+   if(count===target()&&navigator.vibrate)try{navigator.vibrate(180)}catch(e){}
+   save({text:inp.value.trim(),target:target(),count});paint();
+  });
+  inp.addEventListener('input',()=>{save({text:inp.value.trim(),target:target(),count});});
+  tgt.addEventListener('input',()=>{save({text:inp.value.trim(),target:target(),count});paint()});
+  reset.addEventListener('click',()=>{count=0;save({text:inp.value.trim(),target:target(),count:0});paint()});
+  paint();
+ }
+ const boot=()=>{try{build()}catch(e){}};
+ try{new MutationObserver(boot).observe(document.body,{childList:true,subtree:true})}catch(e){}
+ document.addEventListener('hashchange',boot);setTimeout(boot,600);setTimeout(boot,2200);boot();
+})();
