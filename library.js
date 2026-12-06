@@ -82,6 +82,9 @@ html[data-at-elder=1] .at-taf{font-size:1.08em;line-height:2.2}
 .at-station{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:14px;background:var(--platform-panel);margin:0 0 10px;flex-wrap:wrap}
 .at-station b{font-weight:600;font-size:.98em}
 .at-station.on{border-color:var(--platform-green);box-shadow:0 0 0 2px var(--platform-tint) inset}
+.at-stop-btn{display:inline-flex;align-items:center;gap:4px;margin-inline-start:8px;padding:2px 10px;min-height:32px;border-radius:10px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;opacity:.85}
+.at-stop-btn:hover,.at-stop-btn:focus-visible{opacity:1;border-color:var(--platform-gold)}
+.at-stop-btn.is-on,.at-stop-btn.is-marked{background:var(--platform-gold);border-color:var(--platform-gold);color:#1c2b24;font-weight:600;opacity:1}
 .at-resume{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;margin:0 0 14px;border-radius:14px;background:var(--platform-tint);border:1px solid color-mix(in srgb,var(--platform-green) 30%,transparent)}
 .at-resume b{font-size:.98em}
 .at-flash{outline:3px solid var(--platform-gold,#b08a2e);outline-offset:4px;border-radius:12px;transition:outline-color .4s}
@@ -525,6 +528,7 @@ function saveResume(){
  for(let i=0;i<verses.length;i++){const rect=verses[i].getBoundingClientRect();if(rect.bottom>80){const t=(verses[i].querySelector('.qr-ayah-number')||{}).textContent;a=dig(t)||(i+1);break}}
  if(!a)return;
  const prev=readResume();
+ if(prev&&prev.marked)return;
  if(prev&&prev.s===s&&prev.a===a)return;
  set(K_RESUME,JSON.stringify({s,a,t:Date.now()}));
 }
@@ -535,7 +539,7 @@ function resumeCard(){
  let card=document.getElementById('at-resume');
  const r=readResume();
  if(!onMushaf||!r){if(card)card.remove();return}
- const where=L('سورة ','Surah ')+surahName(r.s)+L(' · آية ',' · verse ')+num(r.a);
+ const where=(r.marked?L('وقفك: سورة ','Your stop: '):L('سورة ','Surah '))+surahName(r.s)+L(' · آية ',' · verse ')+num(r.a);
  if(!card){
   card=mk('div','at-resume');card.id='at-resume';
   const nav=document.getElementById('platform-navigation');
@@ -660,6 +664,49 @@ function tick(){if(mounted)return;try{mount()}catch(e){}}
 new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
 addEventListener('hashchange',()=>{try{if(!mounted){tick();return}route();resumeCard()}catch(e){}});
 addEventListener('scroll',()=>{clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{saveResume();resumeCard()},700)},{passive:true});
+/* «وقفت هنا»: the reader marks the verse himself; a marked verse always wins over the automatic save */
+function markHere(verse){
+ const sel=document.querySelector('.qr-surah.qr-selected .qr-number');
+ const t=(verse.querySelector('.qr-ayah-number')||{}).textContent;
+ const s=sel?dig(sel.textContent):0;
+ const all=[...document.querySelectorAll('.qr-verses .qr-verse')];
+ let a=dig(t)||0;
+ if(!a){const i=all.indexOf(verse);if(i>=0)a=dig((all[0].querySelector('.qr-ayah-number')||{}).textContent)||1;if(i>0)a=(dig((all[0].querySelector('.qr-ayah-number')||{}).textContent)||1)+i}
+ if(!s||!a)return false;
+ set(K_RESUME,JSON.stringify({s,a,marked:1,t:Date.now()}));
+ resumeCard();
+ const b=verse.querySelector('.at-stop-btn');
+ if(b){b.textContent=L('وقفت هنا ✓','Stopped here ✓');b.classList.add('is-on');setTimeout(()=>{b.textContent=L('وقفت هنا','Stopped here');b.classList.remove('is-on')},2500)}
+ return true;
+}
+function paintStopButtons(){
+ const r=readResume();
+ for(const v of document.querySelectorAll('.qr-verses .qr-verse')){
+  if(v.querySelector('.at-stop-btn'))continue;
+  const b=mk('button','at-stop-btn',L('وقفت هنا','Stopped here'));
+  b.type='button';b.setAttribute('aria-label',L('احفظ هذه الآية كموضع وقوفي','Save this verse as my stopping place'));
+  const n=v.querySelector('.qr-ayah-number');
+  if(n&&n.parentNode)n.parentNode.insertBefore(b,n.nextSibling);else v.append(b);
+ }
+ if(r&&r.marked){
+  for(const v of document.querySelectorAll('.qr-verses .qr-verse')){
+   const t=dig((v.querySelector('.qr-ayah-number')||{}).textContent)||0;
+   const sel=document.querySelector('.qr-surah.qr-selected .qr-number');
+   const s=sel?dig(sel.textContent):0;
+   if(t===r.a&&s===r.s){const b=v.querySelector('.at-stop-btn');if(b)b.classList.add('is-marked')}
+  }
+ }
+}
+document.addEventListener('click',ev=>{
+ const t=ev.target;
+ const b=t&&t.closest?t.closest('.at-stop-btn'):null;
+ if(!b)return;
+ ev.preventDefault();ev.stopPropagation();
+ const v=b.closest('.qr-verse');
+ if(v)markHere(v);
+},true);
+new MutationObserver(()=>{try{paintStopButtons()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
+setTimeout(()=>{try{paintStopButtons()}catch(e){}},2000);
 document.addEventListener('click',e=>{
  const el=e.target.closest('button,a');
  const t=el?(el.textContent||''):'';
