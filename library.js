@@ -521,8 +521,11 @@ function saveResume(){
  const verses=document.querySelectorAll('.qr-verses .qr-verse');
  if(!sel||!verses.length)return;
  const s=dig(sel.textContent);if(!s)return;
- let a=1;
+ let a=0;
  for(let i=0;i<verses.length;i++){const rect=verses[i].getBoundingClientRect();if(rect.bottom>80){const t=(verses[i].querySelector('.qr-ayah-number')||{}).textContent;a=dig(t)||(i+1);break}}
+ if(!a)return;
+ const prev=readResume();
+ if(prev&&prev.s===s&&prev.a===a)return;
  set(K_RESUME,JSON.stringify({s,a,t:Date.now()}));
 }
 function readResume(){try{const j=JSON.parse(get(K_RESUME,''));return j&&j.s?j:null}catch(e){return null}}
@@ -658,8 +661,26 @@ new MutationObserver(tick).observe(document.body,{childList:true,subtree:true});
 addEventListener('hashchange',()=>{try{if(!mounted){tick();return}route();resumeCard()}catch(e){}});
 addEventListener('scroll',()=>{clearTimeout(resumeTimer);resumeTimer=setTimeout(()=>{saveResume();resumeCard()},700)},{passive:true});
 document.addEventListener('click',e=>{
+ const el=e.target.closest('button,a');
+ const t=el?(el.textContent||''):'';
+ const page=/الصفحة التالية|الصفحة السابقة|Next page|Previous page/i.test(t);
  const b=e.target.closest('.qr-directory .qr-surah, .qr-reader-head .file-button');
- if(b)setTimeout(()=>{saveResume();resumeCard()},900);
+ if(b||page)setTimeout(()=>{saveResume();resumeCard()},900);
 },true);
+addEventListener('pagehide',()=>{try{saveResume()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{saveResume()}catch(e){}}});
+let autoRestored=false;
+function autoRestore(){
+ if(autoRestored)return;
+ const r=readResume();if(!r)return;
+ if(document.body.dataset.page!=='mushaf')return;
+ const sel=document.querySelector('.qr-surah.qr-selected .qr-number');
+ const cur=sel?dig(sel.textContent):0;
+ if(cur===r.s&&!document.getElementById('at-resume-need')){autoRestored=true;return}
+ autoRestored=true;
+ try{jumpTo(r.s,r.a)}catch(e){}
+}
+setTimeout(autoRestore,2500);
+setTimeout(autoRestore,6000);
 tick();
 })();
