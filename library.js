@@ -284,12 +284,12 @@ function copy(url,btn){
 }
 
 /* ---------- routing ---------- */
-const ROUTES=[['#/stories','px-stories','stories'],['#/kids','px-kids','kids'],['#/radio','px-radio','radio'],['#/prophets','px-prophets','prophets']];
+const ROUTES=[['#/stories','px-stories','stories'],['#/kids','px-kids','kids'],['#/radio','px-radio','radio'],['#/prophets','px-prophets','prophets'],['#/pages','px-pages','pages']];
 function route(){
  const nav=document.getElementById('platform-navigation'),main=document.querySelector('main.site-card');
  if(!nav||!main||!document.getElementById('site-contact'))return;
  topBar();resumeCard();
- const active=ROUTES.find(r=>location.hash===r[0]);
+ const active=ROUTES.find(r=>location.hash===r[0]||(r[0]==='#/pages'&&location.hash.indexOf('#/pages/')===0));
  for(const [hash,id,page] of ROUTES){
   const sec=document.getElementById(id);
   if(sec)sec.dataset.sectionHidden=String(!active||active[1]!==id);
@@ -300,11 +300,12 @@ function route(){
   hide('.qr-site-search',true);hide('.qr-sources',true);
   document.querySelectorAll('.qr-enter').forEach(e=>{e.dataset.sectionHidden='true'});
   document.body.dataset.page=active[2];
+  if(active[1]==='px-pages'&&typeof window.AT_PAGES_RENDER==='function')try{window.AT_PAGES_RENDER()}catch(e){}
   const sec=document.getElementById(active[1]);
-  if(sec&&sec.dataset.atScrolled!==location.hash){sec.dataset.atScrolled=location.hash;requestAnimationFrame(()=>sec.scrollIntoView({block:'start',behavior:'instant'}))}
+  if(sec&&sec.dataset.atScrolled!==location.hash){sec.dataset.atScrolled=location.hash;requestAnimationFrame(()=>{try{sec.scrollIntoView({block:'start',behavior:'auto'})}catch(e){try{window.scrollTo(0,sec.offsetTop)}catch(_){}}})}
  }else{
   document.querySelectorAll('.qr-enter').forEach(e=>{if(e.dataset.sectionHidden==='true')delete e.dataset.sectionHidden});
-  if(document.body.dataset.page!=='mushaf'&&['stories','kids','radio','prophets'].includes(document.body.dataset.page)){
+  if(document.body.dataset.page!=='mushaf'&&['stories','kids','radio','prophets','pages'].includes(document.body.dataset.page)){
    hide('.qr-site-search',false);hide('.qr-sources',false);document.body.dataset.page='mushaf';
   }
   for(const [,id] of ROUTES){const sec=document.getElementById(id);if(sec)delete sec.dataset.atScrolled}
@@ -656,6 +657,7 @@ function mount(){
   add(kidsSection(),'#/kids','▶',L('قصص الأطفال','Kids'),L('فيديوهات قصص للأطفال','Story videos for children'),'nav-kids');
   add(radioSection(),'#/radio','◈',L('إذاعات','Radio'),L('القرآن من القاهرة والسعودية','Quran radio, Cairo and Saudi'),'nav-radio');
   add(prophetsSection(),'#/prophets','✧',L('الأنبياء','Prophets'),L('كل آية ذُكر فيها نبي','Every verse that names a prophet'),'nav-prophets');
+  if(typeof window.AT_PAGES_SECTION==='function'){add(window.AT_PAGES_SECTION(),'#/pages','❖',L('المصحف المطبوع','Printed mushaf'),L('صفحة صفحة زي المصحف','Page by page, like the mushaf'),'nav-pages')}
   drawStoryList();drawKids();drawRadio();drawProphets();globalSearch();
  }
  mounted=true;route();resumeCard();return true;
