@@ -78,10 +78,15 @@ function css(){
     '.at-mp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px}',
     '.at-mp-foot span{font-family:"Amiri Quran",serif;font-size:11px;color:#5c4a1e;border:1px solid #a8863f;border-radius:999px;padding:0 9px;background:#f7efd9}',
     '.at-mp-sajda{font-family:"Amiri",serif;font-size:9px;color:#7a2b2b;border:1px solid #c9a3a3;border-radius:9px;padding:0 6px;background:#fbeeee}',
-    '.at-mp-nav{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:420px;flex-wrap:wrap}',
-    '.at-mp-nav button,.at-mp-nav select{font-family:inherit;font-size:13px;padding:7px 12px;border-radius:10px;border:1px solid rgba(0,0,0,.18);background:rgba(0,0,0,.04);color:inherit}',
-    '.at-mp-nav button:disabled{opacity:.4}',
-    '.at-mp-nav select{max-width:170px}',
+    '.at-mp-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:420px}',
+    '.at-mp-bar button{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 12px;border-radius:12px;border:1px solid #cbb489;background:linear-gradient(#fffdf6,#f3e9d2);color:#4a3a17;box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:pointer}',
+    '.at-mp-bar button:disabled{opacity:.42;box-shadow:none;cursor:default}',
+    '.at-mp-pill{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:12px;border:1px solid #cbb489;background:linear-gradient(#fffdf6,#f7efdc);color:#4a3a17;box-shadow:inset 0 1px 2px rgba(0,0,0,.05)}',
+    '.at-mp-pill span{font-size:11px;color:#7a6532;white-space:nowrap}',
+    '.at-mp-pill input{width:46px;flex:0 0 auto;border:0;background:transparent;text-align:center;font-family:inherit;font-size:15px;font-weight:700;color:#3d3113;padding:0;-moz-appearance:textfield}',
+    '.at-mp-pill input::-webkit-outer-spin-button,.at-mp-pill input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}',
+    '.at-mp-surahrow{width:100%;max-width:420px;display:flex;align-items:center;gap:8px}',
+    '.at-mp-surahrow select{flex:1 1 auto;min-width:0;font-family:inherit;font-size:12.5px;padding:7px 10px;border-radius:10px;border:1px solid #cbb489;background:linear-gradient(#fffdf6,#f7efdc);color:#4a3a17}',
     '.at-mp-hint{font-size:11px;opacity:.7;text-align:center;margin:0}'
   ].join('\n');
   document.head.appendChild(s);
@@ -160,6 +165,8 @@ function renderPage(n){
   var prev = document.getElementById('at-mp-prev'), next = document.getElementById('at-mp-next');
   if(prev) prev.disabled = n <= 1;
   if(next) next.disabled = n >= MAX;
+  var inp = document.getElementById('at-mp-input');
+  if(inp && document.activeElement !== inp) inp.value = String(n);
   var sel = document.getElementById('at-mp-surah');
   if(sel){
     var sidHere = (starts[0] && starts[0][0]) || sidHereOf(n);
@@ -196,22 +203,42 @@ function pagesSection(){
   host.id = 'at-mp-page';
   wrap.append(host);
 
-  var nav = el('div','at-mp-nav');
-  var prev = el('button',null,'\u2039 ' + L('السابقة','Previous')); prev.type = 'button'; prev.id = 'at-mp-prev';
+  var bar = el('div','at-mp-bar');
+  var prev = el('button',null,'\u2039 ' + L('السابقة','Prev')); prev.type = 'button'; prev.id = 'at-mp-prev';
   var next = el('button',null, L('التالية','Next') + ' \u203A'); next.type = 'button'; next.id = 'at-mp-next';
+  var pill = el('label','at-mp-pill');
+  pill.append(el('span',null, L('صفحة','Page')));
+  var inp = el('input'); inp.id = 'at-mp-input'; inp.type = 'number'; inp.min = 1; inp.max = MAX;
+  inp.setAttribute('inputmode','numeric'); inp.setAttribute('aria-label', L('رقم الصفحة','Page number'));
+  pill.append(inp);
+  pill.append(el('span',null, L('من ' + ar(MAX), 'of ' + MAX)));
+  bar.append(prev, pill, next);
+
+  var surahRow = el('div','at-mp-surahrow');
   var sel = el('select'); sel.id = 'at-mp-surah';
   sel.setAttribute('aria-label', L('اذهب لسورة','Go to a surah'));
+  surahRow.append(sel);
+
   prev.addEventListener('click', function(){ goPage(readPage() - 1); });
   next.addEventListener('click', function(){ goPage(readPage() + 1); });
+  function jump(){
+    var v = parseInt(inp.value, 10);
+    if(!v || v < 1) { inp.value = readPage(); return; }
+    if(v > MAX) v = MAX;
+    if(v !== readPage()) goPage(v);
+    else inp.value = v;
+  }
+  inp.addEventListener('change', jump);
+  inp.addEventListener('keydown', function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); inp.blur(); jump(); } });
   sel.addEventListener('change', function(){
     var sid = parseInt(sel.value, 10);
     if(FIRST && FIRST[sid]) goPage(FIRST[sid]);
   });
-  nav.append(prev, sel, next);
-  wrap.append(nav);
+
+  wrap.append(bar);
   var where = el('p','at-mp-hint'); where.id = 'at-mp-where';
   wrap.append(where);
-  wrap.append(el('p','at-mp-hint', L('تقدر تقلب الصفحة بسحب الصفحة يمين أو شمال.','You can also swipe the page to turn it.')));
+  wrap.append(surahRow);
   sec.append(wrap);
 
   var sx = 0, sy = 0, tracking = false;
