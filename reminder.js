@@ -65,7 +65,18 @@ function control(){
   }catch(e){msg.textContent=L('تعذر التفعيل الآن. الموقع يعمل كالمعتاد، حاول لاحقًا.','Could not turn it on now. The site works as usual, try again later.')}
   btn.disabled=false;
  };
- test.onclick=async()=>{test.disabled=true;try{const s=await getSub(false);const r=await fetch(SERVER+'/test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:s.toJSON()})});const j=await r.json();msg.textContent=j.ok?L('أُرسل الإشعار. سيصل خلال لحظات.','Sent. It should arrive in a moment.'):L('تعذر الإرسال الآن.','Could not send now.')}catch(e){msg.textContent=L('تعذر الإرسال الآن.','Could not send now.')}test.disabled=false};
+ test.onclick=async()=>{test.disabled=true;msg.textContent=L('جارٍ الإرسال…','Sending…');
+  const send=async()=>{const s=await getSub(false);if(!s)throw new Error('nosub');const r=await fetch(SERVER+'/test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:s.toJSON()})});if(!r.ok)throw new Error('http'+r.status);return r.json()};
+  const code=()=>{try{return j&&typeof j.code!=='undefined'?String(j.code):''}catch(e){return ''}};
+  let j=null;
+  try{
+   if(!('Notification' in window)){msg.textContent=L('هذا المتصفح لا يدعم الإشعارات.','This browser does not support notifications.');test.disabled=false;return}
+   if(Notification.permission!=='granted'){const perm=await Notification.requestPermission();if(perm!=='granted'){msg.textContent=L('الإشعارات موقوفة لهذا الموقع من إعدادات المتصفح. اسمح بها ثم جرّب مرة أخرى.','Notifications are blocked for this site in your browser settings. Allow them, then try again.');test.disabled=false;return}}
+   try{j=await send()}catch(e){j={ok:false}}
+   if(!j.ok){try{const reg=await navigator.serviceWorker.ready;const old=await reg.pushManager.getSubscription();if(old){try{await fetch(SERVER+'/unsub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sub:old.toJSON()})})}catch(e){}await old.unsubscribe()}const s2=await getSub(true);await post('/sync',s2);S.synced=Date.now();save();j=await send()}catch(e){}}
+   msg.textContent=j.ok?L('أُرسل الإشعار. سيصل خلال لحظات.','Sent. It should arrive in a moment.'):(code()?L('تعذر الإرسال الآن ('+code()+'). التذكير نفسه ما زال مفعّلًا.','Could not send now ('+code()+'). The reminder itself stays on.'):L('تعذر الإرسال الآن. التذكير نفسه ما زال مفعّلًا.','Could not send now. The reminder itself stays on.'));
+  }catch(e){msg.textContent=L('تعذر الإرسال الآن.','Could not send now.')}
+  test.disabled=false};
  row.append(lab,btn,test);const wrap=document.createElement('div');wrap.append(row,stat);return {row:wrap,msg};
 }
 function card(){
