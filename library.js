@@ -102,24 +102,163 @@ function applyElder(on){
 applyTheme(get(K_THEME,'default'));
 applyElder(get(K_ELDER,'0')==='1');
 
-/* ---------- top bar: theme, elderly mode, share ---------- */
+/* ---------- one search box for the whole site ---------- */
+let atVerseIndex=null,atSearchIndex=null;
+function atBuildVerses(){
+ if(atVerseIndex)return atVerseIndex;
+ atVerseIndex=[];
+ const d=window.AT_READER_DATA;
+ if(d&&d.surahs)for(let si=0;si<d.surahs.length;si++){const vs=d.surahs[si].verses||[];for(let vi=0;vi<vs.length;vi++)atVerseIndex.push({n:norm(vs[vi]),s:si+1,a:vi+1})}
+ return atVerseIndex;
+}
+function atBuildIndex(){
+ if(atSearchIndex)return atSearchIndex;
+ const out=[];
+ document.querySelectorAll('#platform-navigation a,.qr-nav a').forEach(a=>{
+  if(/^at-card-/.test(a.id||''))return;
+  const t=(a.textContent||'').trim().replace(/\s+/g,' ');
+  if(t)out.push({t,k:'section',el:a,sub:L('قسم في الموقع','A section of the site')});
+ });
+ const d=window.AT_READER_DATA;
+ if(d&&d.surahs)for(let i=0;i<d.surahs.length;i++)out.push({t:d.surahs[i].name,k:'surah',s:i+1,sub:L('سورة','Surah')});
+ for(const st of (LIB.stories||[]))out.push({t:st.ar,k:'story',id:st.id,sub:L('قصة','Story')});
+ for(const c of (LIB.kids||[]))for(const v of (c.videos||[]))out.push({t:v.t,k:'video',v,c,sub:c.name});
+ for(const r of (LIB.radios||[]))out.push({t:(r.ar||r.name||r.title||''),k:'radio',sub:L('إذاعة','Radio')});
+ atSearchIndex=out;
+ return out;
+}
+function atGoMushaf(s,a){
+ const link=[...document.querySelectorAll('#platform-navigation a')].find(x=>/المصحف|Mushaf/.test(x.textContent));
+ if(link)link.click();else location.hash='#/mushaf';
+ let n=0;const t=setInterval(()=>{n++;if(document.querySelectorAll('.qr-directory .qr-surah').length){clearInterval(t);try{jumpTo(s,a)}catch(e){}}else if(n>20)clearInterval(t)},300);
+}
+function atOpen(r){
+ if(r.k==='section'){try{r.el.click()}catch(e){}return}
+ if(r.k==='surah'){atGoMushaf(r.s,1);return}
+ if(r.k==='verse'){atGoMushaf(r.s,r.a);return}
+ if(r.k==='story'){location.hash='#/stories';setTimeout(()=>{try{openStory(r.id)}catch(e){}},700);return}
+ if(r.k==='video'){location.hash='#/kids';setTimeout(()=>{try{openVideo(r.v,r.c)}catch(e){}},800);return}
+ if(r.k==='radio'){location.hash='#/radio';return}
+}
+function atEnsureReader(){
+ if(window.AT_READER_DATA)return Promise.resolve(true);
+ if(!window.__atReaderLoading){
+  window.__atReaderLoading=new Promise(res=>{
+   const sc=document.createElement('script');sc.src='./reader-data.js?v=32';
+   sc.onload=()=>{const p=window.AT_READER_READY||Promise.resolve();p.then(()=>res(!!window.AT_READER_DATA),()=>res(false))};
+   sc.onerror=()=>res(false);
+   document.head.append(sc);
+  });
+ }
+ return window.__atReaderLoading;
+}
+function globalSearch(){
+ const main=document.querySelector('main.site-card');if(!main||document.getElementById('at-search'))return;
+ const wrap=mk('div','at-search');wrap.id='at-search';
+ const inp=mk('input');inp.type='search';inp.id='at-search-input';
+ inp.placeholder=L('ابحث في الموقع: سورة، آية، قصة، فيديو، إذاعة…','Search the site: surah, verse, story, video, radio…');
+ inp.setAttribute('aria-label',L('بحث في الموقع كله','Search the whole site'));
+ const out=mk('div','at-search-results');out.id='at-search-results';out.hidden=true;
+ wrap.append(inp,out);
+ const grid=document.querySelector('.qr-nav');
+ if(grid&&grid.parentNode)grid.parentNode.insertBefore(wrap,grid);else main.prepend(wrap);
+ let timer=null;
+ const run=()=>{
+  const q=norm((inp.value||'').trim());
+  out.textContent='';
+  if(q.length<2){out.hidden=true;return}
+  const res=[];
+  const vs=atBuildVerses();
+  let vc=0;
+  for(let i=0;i<vs.length;i++){if(vs[i].n.indexOf(q)>=0){res.push({t:surahName(vs[i].s)+' · '+num(vs[i].a),k:'verse',s:vs[i].s,a:vs[i].a,sub:L('آية','Verse')});if(++vc>=6)break}}
+  for(const it of atBuildIndex()){if(res.length>=16)break;if(norm(it.t).indexOf(q)>=0)res.push(it)}
+  if(!res.length){const p=mk('p','at-empty',L('مفيش نتيجة مطابقة. جرّب كلمة تانية.','Nothing matches. Try another word.'));out.append(p);out.hidden=false;return}
+  for(const r of res){
+   const b=mk('button','at-search-hit');b.type='button';
+   const t=mk('span','at-hit-title',r.t);
+   const sm=mk('small',null,(r.sub||''));
+   b.append(t,sm);
+   b.addEventListener('click',()=>{out.hidden=true;inp.value='';atOpen(r)});
+   out.append(b);
+  }
+  out.hidden=false;
+ };
+ inp.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(run,120)});
+ inp.addEventListener('input',()=>{if((inp.value||'').trim().length>1)atEnsureReader().then(ok=>{if(ok){atVerseIndex=null;atSearchIndex=null;run()}})});
+ inp.addEventListener('keydown',e=>{if(e.key==='Escape'){out.hidden=true;inp.blur()}});
+}
+/* ---------- theme, elderly mode, share: cards in the section grid ---------- */
 function topBar(){
  const nav=document.getElementById('platform-navigation');
  if(!nav||document.getElementById('at-bar'))return;
- const bar=mk('div','at-bar');bar.id='at-bar';
+ const bar=mk('div','at-bar at-bar-hidden');bar.id='at-bar';
  const lab=mk('label',null,L('المظهر','Theme'));
  const sel=mk('select');sel.id='at-theme';sel.setAttribute('aria-label',L('اختيار المظهر','Choose theme'));
  for(const t of THEMES){const o=mk('option',null,L(t.ar,t.en));o.value=t.id;sel.append(o)}
  sel.value=THEMES.some(t=>t.id===get(K_THEME,'default'))?get(K_THEME,'default'):'default';
- sel.addEventListener('change',()=>{applyTheme(sel.value);set(K_THEME,sel.value)});
+ sel.addEventListener('change',()=>{applyTheme(sel.value);set(K_THEME,sel.value);syncCards()});
  lab.append(sel);
  const elder=mk('button',null,L('وضع كبار السن','Elderly mode'));elder.id='at-elder-btn';elder.type='button';
  elder.setAttribute('aria-pressed',get(K_ELDER,'0')==='1'?'true':'false');
- elder.addEventListener('click',()=>{const on=root.dataset.atElder!=='1';applyElder(on);set(K_ELDER,on?'1':'0')});
+ elder.addEventListener('click',()=>{const on=root.dataset.atElder!=='1';applyElder(on);set(K_ELDER,on?'1':'0');syncCards()});
  const share=mk('button',null,L('شارك الموقع','Share the site'));share.type='button';
  share.addEventListener('click',()=>shareSite(share));
  bar.append(lab,elder,share);
  nav.after(bar);
+ buildCards();
+}
+function buildCards(){
+ const grid=document.querySelector('.qr-nav');
+ if(!grid||document.getElementById('at-card-theme'))return;
+ const card=(id,icon,title,sub)=>{
+  const a=document.createElement('a');a.href='#';a.id=id;
+  const i=mk('span','platform-nav-icon',icon);i.setAttribute('aria-hidden','true');
+  const l=mk('span','platform-nav-label',title);
+  const sm=mk('small',null,sub);l.append(sm);
+  a.append(i,l);grid.append(a);return {a,sm};
+ };
+ const th=card('at-card-theme','◐',L('المظهر','Theme'),'');
+ th.a.addEventListener('click',ev=>{ev.preventDefault();openThemeSheet()});
+ const el=card('at-card-elder','☰',L('وضع كبار السن','Elderly mode'),'');
+ el.a.addEventListener('click',ev=>{ev.preventDefault();const b=document.getElementById('at-elder-btn');if(b)b.click();syncCards()});
+ const sh=card('at-card-share','⇪',L('شارك الموقع','Share the site'),'');
+ sh.a.addEventListener('click',ev=>{ev.preventDefault();shareSite(sh.sm)});
+ syncCards();
+}
+function syncCards(){
+ const th=document.getElementById('at-card-theme'),el=document.getElementById('at-card-elder'),sh=document.getElementById('at-card-share');
+ if(th){const cur=get(K_THEME,'default');const t=THEMES.find(x=>x.id===cur);th.querySelector('small').textContent=t?L(t.ar,t.en):''}
+ if(el){const on=root.dataset.atElder==='1';el.querySelector('small').textContent=on?L('مفعّل ✓','On ✓'):L('متوقف','Off');el.setAttribute('aria-pressed',on?'true':'false');el.classList.toggle('at-card-on',on)}
+ if(sh){sh.querySelector('small').textContent=L('رابط الموقع','The site link')}
+}
+function openThemeSheet(){
+ let sheet=document.getElementById('at-theme-sheet');
+ const sel=document.getElementById('at-theme');
+ if(!sheet){
+  sheet=mk('div','at-sheet');sheet.id='at-theme-sheet';
+  const card=mk('div','at-sheet-card');
+  const head=mk('div','at-sheet-head');
+  head.append(mk('b','at-sheet-title',L('اختَر المظهر','Choose the theme')));
+  const close=mk('button','file-button',L('إغلاق','Close'));close.type='button';
+  close.addEventListener('click',()=>{sheet.hidden=true});
+  head.append(close);
+  const list=mk('div','at-sheet-list');list.id='at-theme-list';
+  card.append(head,list);sheet.append(card);
+  sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
+  document.body.append(sheet);
+ }
+ const list=sheet.querySelector('#at-theme-list');list.textContent='';
+ const cur=get(K_THEME,'default');
+ for(const t of THEMES){
+  const b=mk('button','at-sheet-opt',L(t.ar,t.en));b.type='button';
+  if(t.id===cur)b.classList.add('on');
+  b.addEventListener('click',()=>{
+   if(sel){sel.value=t.id;sel.dispatchEvent(new Event('change'))}
+   applyTheme(t.id);set(K_THEME,t.id);syncCards();sheet.hidden=true;
+  });
+  list.append(b);
+ }
+ sheet.hidden=false;
 }
 function siteUrl(){return location.origin+location.pathname}
 function shareSite(btn){
@@ -214,6 +353,8 @@ function drawStoryList(){
   play.addEventListener('click',()=>playStory(s.id));
   const row=mk('div','at-tools');row.append(open,play);
   c.append(meta,row);
+  c.style.cursor='pointer';
+  c.addEventListener('click',e=>{if(e.target.closest('button'))return;openStory(s.id)});
   list.append(c);
  }
 }
@@ -325,6 +466,7 @@ function openVideo(v,c){
  view.append(mk('h2','platform-section-heading',v.t));
  view.append(mk('p','site-caption',c.name+(v.d?' · '+v.d:'')));
  view.append(mk('p','site-caption',L('الفيديو من قناة على يوتيوب وملك صاحبها، وبيتعرض من غير ما تسيب الموقع.','The video belongs to its YouTube channel and plays here without leaving the site.')));
+ try{view.scrollIntoView({block:'start',behavior:'smooth'});window.scrollBy(0,-64)}catch(e){}
 }
 
 /* ---------- radio ---------- */
@@ -369,14 +511,18 @@ function toggleRadio(r,btn){
 
 /* ---------- continue where you stopped ---------- */
 let resumeTimer=null;
+let userTouched=false;
+function armTouch(){userTouched=true}
+['pointerdown','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,armTouch,{capture:true,passive:true}));
 function saveResume(){
  if(document.body.dataset.page!=='mushaf')return;
+ if(!userTouched)return;
  const sel=document.querySelector('.qr-surah.qr-selected .qr-number');
  const verses=document.querySelectorAll('.qr-verses .qr-verse');
  if(!sel||!verses.length)return;
  const s=dig(sel.textContent);if(!s)return;
  let a=1;
- for(let i=0;i<verses.length;i++){const rect=verses[i].getBoundingClientRect();if(rect.bottom>80){a=i+1;break}}
+ for(let i=0;i<verses.length;i++){const rect=verses[i].getBoundingClientRect();if(rect.bottom>80){const t=(verses[i].querySelector('.qr-ayah-number')||{}).textContent;a=dig(t)||(i+1);break}}
  set(K_RESUME,JSON.stringify({s,a,t:Date.now()}));
 }
 function readResume(){try{const j=JSON.parse(get(K_RESUME,''));return j&&j.s?j:null}catch(e){return null}}
@@ -408,12 +554,86 @@ function surahName(s){
  return isEn()?(L('','')||names[s-1]):names[s-1];
 }
 function jumpTo(s,a){
- const btn=[...document.querySelectorAll('.qr-directory .qr-surah')].find(b=>dig(b.querySelector('.qr-number')?b.querySelector('.qr-number').textContent:b.textContent)===s);
- if(btn)btn.click();
- setTimeout(()=>{
-  const v=document.querySelectorAll('.qr-verses .qr-verse')[a-1];
-  if(v){v.scrollIntoView({block:'center',behavior:document.documentElement.dataset.motion==='off'?'instant':'smooth'});v.classList.add('at-flash');setTimeout(()=>v.classList.remove('at-flash'),2600)}
- },420);
+ let opened=false,tries=0,done=false;
+ const byText=re=>[...document.querySelectorAll('button,a')].find(b=>re.test(b.textContent)&&b.offsetParent!==null&&!b.disabled);
+ const step=()=>{
+  if(done)return;
+  tries++;
+  if(!opened){
+   const b=[...document.querySelectorAll('.qr-directory .qr-surah')].find(x=>dig(x.querySelector('.qr-number')?x.querySelector('.qr-number').textContent:x.textContent)===s);
+   if(b){b.click();opened=true}
+   else if(tries>8){const tgl=[...document.querySelectorAll('button,a')].find(x=>/فهرس السور|اختر السورة/.test(x.textContent)&&x.offsetParent!==null);if(tgl)tgl.click()}
+  }else{
+   const verses=[...document.querySelectorAll('.qr-verses .qr-verse')];
+   if(verses.length){
+    const nums=verses.map(v=>dig((v.querySelector('.qr-ayah-number')||v).textContent));
+    const min=Math.min.apply(null,nums),max=Math.max.apply(null,nums);
+    if(a>=min&&a<=max){
+     const v=verses[nums.indexOf(a)];
+     if(v){done=true;clearInterval(t);v.scrollIntoView({block:'center',behavior:'auto'});v.classList.add('at-flash');setTimeout(()=>v.classList.remove('at-flash'),3200);return}
+    }
+    const btn=byText(a>max?/الصفحة التالية/:/الصفحة السابقة/);
+    if(btn)btn.click();
+   }
+  }
+  if(tries>40)clearInterval(t);
+ };
+ const t=setInterval(step,250);
+ step();
+}
+
+
+/* ---------- prophets named in the Quran ---------- */
+const PROPHETS=window.AT_PROPHETS||[];
+function prophetsSection(){
+ const sec=mk('section','platform-contact at-lib');sec.id='px-prophets';sec.dataset.sectionHidden='true';
+ sec.append(mk('h2','platform-section-heading',L('الأنبياء في القرآن','Prophets in the Quran')));
+ sec.append(mk('p','site-caption',L('اختَر نبيًّا تشوف كل آية اتذكر فيها اسمه في القرآن، والعدد جنب اسمه هو عدد الآيات اللي هتظهر. اضغط أي آية تفتحها في المصحف. الأسماء والعدد محسوبين من نص المصحف نفسه اللي في الموقع.','Pick a prophet to see every verse that names him, with the count next to each name. Tap a verse to open it in the reader. Names and counts come from the Quran text bundled with this site.')));
+ const list=mk('div','at-list');list.id='at-prop-list';
+ sec.append(list);
+ const view=mk('div');view.id='at-prop-view';view.hidden=true;
+ sec.append(view);
+ return sec;
+}
+function drawProphets(){
+ const list=document.getElementById('at-prop-list');if(!list||list.children.length)return;
+ for(const p of PROPHETS){
+  const b=mk('button','at-card');b.type='button';
+  b.append(mk('b','at-card-title',L(p.ar,p.en)));
+  b.append(mk('p','at-meta',L(num(p.count)+' آية','verses: '+p.count)));
+  b.addEventListener('click',()=>openProphet(p));
+  list.append(b);
+ }
+}
+function openProphet(p){
+ const list=document.getElementById('at-prop-list'),view=document.getElementById('at-prop-view');
+ if(!list||!view)return;
+ list.hidden=true;view.hidden=false;view.textContent='';
+ const head=mk('div','at-story-head');
+ const back=mk('button','file-button',L('رجوع للأنبياء','Back to prophets'));back.type='button';
+ back.addEventListener('click',()=>{view.hidden=true;list.hidden=false;view.textContent=''});
+ head.append(back);
+ view.append(head);
+ view.append(mk('h2','platform-section-heading',L(p.ar,p.en)));
+ view.append(mk('p','site-caption',L('عدد الآيات: '+num(p.count),'Verses: '+p.count)));
+ const box=mk('div','at-chips');
+ for(const [sn,an] of p.v){
+  const c=mk('button','at-chip');c.type='button';
+  c.textContent=surahName(sn)+' · '+num(an);
+  c.addEventListener('click',()=>{
+   const link=[...document.querySelectorAll('#platform-navigation a')].find(a=>/المصحف|Mushaf/.test(a.textContent));
+   if(link)link.click();else location.hash='#/mushaf';
+   let tries=0;
+   const t=setInterval(()=>{
+    tries++;
+    if(document.querySelectorAll('.qr-directory .qr-surah').length){clearInterval(t);try{jumpTo(sn,an)}catch(e){}}
+    else if(tries>20)clearInterval(t);
+   },300);
+  });
+  box.append(c);
+ }
+ view.append(box);
+ try{view.scrollIntoView({block:'start',behavior:'smooth'});window.scrollBy(0,-64)}catch(e){}
 }
 
 /* ---------- mount ---------- */
@@ -428,7 +648,8 @@ function mount(){
   add(storiesSection(),'#/stories','❐',L('قصص','Stories'),L('قصص القرآن بالآيات والتفسير','Quran stories with tafsir'),'nav-stories');
   add(kidsSection(),'#/kids','▶',L('قصص الأطفال','Kids'),L('فيديوهات قصص للأطفال','Story videos for children'),'nav-kids');
   add(radioSection(),'#/radio','◈',L('إذاعات','Radio'),L('القرآن من القاهرة والسعودية','Quran radio, Cairo and Saudi'),'nav-radio');
-  drawStoryList();drawKids();drawRadio();
+  add(prophetsSection(),'#/prophets','✧',L('الأنبياء','Prophets'),L('كل آية ذُكر فيها نبي','Every verse that names a prophet'),'nav-prophets');
+  drawStoryList();drawKids();drawRadio();drawProphets();globalSearch();
  }
  mounted=true;route();resumeCard();return true;
 }
