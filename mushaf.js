@@ -8,6 +8,7 @@ var NAMES = ['الفاتحة','البقرة','آل عمران','النساء','�
 var AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
 var K_PAGE = 'at_mushaf_page';
 var MAX = 604;
+var BOX_W = 600, BOX_H = Math.round(600 / 0.686);
 
 function ar(n){ return String(n).split('').map(function(d){ return AR[+d] || d; }).join(''); }
 function el(tag, cls, txt){
@@ -59,25 +60,26 @@ function css(){
   s.id = 'at-mp-css';
   s.textContent = [
     '@import url("https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&display=swap");',
-    '.at-mp-wrap{display:flex;flex-direction:column;gap:10px;align-items:center}',
-    '.at-mp-page{position:relative;width:100%;max-width:420px;aspect-ratio:0.686;background:#fbf5e6;border:2px solid #a8863f;outline:1px solid #cdb684;outline-offset:3px;padding:7px 9px 6px;display:flex;flex-direction:column;box-shadow:0 6px 22px rgba(0,0,0,.28);border-radius:2px}',
+    '.at-mp-wrap{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%}',
+    '.at-mp-scale{width:100%;display:flex;justify-content:center;overflow:hidden}',
+    '.at-mp-page{position:relative;flex:0 0 auto;background:#fbf5e6;border:2px solid #a8863f;outline:1px solid #cdb684;outline-offset:3px;padding:8px 10px 7px;display:flex;flex-direction:column;box-shadow:0 6px 22px rgba(0,0,0,.28);border-radius:2px;transform-origin:top center}',
     '.at-mp-page::before,.at-mp-page::after{content:"";position:absolute;width:14px;height:14px;border:1px solid #a8863f;pointer-events:none}',
     '.at-mp-page::before{top:3px;left:3px;border-right:0;border-bottom:0}',
     '.at-mp-page::after{top:3px;right:3px;border-left:0;border-bottom:0}',
-    '.at-mp-frame{flex:1;display:flex;flex-direction:column;border:1px solid #cdb684;padding:3px 5px 2px;min-height:0;overflow:hidden}',
-    '.at-mp-line{flex:1 1 0;display:flex;align-items:center;justify-content:space-between;gap:2px;min-height:0}',
-    '.at-mp-line.is-center{justify-content:center;gap:.3em}',
+    '.at-mp-frame{flex:1;display:flex;flex-direction:column;border:1px solid #cdb684;padding:4px 7px 3px;min-height:0;overflow:hidden}',
+    '.at-mp-line{flex:1 1 0;display:flex;align-items:center;justify-content:space-between;gap:2px;min-height:0;overflow:hidden}',
+    '.at-mp-line.is-center{justify-content:center;gap:.32em}',
     '.at-mp-line.is-empty{visibility:hidden}',
-    '.at-mp-w{font-family:"Amiri Quran","Traditional Arabic",serif;font-size:clamp(12px,4.05vw,18px);line-height:1.35;color:#1d1a14;white-space:nowrap}',
-    '.at-mp-mark{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;border-radius:50%;border:1px solid #a8863f;background:radial-gradient(circle at 50% 45%,#fff8e4,#f2e6c6);font-family:"Amiri Quran",serif;font-size:11px;color:#7d6326;flex:0 0 auto}',
-    '.at-mp-band{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;margin:1px 0 2px;padding:3px 6px;background:linear-gradient(90deg,transparent,#f0e4c4 12%,#f0e4c4 88%,transparent);border-top:1px solid #cdb684;border-bottom:1px solid #cdb684}',
-    '.at-mp-band b{font-family:"Amiri",serif;font-size:14px;color:#5c4a1e;font-weight:700}',
-    '.at-mp-band i{color:#a8863f;font-size:10px;font-style:normal;letter-spacing:2px}',
-    '.at-mp-basmala{font-family:"Amiri Quran",serif;font-size:clamp(12px,4vw,16px);color:#3d3319}',
-    '.at-mp-juz{position:absolute;top:5px;left:6px;font-size:9px;color:#6d5a28;background:#f0e4c4;border:1px solid #cdb684;border-radius:9px;padding:0 6px;font-family:"Amiri",serif}',
-    '.at-mp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px}',
-    '.at-mp-foot span{font-family:"Amiri Quran",serif;font-size:11px;color:#5c4a1e;border:1px solid #a8863f;border-radius:999px;padding:0 9px;background:#f7efd9}',
-    '.at-mp-sajda{font-family:"Amiri",serif;font-size:9px;color:#7a2b2b;border:1px solid #c9a3a3;border-radius:9px;padding:0 6px;background:#fbeeee}',
+    '.at-mp-w{font-family:"Amiri Quran","Traditional Arabic",serif;font-size:25px;line-height:1.25;color:#1d1a14;white-space:nowrap}',
+    '.at-mp-mark{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:50%;border:1px solid #a8863f;background:radial-gradient(circle at 50% 45%,#fff8e4,#f2e6c6);font-family:"Amiri Quran",serif;font-size:15px;color:#7d6326;flex:0 0 auto}',
+    '.at-mp-band{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0 3px;padding:4px 8px;background:linear-gradient(90deg,transparent,#f0e4c4 12%,#f0e4c4 88%,transparent);border-top:1px solid #cdb684;border-bottom:1px solid #cdb684}',
+    '.at-mp-band b{font-family:"Amiri",serif;font-size:21px;color:#5c4a1e;font-weight:700}',
+    '.at-mp-band i{color:#a8863f;font-size:15px;font-style:normal;letter-spacing:3px}',
+    '.at-mp-basmala{font-family:"Amiri Quran",serif;font-size:22px;color:#3d3319}',
+    '.at-mp-juz{position:absolute;top:6px;left:7px;font-size:12px;color:#6d5a28;background:#f0e4c4;border:1px solid #cdb684;border-radius:10px;padding:1px 8px;font-family:"Amiri",serif}',
+    '.at-mp-foot{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:3px}',
+    '.at-mp-foot span{font-family:"Amiri Quran",serif;font-size:15px;color:#5c4a1e;border:1px solid #a8863f;border-radius:999px;padding:1px 12px;background:#f7efd9}',
+    '.at-mp-sajda{font-family:"Amiri",serif;font-size:12px;color:#7a2b2b;border:1px solid #c9a3a3;border-radius:10px;padding:1px 8px;background:#fbeeee}',
     '.at-mp-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:420px}',
     '.at-mp-bar button{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:13px;font-weight:600;padding:9px 12px;border-radius:12px;border:1px solid #cbb489;background:linear-gradient(#fffdf6,#f3e9d2);color:#4a3a17;box-shadow:0 1px 2px rgba(0,0,0,.12);cursor:pointer}',
     '.at-mp-bar button:disabled{opacity:.42;box-shadow:none;cursor:default}',
@@ -101,6 +103,28 @@ function readPage(){
 }
 function sidHereOf(n){
   return (PAGE_SURAH && PAGE_SURAH[n]) || 1;
+}
+
+function fitPage(){
+  var host = document.getElementById('at-mp-page');
+  if(!host) return;
+  var box = host.parentElement;
+  var avail = (box && box.clientWidth) || host.parentElement.offsetWidth || 360;
+  var scale = Math.min(1, avail / BOX_W);
+  host.style.transform = 'scale(' + scale + ')';
+  if(box) box.style.height = Math.round(BOX_H * scale) + 'px';
+  var rows = host.querySelectorAll('.at-mp-line');
+  for(var i = 0; i < rows.length; i++){
+    var r = rows[i];
+    var words = r.querySelectorAll('.at-mp-w');
+    if(!words.length) continue;
+    var size = 25, guard = 0;
+    while(r.scrollWidth > r.clientWidth + 1 && guard < 18){
+      size -= 1;
+      for(var j = 0; j < words.length; j++) words[j].style.fontSize = size + 'px';
+      guard++;
+    }
+  }
 }
 
 function renderPage(n){
@@ -172,6 +196,7 @@ function renderPage(n){
     var sidHere = (starts[0] && starts[0][0]) || sidHereOf(n);
     if(sel.value !== String(sidHere)) sel.value = String(sidHere);
   }
+  try{ fitPage(); }catch(e){}
   var where = document.getElementById('at-mp-where');
   if(where){
     var names = (starts.length ? starts.map(function(s){ return s[0]; }) : [sidHereOf(n)]).map(function(s){ return NAMES[s-1] || ''; });
@@ -199,9 +224,13 @@ function pagesSection(){
   sec.append(el('p','site-caption', L('صفحة صفحة زي مصحف المدينة المطبوع: نفس تقسيم السطور، اسم السورة والجزء فوق، ورقم الصفحة تحت. النص العثماني وتقسيم الصفحات من بيانات مصحف المدينة (quran.com)، ومحفوظة على جهازك وتشتغل من غير إنترنت.','Page by page as in the printed Madina mushaf: the same line breaks, surah name and juz on top, page number at the bottom. Uthmani text and page layout from the Madina mushaf data (quran.com), stored on your device and readable offline.')));
 
   var wrap = el('div','at-mp-wrap');
+  var scaleBox = el('div','at-mp-scale');
   var host = el('div','at-mp-page');
   host.id = 'at-mp-page';
-  wrap.append(host);
+  host.style.width = BOX_W + 'px';
+  host.style.height = BOX_H + 'px';
+  scaleBox.append(host);
+  wrap.append(scaleBox);
 
   var bar = el('div','at-mp-bar');
   var prev = el('button',null,'\u2039 ' + L('السابقة','Prev')); prev.type = 'button'; prev.id = 'at-mp-prev';
@@ -272,6 +301,8 @@ window.AT_PAGES_SECTION = pagesSection;
 window.AT_PAGES_RENDER = function(){
   if(document.getElementById('at-mp-page')) renderPage(readPage());
 };
+try{ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ try{ fitPage(); }catch(e){} }); }catch(e){}
+window.addEventListener('resize', function(){ try{ fitPage(); }catch(e){} });
 window.addEventListener('hashchange', function(){
   if((location.hash||'').indexOf('#/pages') === 0 && document.getElementById('at-mp-page')) renderPage(readPage());
 });
