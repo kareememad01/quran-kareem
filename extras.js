@@ -2,7 +2,7 @@
    Adds behaviour only. The Quran bundle and existing data are not modified. Personal data in localStorage is never touched here. */
 (()=>{
 'use strict';
-const VERSION='40';
+const VERSION='41';
 const AC=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 const RECS=[
  {id:'basit',ar:'عبد الباسط عبد الصمد (مرتل)',en:'Abdul Basit Abdus-Samad (Murattal)',read:51,base:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/'},
@@ -367,7 +367,7 @@ function ruqSection(){const sec=document.createElement('section');sec.id='px-ruq
  const h=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x};
  sec.append(h('h2','platform-section-heading',L('الرقية الشرعية','Ruqyah (Quran and authentic supplications)')));
  sec.append(h('p','site-caption',L('نصوص من القرآن والسنة الصحيحة فقط، مع المصدر. القراءة سبب وتعبّد، والشفاء بيد الله، ولا تغني عن مراجعة الطبيب. لا نضيف أعدادًا أو طقوسًا غير واردة.','Quran and authentic Sunnah only, each with its source. Recitation is worship and a means; healing is from Allah and does not replace seeing a doctor. No counts or rituals are added beyond what is reported.')));
- const bar=h('div','at-audio-row');bar.append(recSelect());
+ const bar=h('div','at-audio-row');bar.append(h('span','site-caption',L('القارئ:','Reciter:')),recSelect());
  const all=h('button','file-button',L('استماع لكل القراءات بالتتابع','Play all recitations in order'));all.type='button';
  const seq=[];for(const g of RUQ)for(const [s,f,t] of g.ay){const to=t||f;for(let a=f;a<=to;a++)seq.push({s,a})}
  /* ay entries: [s,from,to?]; Fatiha entry is [1,1],[1,7] meaning ayah 1 and ayah 7: expand fully */
@@ -384,7 +384,7 @@ function ruqSection(){const sec=document.createElement('section');sec.id='px-ruq
  const dh=h('h3','platform-section-heading',L('أدعية ثابتة من السنة','Reported supplications'));sec.append(dh);
  for(const d of DUA){const c=h('article','at-ruq-card');c.append(h('p','at-ruq-text',d.a));if(d.cnt)c.append(h('p','site-caption',L('العدد الوارد: ','Reported count: ')+d.cnt));const sp=h('p','site-caption',d.src+' · ');const al=h('a',null,'sunnah.com');al.href=d.url;al.target='_blank';al.rel='noopener noreferrer';sp.append(al);c.append(sp);sec.append(c)}
  const cr=h('p','site-caption',L('الصوت يُبث مباشرة من ','Audio streams live from '));const ra=h('a',null,'mp3quran.net');ra.href='https://www.mp3quran.net/';ra.target='_blank';ra.rel='noopener noreferrer';cr.append(ra,document.createTextNode(L(' وحقوقها لأصحابها.','; rights belong to their owners.')));sec.append(cr);
- sec.append(h('p','site-caption',L('نصوص الأدعية منقولة من متون الأحاديث المذكورة. القرآن مأخوذ بالرسم العثماني. التلاوة الصوتية من مصادر خارجية وتحتاج إلى الإنترنت.','Supplication wording is copied from the hadith texts cited. Quran text is Uthmani script. Recitation audio comes from external sources and needs internet.')));
+ sec.append(h('p','site-caption',L('نصوص الأدعية منقولة من متون الأحاديث المذكورة. القرآن مأخوذ بالرسم العثماني. التلاوة الصوتية من مصادر خارجية وتحتاج إلى الإنترنت. الأدعية الستة مكتوبة وتقرأها بنفسك؛ الصوت هنا للآيات بس، لأننا لا نضيف تسجيلًا غير موثق.','Supplication wording is copied from the hadith texts cited. Quran text is Uthmani script. Recitation audio comes from external sources and needs internet. The six supplications are written for you to read yourself; the audio covers the verses only, because no unverified recording is added.')));
  return sec}
 function routeRuq(){const nav=document.getElementById('platform-navigation');const main=document.querySelector('main.site-card');if(!nav||!main||!document.getElementById('site-contact'))return;
  if(!document.getElementById('px-ruqyah')){main.append(ruqSection());
