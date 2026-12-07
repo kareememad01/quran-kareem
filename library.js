@@ -287,7 +287,9 @@ function route(){
  }
  /* every card opens its own page: on a page the home grid and the site search step aside */
  if(nav.dataset.sectionHidden!==String(onPage))nav.dataset.sectionHidden=String(onPage);
- hide('.at-search',onPage);hide('.qr-site-search',onPage);hide('.qr-sources',onPage);
+ const hard=(sel,on)=>{const e=document.querySelector(sel);if(e)e.style.display=on?'none':''};
+ hide('.at-search',onPage);
+ hard('.qr-site-search',onPage);hard('.qr-sources',onPage);hard('.platform-hero',onPage);
  document.querySelectorAll('.qr-enter').forEach(e=>{if(e.dataset.sectionHidden!==String(onPage))e.dataset.sectionHidden=String(onPage)});
  if(active){
   document.body.dataset.page=active[2];
