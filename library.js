@@ -89,6 +89,8 @@ html[data-at-elder=1] .at-taf{font-size:1.08em;line-height:2.2}
 .at-resume b{font-size:.98em}
 .at-flash{outline:3px solid var(--platform-gold,#b08a2e);outline-offset:4px;border-radius:12px;transition:outline-color .4s}
 .at-empty{padding:14px 0;opacity:.85}
+/* home is the card grid only: no Quran text sits on it */
+html[data-at-home="1"] .qr-enter,html[data-at-home="1"] .qr-sources,html[data-at-home="1"] .reading-pager,html[data-at-home="1"] .qr-audio{display:none!important}
 `;
 const style=mk('style');style.textContent=THEME_CSS;document.head.append(style);
 
@@ -272,36 +274,70 @@ function copy(url,btn){
 }
 
 /* ---------- routing ---------- */
-const ROUTES=[['#/stories','px-stories','stories'],['#/radio','px-radio','radio'],['#/prophets','px-prophets','prophets'],['#/series','px-series','series'],['#/theme','px-theme','theme'],['#/elder','px-elder','elder'],['#/share','px-share','share'],['#/pages','px-pages','pages']];
+const ROUTES=[['#/stories','px-stories','stories'],['#/radio','px-radio','radio'],['#/prophets','px-prophets','prophets'],['#/series','px-series','series'],['#/theme','px-theme','theme'],['#/elder','px-elder','elder'],['#/share','px-share','share'],['#/pages','px-pages','pages'],['#/videos','px-videos','videos'],['#/watch','px-watch','watch']];
+/* the reader is a state of the home page: the app only renders the Quran at #/, so opening it keeps that address */
+function isReader(){return document.documentElement.dataset.atReader==='1'}
+function openReader(){
+ document.documentElement.dataset.atReader='1';
+ if((location.hash||'#/')!=='#/')location.hash='#/';
+ try{route()}catch(e){}
+ let n=0;const t=setInterval(()=>{n++;try{route()}catch(e){}if(n>=10)clearInterval(t)},160);
+}
+function closeReader(){
+ document.documentElement.dataset.atReader='0';
+ try{route()}catch(e){}
+}
+addEventListener('popstate',()=>{if((location.hash||'#/')!=='#/')document.documentElement.dataset.atReader='0';try{route()}catch(e){}});
+window.AT_OPEN_READER=openReader;window.AT_CLOSE_READER=closeReader;
+document.addEventListener('click',ev=>{
+ const a=ev.target&&ev.target.closest?ev.target.closest('#platform-navigation a'):null;
+ if(!a)return;
+ const l=a.querySelector('.platform-nav-label');
+ if(!l||String(l.firstChild&&l.firstChild.textContent||'').trim()!=='المصحف')return;
+ ev.preventDefault();
+ ev.stopPropagation();
+ openReader();
+},true);
 function route(){
  const nav=document.getElementById('platform-navigation'),main=document.querySelector('main.site-card');
  if(!nav||!main||!document.getElementById('site-contact'))return;
  topBar();resumeCard();
- const hash=location.hash||'#/',onPage=!!hash&&hash!=='#/';
- const active=ROUTES.find(r=>hash===r[0]||(r[0]==='#/pages'&&hash.indexOf('#/pages/')===0)||(r[0]==='#/stories'&&hash.indexOf('#/stories/')===0)||(r[0]==='#/prophets'&&hash.indexOf('#/prophets/')===0));
+ const hash=location.hash||'#/',home=(hash==='#/'||hash==='');
+ if(!home)document.documentElement.dataset.atReader='0';
+ const reader=home&&document.documentElement.dataset.atReader==='1',onPage=!home||reader;
+ const active=ROUTES.find(r=>hash===r[0]||((r[0]==='#/pages'||r[0]==='#/stories'||r[0]==='#/prophets'||r[0]==='#/videos'||r[0]==='#/watch')&&hash.indexOf(r[0]+'/')===0));
  for(const [h,id,page] of ROUTES){
   const sec=document.getElementById(id);
   if(sec)sec.dataset.sectionHidden=String(!active||active[1]!==id);
   const a=document.querySelector('a[href="'+h+'"]');
   if(a)a.setAttribute('aria-current',active&&active[1]===id?'page':'false');
  }
+ /* the home page is a card grid only: the Quran opens from its own card, and only when he chooses it */
+ const mcard=[...document.querySelectorAll('#platform-navigation a')].find(a=>{const l=a.querySelector('.platform-nav-label');return l&&String(l.firstChild&&l.firstChild.textContent||'').trim()==='المصحف'});
+ if(mcard){if(mcard.getAttribute('href')!=='#/')mcard.setAttribute('href','#/');mcard.setAttribute('aria-current',reader?'page':'false')}
+ document.documentElement.dataset.atHome=reader?'0':'1';
+ document.documentElement.dataset.atReader=reader?'1':'0';
  /* every card opens its own page: on a page the home grid and the site search step aside */
  if(nav.dataset.sectionHidden!==String(onPage))nav.dataset.sectionHidden=String(onPage);
  const hard=(sel,on)=>{const e=document.querySelector(sel);if(e)e.style.display=on?'none':''};
  hide('.at-search',onPage);
- hard('.qr-site-search',true);hard('.qr-sources',onPage);hard('.platform-hero',onPage);
- document.querySelectorAll('.qr-enter').forEach(e=>{if(e.dataset.sectionHidden!==String(onPage))e.dataset.sectionHidden=String(onPage)});
+ hard('.qr-site-search',true);hard('.qr-sources',!reader);hard('.platform-hero',onPage);
+ document.querySelectorAll('.qr-enter').forEach(e=>{if(e.dataset.sectionHidden!==String(!reader))e.dataset.sectionHidden=String(!reader)});
  if(active){
   document.body.dataset.page=active[2];
   if(active[1]==='px-pages'&&typeof window.AT_PAGES_RENDER==='function')try{window.AT_PAGES_RENDER()}catch(e){}
   atDeepLink(active[1]);
+  if(active[1]==='px-videos')drawVideos();
+  if(active[1]==='px-watch')paintWatch();
   const sec=document.getElementById(active[1]);
   if(sec&&sec.dataset.atScrolled!==hash){sec.dataset.atScrolled=hash;requestAnimationFrame(()=>{try{sec.scrollIntoView({block:'start',behavior:'auto'})}catch(e){try{window.scrollTo(0,sec.offsetTop)}catch(_){}}})}
  }else{
-  if(document.body.dataset.page!=='mushaf'&&['stories','radio','prophets','series','pages','theme','elder','share'].includes(document.body.dataset.page))document.body.dataset.page='mushaf';
+  if(reader)document.body.dataset.page='mushaf';else if(home)document.body.dataset.page='home';
   for(const [,id] of ROUTES){const sec=document.getElementById(id);if(sec)delete sec.dataset.atScrolled}
  }
  backBar(active,onPage);
+ /* the floating video shrinks to the corner as soon as you leave its page */
+ if(!active||active[1]!=='px-watch')dock.mini();
 }
 
 function hide(sel,on){const e=document.querySelector(sel);if(!e)return;if(on){if(e.dataset.sectionHidden!=='true')e.dataset.sectionHidden='true'}else if(e.dataset.sectionHidden==='true')delete e.dataset.sectionHidden}
@@ -643,7 +679,7 @@ function backBar(active,onPage){
  let bar=document.getElementById('at-back');
  if(!bar){
   bar=mk('a','at-back');bar.id='at-back';bar.href='#/';
-  bar.addEventListener('click',ev=>{ev.preventDefault();location.hash='#/'});
+  bar.addEventListener('click',ev=>{ev.preventDefault();if(isReader())closeReader();else location.hash='#/'});
   main.insertBefore(bar,main.firstChild);
  }
  const hash=location.hash||'#/';
@@ -654,6 +690,7 @@ function backBar(active,onPage){
  const sec=active?document.getElementById(active[1]):null;
  const h=sec?sec.querySelector('.platform-section-heading'):null;
  if(h)name=h.textContent.trim();
+ if(sec&&sec.dataset.atTitle)name=sec.dataset.atTitle;
  if(!name){
   const a=document.querySelector('#platform-navigation a[href="'+hash+'"]');
   const lab=a?a.querySelector('.platform-nav-label'):null;
@@ -799,7 +836,7 @@ function drawSeries(){
    card.append(mk('p','at-meta',L(num(s.n)+' حلقة',''+s.n+' episodes')));
    const row=mk('div','at-tools');
    if(s.list){const a=mk('a','file-button',L('افتح السلسلة ↗','Open the series ↗'));a.href='https://www.youtube.com/playlist?list='+s.list;a.target='_blank';a.rel='noopener noreferrer';a.style.textDecoration='none';row.append(a)}
-   for(const e of (s.eps||[])){const a=mk('a','file-button',L(e.t,e.t));a.href='https://www.youtube.com/watch?v='+e.id;a.target='_blank';a.rel='noopener noreferrer';a.style.textDecoration='none';row.append(a)}
+   for(const e of (s.eps||[])){const b=mk('button','file-button',L(e.t,e.t));b.type='button';b.addEventListener('click',()=>watchVideo(e.id,e.t,L(byP(s.p).ar,byP(s.p).en)));row.append(b)}
    card.append(row);
    box.append(card);
   }
@@ -920,6 +957,211 @@ function asstRun(raw,out){
  if(!hits.length&&!say)say=L('مفيش حاجة في الموقع بالكلمات دي. جرّب اسم سورة أو نبي أو قصة، أو اختار من اللي فوق.','Nothing on the site matches those words. Try a surah, a prophet or a story, or pick one above.');
  asstPaint(out,say,hits);
 }
+/* ---------- videos: one floating player that follows you across the site ---------- */
+const VID=window.AT_VIDEOS||{channels:[],videos:[]};
+const vidById={},chById={},vidExtra={};
+for(const v of (VID.videos||[]))vidById[v.id]=v;
+for(const c of (VID.channels||[]))chById[c.id]=c;
+const VK='athar.video.v1';
+function videoCss(){
+ if(document.getElementById('at-vid-css'))return;
+ const st=mk('style');st.id='at-vid-css';
+ st.textContent=[
+  '.at-vdock{position:absolute;z-index:9995;display:flex;flex-direction:column;background:#0d1b16;border-radius:14px;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.35)}',
+  '.at-vdock[hidden]{display:none}',
+  '.at-vdock.mini{position:fixed;inset-inline-end:12px;bottom:96px;width:184px;z-index:9990;border-radius:12px}',
+  '.at-vdock-head{display:flex;align-items:center;gap:6px;padding:4px 8px;min-height:36px;background:#0d1b16;color:#f3f0e9;font-size:12px}',
+  '.at-vdock-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}',
+  '.at-vdock-btns{display:flex;gap:4px;flex:none}',
+  '.at-vdock-btn{width:30px;height:30px;display:grid;place-items:center;padding:0;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:inherit;font-size:14px;cursor:pointer}',
+  '.at-vdock-btn:hover,.at-vdock-btn:focus-visible{background:rgba(255,255,255,.16)}',
+  '.at-vdock-box{position:relative;width:100%;aspect-ratio:16/9;background:#000}',
+  '.at-vdock-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}',
+  '.at-videos-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}',
+  '@media(min-width:620px){.at-videos-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}}',
+  '.at-vcard{display:flex;flex-direction:column;text-align:start;padding:0;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:14px;overflow:hidden;background:var(--platform-panel);color:inherit;font:inherit;cursor:pointer}',
+  '.at-vcard:focus-visible{outline:3px solid var(--platform-gold,#b08a2e);outline-offset:2px}',
+  '.at-vcard-thumb{position:relative;aspect-ratio:16/9;background:#0d1b16;display:grid;place-items:center;color:#8fbfae;font-size:20px}',
+  '.at-vcard-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}',
+  '.at-vcard-body{padding:8px 10px 10px}',
+  '.at-vcard-body b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.55;font-weight:600}',
+  '.at-vcard-body small{display:block;margin-top:6px;font-size:11px;opacity:.8}',
+  '.at-video-slot{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0d1b16}',
+  '.at-video-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}',
+  '.at-video-play{position:absolute;inset:0;display:grid;place-items:center;border:0;background:transparent;cursor:pointer}',
+  '.at-video-play span{width:66px;height:66px;border-radius:50%;background:rgba(10,107,85,.94);color:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 6px 20px rgba(0,0,0,.35)}',
+  'html[data-at-elder=1] .at-vcard-body b{font-size:14px}',
+  '.at-watch-title{margin:14px 0 6px;font-size:1.05rem;line-height:1.7;font-weight:700}',
+  '#px-watch .at-watch-title{font-size:1.05rem}',
+  '#px-watch .at-watch-ch a{white-space:nowrap}',
+  'html[data-at-elder=1] #px-watch .at-watch-title{font-size:1.25rem}'
+ ].join('');
+ document.head.append(st);
+}
+/* one iframe for the whole site: it is never moved in the DOM, so the video keeps playing while you change pages */
+const dock=(()=>{
+ let wrap=null,frame=null,titleEl=null,cur=null,mode='idle',fix=0;
+ function build(){
+  if(wrap)return;
+  videoCss();
+  wrap=mk('div','at-vdock');wrap.id='at-vdock';wrap.hidden=true;
+  const head=mk('div','at-vdock-head');
+  titleEl=mk('span','at-vdock-title','');
+  const btns=mk('div','at-vdock-btns');
+  const exp=mk('button','at-vdock-btn','⤢');exp.type='button';exp.id='at-vdock-expand';
+  exp.setAttribute('aria-label',L('تكبير الفيديو','Expand the video'));exp.title=L('تكبير الفيديو','Expand the video');
+  exp.addEventListener('click',()=>{if(cur&&location.hash!=='#/watch/'+cur.id)location.hash='#/watch/'+cur.id;else place()});
+  const cls=mk('button','at-vdock-btn','✕');cls.type='button';cls.id='at-vdock-close';
+  cls.setAttribute('aria-label',L('إغلاق الفيديو','Close the video'));cls.title=L('إغلاق الفيديو','Close the video');
+  cls.addEventListener('click',()=>stop());
+  btns.append(exp,cls);
+  head.append(titleEl,btns);
+  const box=mk('div','at-vdock-box');
+  frame=mk('iframe');
+  frame.setAttribute('allow','accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen');
+  frame.setAttribute('allowfullscreen','');
+  frame.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+  frame.setAttribute('title',L('مشغل الفيديو','Video player'));
+  box.append(frame);
+  wrap.append(head,box);
+  document.documentElement.append(wrap);
+  addEventListener('resize',()=>{if(mode==='inline')place()},{passive:true});
+ }
+ function play(id,title,ch){
+  build();
+  fix=0;
+  const v=vidById[id]||vidExtra[id]||{id:id,t:'',c:''};
+  cur={id:id,title:title||v.t||'',ch:ch||v.ch||((chById[v.c]||{}).ar||'')};
+  titleEl.textContent=cur.title;
+  frame.title=cur.title;
+  if(frame.dataset.vid!==id){
+   frame.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&hl=ar&modestbranding=1&playsinline=1&autoplay=1';
+   frame.dataset.vid=id;
+  }
+  wrap.hidden=false;
+  try{localStorage.setItem(VK,JSON.stringify({id:id,title:cur.title,ch:cur.ch,t:Date.now()}))}catch(e){}
+  place();
+ }
+ function place(){
+  if(!cur)return;
+  const slot=document.getElementById('at-video-slot');
+  if(!slot||!slot.offsetParent){mini();return}
+  mode='inline';
+  wrap.classList.remove('mini');
+  const w=Math.round(slot.getBoundingClientRect().width)||320;
+  const r=slot.getBoundingClientRect();
+  wrap.style.width=w+'px';
+  wrap.style.left=Math.round(r.left+(window.scrollX||0))+'px';
+  wrap.style.top=Math.round(r.top+(window.scrollY||0))+'px';
+  slot.style.height=Math.round(wrap.offsetHeight)+'px';
+  /* a tap can nudge the page between measuring and painting; check once and re-place if it moved */
+  if(fix<3){fix++;requestAnimationFrame(()=>{
+   if(!cur||mode!=='inline')return;
+   const a=slot.getBoundingClientRect(),b=wrap.getBoundingClientRect();
+   if(Math.abs(a.left-b.left)>2||Math.abs(a.top-b.top)>2||Math.abs(a.width-b.width)>2)place();
+  })}
+ }
+ function mini(){
+  if(!cur)return;
+  mode='mini';
+  wrap.classList.add('mini');
+  wrap.style.width='';wrap.style.left='';wrap.style.top='';
+ }
+ function stop(){
+  if(frame){frame.src='about:blank';delete frame.dataset.vid}
+  if(wrap)wrap.hidden=true;
+  cur=null;mode='idle';
+  try{localStorage.removeItem(VK)}catch(e){}
+ }
+ return {play:play,place:place,mini:mini,stop:stop,current:()=>cur,mode:()=>mode};
+})();
+function watchVideo(id,title,ch){vidExtra[id]={id:id,t:title||'',ch:ch||''};location.hash='#/watch/'+id}
+
+let vidQ='',vidCh='all';
+function videosSection(){
+ videoCss();
+ const sec=mk('section','platform-contact at-lib');sec.id='px-videos';sec.dataset.sectionHidden='true';
+ sec.append(mk('h2','platform-section-heading',L('قصص دينية بالفيديو','Religious stories on video')));
+ sec.append(mk('p','site-caption',L('قصص من قنوات معروفة باسم صاحبها، وكل فيديو على قناته زي ما هو. الفيديو بيفتح جوه الموقع، ولو نقلت لصفحة تانية بيكمل في نافذة صغيرة تحت. التشغيل محتاج نت، والمحتوى ملك أصحاب القنوات.','Stories from channels named after their owners, each video on its own channel. Videos play inside the site, and keep playing in a small window when you move to another page. Playback needs internet; the content belongs to its channels.')));
+ const tools=mk('div','at-tools');
+ const q=mk('input');q.type='search';q.id='at-vid-q';
+ q.placeholder=L('ابحث في الفيديوهات…','Search the videos…');q.setAttribute('aria-label',L('بحث في الفيديوهات','Search the videos'));
+ q.addEventListener('input',()=>{vidQ=q.value;drawVideos()});
+ const sel=mk('select');sel.id='at-vid-ch';sel.setAttribute('aria-label',L('القناة','Channel'));
+ const all=mk('option',null,L('كل القنوات','All channels'));all.value='all';sel.append(all);
+ for(const c of (VID.channels||[])){const o=mk('option',null,c.short||c.ar);o.value=c.id;sel.append(o)}
+ sel.addEventListener('change',()=>{vidCh=sel.value;drawVideos()});
+ tools.append(q,sel);
+ const cnt=mk('p','at-meta');cnt.id='at-vid-count';
+ const grid=mk('div','at-videos-grid');grid.id='at-vid-grid';
+ sec.append(tools,cnt,grid);
+ return sec;
+}
+function drawVideos(){
+ const grid=document.getElementById('at-vid-grid');if(!grid)return;
+ const q=norm(vidQ);
+ const items=(VID.videos||[]).filter(v=>(vidCh==='all'||v.c===vidCh)&&(!q||norm(v.t+' '+((chById[v.c]||{}).short||'')+' '+((chById[v.c]||{}).ar||'')).includes(q)));
+ const cnt=document.getElementById('at-vid-count');
+ if(cnt){const nch=new Set(items.map(v=>v.c)).size;cnt.textContent=L(num(items.length)+' فيديو من '+num(nch)+' قناة',items.length+' videos from '+nch+' channels')}
+ grid.textContent='';
+ if(!items.length){grid.append(mk('p','at-empty',L('مفيش فيديو مطابق. جرّب كلمة تانية أو اختَر «كل القنوات».','No video matches. Try another word or choose “All channels”.')));return}
+ for(const v of items){
+  const b=mk('button','at-vcard');b.type='button';
+  const th=mk('div','at-vcard-thumb');th.append(document.createTextNode('▶'));
+  const img=mk('img');img.loading='lazy';img.alt='';img.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';
+  img.addEventListener('error',()=>img.remove());
+  th.append(img);
+  const body=mk('div','at-vcard-body');
+  body.append(mk('b',null,v.t),mk('small',null,(chById[v.c]||{}).short||''));
+  b.append(th,body);
+  b.addEventListener('click',()=>{location.hash='#/watch/'+v.id});
+  grid.append(b);
+ }
+}
+function watchSection(){
+ videoCss();
+ const sec=mk('section','platform-contact at-lib');sec.id='px-watch';sec.dataset.sectionHidden='true';
+ sec.dataset.atTitle=L('قصص بالفيديو','Stories on video');
+ const box=mk('div');box.id='at-watch-box';
+ sec.append(box);
+ return sec;
+}
+function watchIdFromHash(){const m=/^#\/watch\/([A-Za-z0-9_-]+)/.exec(location.hash||'');return m?m[1]:null}
+function paintWatch(){
+ const box=document.getElementById('at-watch-box');if(!box)return;
+ const id=watchIdFromHash();
+ if(!id){box.textContent='';delete box.dataset.vid;return}
+ if(box.dataset.vid!==id){
+  const v=vidById[id]||vidExtra[id]||{id:id,t:'',c:''};
+  const ch=chById[v.c]||null;
+  box.dataset.vid=id;box.textContent='';
+  const slot=mk('div','at-video-slot');slot.id='at-video-slot';
+  const img=mk('img');img.alt='';img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+  const playB=mk('button','at-video-play');playB.type='button';
+  playB.setAttribute('aria-label',L('تشغيل الفيديو','Play the video'));
+  playB.append(mk('span',null,'▶'));
+  playB.addEventListener('click',()=>dock.play(id,v.t,ch?ch.ar:(v.ch||'')));
+  slot.append(img,playB);
+  box.append(slot);
+  if(v.t)box.append(mk('h2','at-watch-title',v.t));
+  if(ch){
+   const p=mk('p','site-caption at-watch-ch');p.append(document.createTextNode(ch.ar+' · '));
+   const a=mk('a',null,L('القناة على يوتيوب ↗','The channel on YouTube ↗'));a.href=ch.url;a.target='_blank';a.rel='noopener noreferrer';p.append(a);box.append(p);
+  }else if(v.ch){box.append(mk('p','site-caption',v.ch))}
+  const row=mk('div','at-tools');
+  const back=mk('button','file-button',L('رجوع للفيديوهات','Back to the videos'));back.type='button';
+  back.addEventListener('click',()=>{location.hash='#/videos'});
+  const yt=mk('a','file-button',L('افتح على يوتيوب ↗','Open on YouTube ↗'));yt.href='https://www.youtube.com/watch?v='+id;yt.target='_blank';yt.rel='noopener noreferrer';
+  yt.style.textDecoration='none';yt.style.display='inline-flex';yt.style.alignItems='center';yt.style.padding='0 14px';
+  row.append(back,yt);
+  box.append(row);
+  box.append(mk('p','site-caption',L('الفيديو من قناة على يوتيوب وملك صاحبها، وبيتعرض هنا من غير ما تسيب الموقع. لو قفلت التاب أو خرجت برّه الموقع، يوتيوب بيوقف التشغيل، وده حكم يوتيوب نفسه.','The video belongs to its YouTube channel and plays here without leaving the site. If you close the tab or leave the site, YouTube stops playback; that is how YouTube works.')));
+ }
+ const c=dock.current();
+ if(c&&c.id!==id)dock.stop();
+ else if(c&&c.id===id)dock.place();
+}
+
 /* ---------- mount ---------- */
 let mounted=false;
 function mount(){
@@ -937,7 +1179,9 @@ function mount(){
   add(shareSection(),'#/share','⇪',L('شارك الموقع','Share the site'),L('رابط الموقع','The site link'),'nav-share');
   add(seriesSection(),'#/series','✺',L('سلاسل دينية','Religious series'),L('سلاسل كاملة من الشيوخ','Complete series from the preachers'),'nav-series');
   if(typeof window.AT_PAGES_SECTION==='function'){add(window.AT_PAGES_SECTION(),'#/pages','❖',L('المصحف المطبوع','Printed mushaf'),L('صفحة صفحة زي المصحف','Page by page, like the mushaf'),'nav-pages')}
-  drawStoryList();drawKids();drawRadio();drawProphets();drawSeries();drawThemePage();assistant();
+  add(videosSection(),'#/videos','▶',L('قصص بالفيديو','Stories on video'),L('قصص من قنوات باسم أصحابها','Stories from named channels'),'nav-videos');
+  {const w=watchSection();const f2=main.querySelector('.site-footer');if(f2)main.insertBefore(w,f2);else main.append(w)}
+  drawStoryList();drawKids();drawRadio();drawProphets();drawSeries();drawThemePage();drawVideos();assistant();
  }
  mounted=true;route();resumeCard();return true;
 }
