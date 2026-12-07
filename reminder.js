@@ -88,7 +88,7 @@ function card(){
  const b=document.createElement('b');b.textContent=L('تذكير هادئ بالقراءة','A gentle reading reminder');
  const sub=document.createElement('small');
  lab.append(b,sub);
- const panel=document.createElement('div');panel.id='at-rem-panel';panel.className='at-rem-panel';panel.hidden=true;
+ const panel=document.createElement('div');panel.id='at-rem-panel';panel.className='at-rem-panel at-rem-card';panel.hidden=true;
  const pt=document.createElement('b');pt.textContent=L('تذكير هادئ بالقراءة','A gentle reading reminder');
  const d=document.createElement('div');d.textContent=L('إشعار هادئ في الدقيقة التي تختارها إذا غبت عن الموقع نحو يوم، حتى لو كان الموقع مغلقًا. اختياري. إن غبت يصلك تذكير كل يوم لأول ثلاثة أيام، ثم كل 4 أيام، ويتوقف فور عودتك أو عند إيقافه. يُحفظ فقط عنوان الإشعار على جهازك ووقت التذكير الذي اخترته، دون أي بيانات قراءة. الموقع يعمل كاملًا بدونه.','A calm notification at the exact minute you choose if you have been away for about a day, even when the site is closed. Optional. If you stay away you get one every day for the first three days, then one every 4 days, and it stops as soon as you return or turn it off. Only your device notification address and the chosen time are stored, never your reading data. The site works fully without it.');
  const k=control();panel.append(pt,d,k.row,k.msg);
