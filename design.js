@@ -201,7 +201,7 @@ adSec.querySelector('.px-adhkar-search').addEventListener('input',e=>drawAdhkar(
  tabs.innerHTML='<button type="button" data-t="mushaf"><span>المصحف</span></button><button type="button" data-t="px-juz"><span>الأجزاء</span></button><button type="button" data-t="px-adhkar"><span>الأذكار</span></button><button type="button" data-t="px-tasbih"><span>السبحة</span></button>';
  document.body.append(tabs);
  tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
-  if(t==='mushaf'){const home=[...document.querySelectorAll('#platform-navigation a')].find(x=>x.getAttribute('href')==='#/');home?.click();root.querySelector('.qr-enter')?.scrollIntoView({behavior:motion(),block:'start'})}
+  if(t==='mushaf'){if(typeof window.AT_OPEN_READER==='function')window.AT_OPEN_READER();else location.hash='#'}
   else document.getElementById(t)?.scrollIntoView({behavior:motion(),block:'start'})});
  /* division chip tracks the verse actually in view; pager hides outside the reader */
  function chipUpdate(){
@@ -371,18 +371,19 @@ function sync(){
   document.querySelector('.memorial-links a').href='#/contact';
   const style=document.createElement('style');style.textContent='.qr-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.qr-nav a{min-height:98px;align-items:center}.platform-nav-label{min-width:0;line-height:1.5}.platform-nav-label small{line-height:1.65}.qr-nav a:last-child:nth-child(4n+3){grid-column:auto}@media(max-width:700px){.qr-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.qr-nav a{min-height:90px;padding:14px 12px}.platform-nav-label{font-size:13px}}[data-section-hidden=true]{display:none!important}.platform-section-heading{margin:0 0 16px}.px-tabs button[aria-current=page]{color:var(--platform-green);font-weight:700;background:var(--platform-soft)}.qr-nav a[aria-current=page]{border-color:var(--platform-green);background:var(--platform-green)!important;color:white!important}body[data-page=contact] .platform-contact{margin-top:24px}body:not([data-page=mushaf]) .reading-pager{display:none!important}.px-host:empty{display:none}';document.head.append(style);
  }
- const hash=location.hash||'#/';const target=routes[hash];document.body.dataset.page=target?target.replace('px-','').replace('site-',''):hash==='#/'?'mushaf':'other';
+ const hash=location.hash||'#/';const target=routes[hash];document.body.dataset.page=target?target.replace('px-','').replace('site-',''):hash==='#/'?(document.documentElement.dataset.atReader==='1'?'mushaf':'home'):'other';
  const set=(el,hide)=>{if(el&&el.dataset.sectionHidden!==String(hide))el.dataset.sectionHidden=String(hide)};
  for(const id of ['px-juz','px-adhkar','px-tasbih','site-contact','reading-khatma','reading-favorites','reading-notes'])set(document.getElementById(id),id!==target);
  for(const selector of ['.qr-site-search','.qr-sources','.site-footer'])set(document.querySelector(selector),!!target);
  set(document.querySelector('.platform-hero'),hash!=='#/');set(document.querySelector('.platform-dashboard'),hash!=='#/');
  for(const a of nav.querySelectorAll('a')){const active=a.getAttribute('href')===hash;a.setAttribute('aria-current',active?'page':'false')}
- for(const button of document.querySelectorAll('.px-tabs button'))button.setAttribute('aria-current',(button.dataset.t==='mushaf'?hash==='#/':hashes[button.dataset.t]===hash)?'page':'false');
+ for(const button of document.querySelectorAll('.px-tabs button'))button.setAttribute('aria-current',(button.dataset.t==='mushaf'?((hash==='#/'||hash==='')&&document.documentElement.dataset.atReader==='1'):hashes[button.dataset.t]===hash)?'page':'false');
  const pager=document.querySelector('.reading-pager');set(pager,hash!=='#/');
  if(hash!==last){last=hash;requestAnimationFrame(()=>{const destination=target?document.getElementById(target):document.querySelector('.qr-enter');destination?.scrollIntoView({behavior:'instant',block:'start'})})}
 }
 document.addEventListener('click',event=>{
  const extra=event.target.closest('#platform-navigation a,.px-tabs button,.memorial-links a');if(!extra)return;
+ if(extra.matches('.px-tabs button')&&extra.dataset.t==='mushaf'){event.preventDefault();event.stopImmediatePropagation();if(typeof window.AT_OPEN_READER==='function')window.AT_OPEN_READER();else location.hash='#';return}
  let route=extra.matches('.px-tabs button')?(extra.dataset.t==='mushaf'?'#/':hashes[extra.dataset.t]):extra.getAttribute('href');
  if(route?.startsWith('#px-'))route=hashes[route.slice(1)];
  if(routes[route]||extra.matches('.px-tabs button')){event.preventDefault();event.stopImmediatePropagation();if(location.hash===route){last='';sync()}else location.hash=route;}
