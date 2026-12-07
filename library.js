@@ -289,7 +289,7 @@ function route(){
  if(nav.dataset.sectionHidden!==String(onPage))nav.dataset.sectionHidden=String(onPage);
  const hard=(sel,on)=>{const e=document.querySelector(sel);if(e)e.style.display=on?'none':''};
  hide('.at-search',onPage);
- hard('.qr-site-search',onPage);hard('.qr-sources',onPage);hard('.platform-hero',onPage);
+ hard('.qr-site-search',true);hard('.qr-sources',onPage);hard('.platform-hero',onPage);
  document.querySelectorAll('.qr-enter').forEach(e=>{if(e.dataset.sectionHidden!==String(onPage))e.dataset.sectionHidden=String(onPage)});
  if(active){
   document.body.dataset.page=active[2];
@@ -750,7 +750,8 @@ function seriesCss(){
   +'.at-back{position:sticky;top:0;z-index:80;display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;padding:10px 16px;border-radius:999px;background:var(--platform-panel);border:1px solid color-mix(in srgb,currentColor 22%,transparent);text-decoration:none;color:inherit;font-size:.95em;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.06)}'
   +'.at-back[hidden]{display:none}'
   +'.at-back:hover{background:var(--platform-soft)}'
-  +'main.site-card > section{scroll-margin-top:74px}';
+  +'main.site-card > section{scroll-margin-top:74px}'
+  +'.at-fab{position:fixed;inset-inline-start:16px;bottom:96px;z-index:95;display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:999px;border:0;background:var(--platform-green);color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.22);cursor:pointer}.at-fab-ico{font-size:1.1em}.at-asst{position:fixed;inset-inline:12px;bottom:88px;z-index:96;max-height:72vh;overflow:auto;background:var(--platform-panel);border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}.at-asst-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.at-asst input{width:100%;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);font:inherit}.at-asst-note{font-size:.8em;opacity:.7;margin:10px 0}.at-asst-say{margin:6px 0 10px;font-weight:600}html[data-at-elder=1] .at-fab{font-size:1.1em;padding:16px 20px}';
  document.head.append(st);
 }
 function seriesSection(){
@@ -815,6 +816,105 @@ function drawSeries(){
  }
 }
 
+/* DRAFT — floating assistant for أثر طيّب (item 3). NOT pushed yet.
+   Integration: paste inside the library.js IIFE (after globalSearch(), before "/* ---------- mount"), then:
+     1. in mount(): call assistant(); and delete the globalSearch(); call from the mount block
+     2. in globalSearch(): return early (keep the function, stop building the old box)
+     3. hard-hide the app's own search: document.querySelector('.qr-site-search').style.display='none'
+     4. bump library.js?v=60 in index.html + shot.html, sw v63
+   Uses only what the closure already has: mk, L, norm, num, surahName, LIB, atBuildVerses, atBuildIndex, atOpen, atEnsureReader. */
+
+/* ---------- floating assistant: one button instead of the two search boxes ---------- */
+let asstBuilt=false;
+function assistant(){
+ if(asstBuilt)return;asstBuilt=true;
+ const fab=mk('button','at-fab');fab.id='at-fab';fab.type='button';
+ fab.setAttribute('aria-label',L('مساعد الموقع','Site assistant'));
+ fab.append(mk('span','at-fab-ico','✦'),mk('span','at-fab-lab',L('مساعد','Assistant')));
+ const panel=mk('div','at-asst');panel.id='at-asst';panel.hidden=true;
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-label',L('مساعد الموقع','Site assistant'));
+ const head=mk('div','at-asst-head');
+ head.append(mk('b','at-asst-title',L('مساعد أثر طيّب','Athar Tayeb assistant')));
+ const close=mk('button','file-button',L('إغلاق','Close'));close.type='button';
+ close.addEventListener('click',()=>{panel.hidden=true});
+ head.append(close);
+ const inp=mk('input');inp.type='search';inp.id='at-asst-input';
+ inp.placeholder=L('اسأل: آية عن الصبر، قصة يوسف، الرقية، مواقيت الصلاة…','Ask: a verse about patience, the story of Yusuf, ruqyah, prayer times…');
+ inp.setAttribute('aria-label',L('سؤالك للمساعد','Your question'));
+ const chips=mk('div','at-chips');
+ const QUICK=[[L('مواقيت الصلاة','Prayer times'),'#/prayer'],[L('الرقية','Ruqyah'),'#/ruqyah'],[L('الأذكار','Adhkar'),'#/adhkar'],[L('سلاسل دينية','Series'),'#/series'],[L('إذاعات','Radio'),'#/radio'],[L('المصحف المطبوع','Printed mushaf'),'#/pages']];
+ for(const [t,h] of QUICK){
+  const b=mk('button','at-chip',t);b.type='button';
+  b.addEventListener('click',()=>{panel.hidden=true;location.hash=h});
+  chips.append(b);
+ }
+ const out=mk('div','at-asst-out');out.id='at-asst-out';
+ const note=mk('p','at-asst-note',L('المساعد بيجاوب من محتوى الموقع نفسه وبس: آيات، قصص، أقسام، سلاسل. مش بيفتي ولا بيدخل نت.','The assistant answers only from this site\'s own content: verses, stories, sections, series. It does not give rulings and does not go online.'));
+ panel.append(head,inp,chips,note,out);
+ document.body.append(fab,panel);
+ fab.addEventListener('click',()=>{
+  panel.hidden=!panel.hidden;
+  if(!panel.hidden){inp.focus();if(!out.children.length)asstPaint(out,L('اكتب سؤالك أو اختار من اللي فوق.','Type your question or pick one above.'),[])}
+ });
+ inp.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.hidden=true}});
+ let timer=null;
+ inp.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>asstRun(inp.value,out),140)});
+ inp.addEventListener('input',()=>{if((inp.value||'').trim().length>1)atEnsureReader().then(ok=>{if(ok){atVerseIndex=null;atSearchIndex=null;asstRun(inp.value,out)}})});
+}
+
+/* plain-question routing: no API, just the site's own sections */
+const ASST_INTENTS=[
+ [/مواقيت|وقت الصلاة|الفجر|الظهر|العصر|المغرب|العشاء/, '#/prayer', 'مواقيت الصلاة في قسم الصلاة', 'Prayer times are in the Prayer section'],
+ [/رقية|رقيه|حسد|سحر|مس /, '#/ruqyah', 'الرقية الشرعية نص وصوت في قسم الرقية', 'Ruqyah, text and audio, is in the Ruqyah section'],
+ [/أذكار|اذكار|حصن المسلم|صباح|مساء/, '#/adhkar', 'الأذكار كلها في قسم الأذكار', 'All the adhkar are in the Adhkar section'],
+ [/ختمة|ورد|جزء يومي/, '#/khatma', 'الختمة والورد في قسم الختمة', 'The khatma and daily portion are in the Khatma section'],
+ [/إذاعة|اذاعة|راديو|بث/, '#/radio', 'إذاعات القرآن من القاهرة والسعودية في قسم الإذاعات', 'Quran radio is in the Radio section'],
+ [/سلسلة|سلاسل|شيخ|داعية|دروس/, '#/series', 'سلاسل الشيوخ المتحققة في قسم سلاسل دينية', 'Verified preacher series are in the Religious series section'],
+ [/مصحف مطبوع|صفحة|صفحات/, '#/pages', 'المصحف المطبوع صفحة صفحة في قسم المصحف المطبوع', 'The page-by-page mushaf is in the Printed mushaf section'],
+ [/حديث|بخاري|مسلم|صحيح/, '#/hadith-books', 'مكتبة الأحاديث بالكتب في قسم مكتبة الأحاديث', 'The hadith library is in the Hadith library section'],
+ [/مفضل|محفوظ/, '#/favorites', 'المفضلة في قسم المفضلة', 'Your favourites are in the Favourites section'],
+ [/ملاحظات|ملاحظة/, '#/notes', 'ملاحظاتك في قسم ملاحظاتي', 'Your notes are in the Notes section']
+];
+function asstPaint(out,text,hits){
+ out.textContent='';
+ if(text)out.append(mk('p','at-asst-say',text));
+ for(const h of hits){
+  const b=mk('button','at-search-hit');b.type='button';
+  b.append(mk('span','at-hit-title',h.t),mk('small',null,h.sub||''));
+  b.addEventListener('click',()=>{try{atOpen(h)}catch(e){}});
+  out.append(b);
+ }
+}
+function asstRun(raw,out){
+ const q=norm(String(raw||'').trim());
+ if(q.length<2){asstPaint(out,L('اكتب كلمتين على الأقل.','Type at least two letters.'),[]);return}
+ const hits=[];let say='';
+ const seen=new Set();
+ const add=h=>{const key=(h.el&&h.el.id)?h.el.id:(h.k+':'+(h.t||'')+':'+(h.s||'')+':'+(h.a||''));if(seen.has(key))return;seen.add(key);hits.push(h)};
+ for(const [re,hash,ar,en] of ASST_INTENTS){
+  if(re.test(q)){
+   say=L(ar,en);
+   const a=document.querySelector('#platform-navigation a[href="'+hash+'"]');
+   if(a){const lab=a.querySelector('.platform-nav-label');add({t:lab?String(lab.firstChild.textContent||'').trim():hash,sub:L('افتح القسم','Open the section'),k:'section',el:a,id:a.id})}
+   break;
+  }
+ }
+ const m=/^(?:قصه|قصه\s|قصة)\s*(.+)$/.exec(q);
+ const term=(m&&m[1]?norm(m[1]):q)||q;
+ /* stories, prophets, surahs and sections first: a named thing beats a word inside a verse */
+ for(const it of atBuildIndex()){if(hits.length>=10)break;if(norm(it.t).indexOf(term)>=0)add(it)}
+ const vs=atBuildVerses();
+ let vc=0;
+ for(let i=0;i<vs.length;i++){
+  if(vs[i].n.indexOf(term)>=0){
+   add({t:surahName(vs[i].s)+' · '+num(vs[i].a),k:'verse',s:vs[i].s,a:vs[i].a,sub:L('آية فيها «'+String(raw||'').trim()+'»','A verse containing your words')});
+   if(++vc>=6)break;
+  }
+ }
+ if(!hits.length&&!say)say=L('مفيش حاجة في الموقع بالكلمات دي. جرّب اسم سورة أو نبي أو قصة، أو اختار من اللي فوق.','Nothing on the site matches those words. Try a surah, a prophet or a story, or pick one above.');
+ if(!atBuildVerses().length&&!say)say=L('جارٍ تجهيز فهرس القرآن… اكتب تاني بعد لحظة.','Preparing the Quran index… try again in a moment.');
+ asstPaint(out,say,hits);
+}
 /* ---------- mount ---------- */
 let mounted=false;
 function mount(){
@@ -832,7 +932,7 @@ function mount(){
   add(shareSection(),'#/share','⇪',L('شارك الموقع','Share the site'),L('رابط الموقع','The site link'),'nav-share');
   add(seriesSection(),'#/series','✺',L('سلاسل دينية','Religious series'),L('سلاسل كاملة من الشيوخ','Complete series from the preachers'),'nav-series');
   if(typeof window.AT_PAGES_SECTION==='function'){add(window.AT_PAGES_SECTION(),'#/pages','❖',L('المصحف المطبوع','Printed mushaf'),L('صفحة صفحة زي المصحف','Page by page, like the mushaf'),'nav-pages')}
-  drawStoryList();drawKids();drawRadio();drawProphets();drawSeries();drawThemePage();globalSearch();
+  drawStoryList();drawKids();drawRadio();drawProphets();drawSeries();drawThemePage();assistant();
  }
  mounted=true;route();resumeCard();return true;
 }
