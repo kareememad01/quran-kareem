@@ -886,8 +886,12 @@ function asstPaint(out,text,hits){
  }
 }
 function asstRun(raw,out){
- const q=norm(String(raw||'').trim());
+ const rawText=String(raw||'').trim();
+ const q=norm(rawText);
  if(q.length<2){asstPaint(out,L('اكتب كلمتين على الأقل.','Type at least two letters.'),[]);return}
+ const STOP=new Set(['ايه','ايات','ايه','عن','في','من','الي','لي','ابحث','اذكر','اريد','عايز','قولي','هات','قصه','سوره','حديث','شيخ','دلني','علي','واحد','جزء']);
+ const toks=q.split(' ').filter(t=>t.length>1&&!STOP.has(t));
+ const term=toks.length?toks.join(' '):q;
  const hits=[];let say='';
  const seen=new Set();
  const add=h=>{const key=(h.el&&h.el.id)?h.el.id:(h.k+':'+(h.t||'')+':'+(h.s||'')+':'+(h.a||''));if(seen.has(key))return;seen.add(key);hits.push(h)};
@@ -899,20 +903,21 @@ function asstRun(raw,out){
    break;
   }
  }
- const m=/^(?:قصه|قصه\s|قصة)\s*(.+)$/.exec(q);
- const term=(m&&m[1]?norm(m[1]):q)||q;
- /* stories, prophets, surahs and sections first: a named thing beats a word inside a verse */
- for(const it of atBuildIndex()){if(hits.length>=10)break;if(norm(it.t).indexOf(term)>=0)add(it)}
+ for(const it of atBuildIndex()){if(hits.length>=8)break;const nt=norm(it.t);if(nt.indexOf(term)>=0||toks.some(t=>nt.indexOf(t)>=0))add(it)}
  const vs=atBuildVerses();
- let vc=0;
- for(let i=0;i<vs.length;i++){
-  if(vs[i].n.indexOf(term)>=0){
-   add({t:surahName(vs[i].s)+' · '+num(vs[i].a),k:'verse',s:vs[i].s,a:vs[i].a,sub:L('آية فيها «'+String(raw||'').trim()+'»','A verse containing your words')});
-   if(++vc>=6)break;
+ const ranked=[];
+ if(toks.length){
+  for(let i=0;i<vs.length;i++){
+   let c=0;for(const t of toks){if(vs[i].n.indexOf(t)>=0)c++}
+   if(c>0)ranked.push({i,c});
   }
+  ranked.sort((a,b)=>b.c-a.c);
+ }
+ for(const r of ranked.slice(0,6)){
+  const v=vs[r.i];
+  add({t:surahName(v.s)+' · '+num(v.a),k:'verse',s:v.s,a:v.a,sub:L('آية فيها «'+toks.join(' ')+'»','A verse containing your words')});
  }
  if(!hits.length&&!say)say=L('مفيش حاجة في الموقع بالكلمات دي. جرّب اسم سورة أو نبي أو قصة، أو اختار من اللي فوق.','Nothing on the site matches those words. Try a surah, a prophet or a story, or pick one above.');
- if(!atBuildVerses().length&&!say)say=L('جارٍ تجهيز فهرس القرآن… اكتب تاني بعد لحظة.','Preparing the Quran index… try again in a moment.');
  asstPaint(out,say,hits);
 }
 /* ---------- mount ---------- */
