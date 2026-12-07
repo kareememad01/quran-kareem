@@ -209,21 +209,7 @@ function topBar(){
  buildCards();
 }
 function buildCards(){
- const grid=document.querySelector('.qr-nav');
- if(!grid||document.getElementById('at-card-theme'))return;
- const card=(id,icon,title,sub)=>{
-  const a=document.createElement('a');a.href='#';a.id=id;
-  const i=mk('span','platform-nav-icon',icon);i.setAttribute('aria-hidden','true');
-  const l=mk('span','platform-nav-label',title);
-  const sm=mk('small',null,sub);l.append(sm);
-  a.append(i,l);grid.append(a);return {a,sm};
- };
- const th=card('at-card-theme','◐',L('المظهر','Theme'),'');
- th.a.href='#/theme';
- const el=card('at-card-elder','☰',L('وضع كبار السن','Elderly mode'),'');
- el.a.href='#/elder';
- const sh=card('at-card-share','⇪',L('شارك الموقع','Share the site'),'');
- sh.a.href='#/share';
+ /* the theme / elderly / share cards are real page links now, added with the other sections in mount() */
  syncCards();
 }
 function syncCards(){
@@ -231,6 +217,10 @@ function syncCards(){
  if(th){const cur=get(K_THEME,'default');const t=THEMES.find(x=>x.id===cur);th.querySelector('small').textContent=t?L(t.ar,t.en):''}
  if(el){const on=root.dataset.atElder==='1';el.querySelector('small').textContent=on?L('مفعّل ✓','On ✓'):L('متوقف','Off');el.setAttribute('aria-pressed',on?'true':'false');el.classList.toggle('at-card-on',on)}
  if(sh){sh.querySelector('small').textContent=L('رابط الموقع','The site link')}
+ const nt=document.getElementById('nav-theme'),ne=document.getElementById('nav-elder'),ns=document.getElementById('nav-share');
+ if(nt){const cur=get(K_THEME,'default');const t=THEMES.find(x=>x.id===cur);const sm=nt.querySelector('small');if(sm)sm.textContent=t?L(t.ar,t.en):L('شكل الموقع والألوان','The look and colours')}
+ if(ne){const on=root.dataset.atElder==='1';const sm=ne.querySelector('small');if(sm)sm.textContent=on?L('مفعّل ✓','On ✓'):L('خط وأزرار أكبر','Bigger text and buttons')}
+ if(ns){const sm=ns.querySelector('small');if(sm)sm.textContent=L('رابط الموقع','The site link')}
 }
 function openThemeSheet(){
  let sheet=document.getElementById('at-theme-sheet');
