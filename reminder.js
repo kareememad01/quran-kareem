@@ -21,7 +21,7 @@ async function post(path,sub){const r=await fetch(SERVER+path,{method:'POST',hea
 async function getSub(create){const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s&&create)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key(PUB)});return s}
 async function sync(){if(!S.on||!ok()||Notification.permission!=='granted')return;if(Date.now()-S.synced<6*36e5)return;try{const s=await getSub(false);if(!s)return;await post('/sync',s);S.synced=Date.now();save()}catch(e){}}
 const css=document.createElement('style');
-css.textContent='.at-wb{position:fixed;inset-inline:12px;bottom:12px;z-index:9997;max-width:440px;margin-inline:auto;background:#fffdf6;color:#1c2b24;border:1px solid rgba(201,162,74,.7);border-radius:16px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);line-height:1.8}.at-wb{bottom:12px}.at-wb b{display:block;margin-bottom:2px}.at-wb .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.at-wb button,.at-rem-card button{min-height:44px;padding:8px 16px;border-radius:12px;border:0;font:inherit;cursor:pointer}.at-wb .go,.at-rem-card .go{background:#0a6b55;color:#fff;font-weight:700}.at-wb .later,.at-rem-card .alt{background:transparent;color:inherit;border:1px solid rgba(10,107,85,.5)}.at-wb button:focus-visible,.at-rem-card button:focus-visible{outline:3px solid #c9a24a;outline-offset:2px}.at-rem-card{margin:14px 0;padding:16px;border:1px solid rgba(201,162,74,.55);border-radius:16px;line-height:1.9}.at-rem-card b{display:block}.at-rem-card .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.at-rem-card select,.at-rem-card input[type=time]{min-height:44px;padding:6px 10px;font:inherit;border-radius:10px}.at-rem-msg{margin:6px 0 0;font-size:.95rem}.at-rem-on{font-weight:600}';
+css.textContent='.at-wb{position:fixed;inset-inline:12px;bottom:12px;z-index:9997;max-width:440px;margin-inline:auto;background:#fffdf6;color:#1c2b24;border:1px solid rgba(201,162,74,.7);border-radius:16px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25);line-height:1.8}.at-wb{bottom:12px}.at-wb b{display:block;margin-bottom:2px}.at-wb .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.at-wb button,.at-rem-card button{min-height:44px;padding:8px 16px;border-radius:12px;border:0;font:inherit;cursor:pointer}.at-wb .go,.at-rem-card .go{background:#0a6b55;color:#fff;font-weight:700}.at-wb .later,.at-rem-card .alt{background:transparent;color:inherit;border:1px solid rgba(10,107,85,.5)}.at-wb button:focus-visible,.at-rem-card button:focus-visible{outline:3px solid #c9a24a;outline-offset:2px}.at-rem-card{margin:14px 0;padding:16px;border:1px solid rgba(201,162,74,.55);border-radius:16px;line-height:1.9}.at-rem-tile{background:var(--platform-panel,#fffdf6);border:1px solid rgba(201,162,74,.35);border-radius:16px;min-height:92px;display:flex;gap:12px;padding:18px;text-align:start;align-items:center;font:inherit;color:inherit;cursor:pointer;width:100%}.at-rem-tile .at-rem-ico{display:flex;align-items:center;justify-content:center;flex:0 0 auto;line-height:1}.at-rem-tile b{display:block;font-size:15px;line-height:1.5}.at-rem-tile small{display:block;opacity:.72;font-size:12px;line-height:1.6;margin-top:2px}.at-rem-tile:focus-visible{outline:3px solid #c9a24a;outline-offset:2px}.at-rem-panel{margin:0 0 18px;padding:16px;border:1px solid rgba(201,162,74,.55);border-radius:16px;line-height:1.9;background:var(--platform-panel,#fffdf6)}.at-rem-panel[hidden]{display:none}@media(max-width:700px){.at-rem-tile{min-height:90px;padding:14px 12px;border-radius:13px;gap:9px}.at-rem-tile b{font-size:13px}.at-rem-tile .at-rem-ico{font-size:19px}}.at-rem-card b{display:block}.at-rem-card .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.at-rem-card select,.at-rem-card input[type=time]{min-height:44px;padding:6px 10px;font:inherit;border-radius:10px}.at-rem-msg{margin:6px 0 0;font-size:.95rem}.at-rem-on{font-weight:600}';
 document.head.append(css);
 function plan(){try{const p=JSON.parse(localStorage.getItem('quran.plan.v1'));if(p&&Array.isArray(p.done)&&p.days>p.done.length)return p}catch(e){}return null}
 function mark(){try{const m=JSON.parse(localStorage.getItem('quran.mark.v1'));return m&&m.s&&m.v?m:null}catch(e){return null}}
@@ -80,12 +80,24 @@ function control(){
  row.append(lab,btn,test);const wrap=document.createElement('div');wrap.append(row,stat);return {row:wrap,msg};
 }
 function card(){
- const f=document.querySelector('.site-footer');if(!f||document.getElementById('at-rem'))return;
- const c=document.createElement('div');c.id='at-rem';c.className='at-rem-card';
- const t=document.createElement('b');t.textContent=L('تذكير هادئ بالقراءة','A gentle reading reminder');
+ const grid=document.querySelector('.qr-nav'),f=document.querySelector('.site-footer');
+ if((!grid&&!f)||document.getElementById('at-rem'))return;
+ const tile=document.createElement('button');tile.type='button';tile.id='at-rem';tile.className='at-rem-tile';tile.setAttribute('aria-expanded','false');tile.setAttribute('aria-controls','at-rem-panel');
+ const ico=document.createElement('span');ico.className='at-rem-ico';ico.setAttribute('aria-hidden','true');ico.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"></path><path d="M13.7 20a2 2 0 0 1-3.4 0"></path></svg>';
+ const lab=document.createElement('span');lab.className='at-rem-lab';
+ const b=document.createElement('b');b.textContent=L('تذكير هادئ بالقراءة','A gentle reading reminder');
+ const sub=document.createElement('small');
+ lab.append(b,sub);
+ const panel=document.createElement('div');panel.id='at-rem-panel';panel.className='at-rem-panel';panel.hidden=true;
+ const pt=document.createElement('b');pt.textContent=L('تذكير هادئ بالقراءة','A gentle reading reminder');
  const d=document.createElement('div');d.textContent=L('إشعار هادئ في الدقيقة التي تختارها إذا غبت عن الموقع نحو يوم، حتى لو كان الموقع مغلقًا. اختياري. إن غبت يصلك تذكير كل يوم لأول ثلاثة أيام، ثم كل 4 أيام، ويتوقف فور عودتك أو عند إيقافه. يُحفظ فقط عنوان الإشعار على جهازك ووقت التذكير الذي اخترته، دون أي بيانات قراءة. الموقع يعمل كاملًا بدونه.','A calm notification at the exact minute you choose if you have been away for about a day, even when the site is closed. Optional. If you stay away you get one every day for the first three days, then one every 4 days, and it stops as soon as you return or turn it off. Only your device notification address and the chosen time are stored, never your reading data. The site works fully without it.');
- const k=control();c.append(t,d,k.row,k.msg);
- const inst=document.getElementById('at-install');if(inst&&inst.parentNode===f)inst.after(c);else f.prepend(c);
+ const k=control();panel.append(pt,d,k.row,k.msg);
+ const paintSub=()=>{sub.textContent=S.on?L('مفعّل · '+S.time,'On · '+S.time):L('اختياري · اضغط للضبط','Optional · tap to set up')};
+ painters.add({root:tile,paint:paintSub});paintSub();
+ tile.onclick=()=>{const open=panel.hidden;panel.hidden=!open;tile.setAttribute('aria-expanded',String(open));if(open){try{panel.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}};
+ tile.append(ico,lab);
+ if(grid){grid.append(tile);grid.parentElement.insertBefore(panel,grid.nextSibling)}
+ else{f.prepend(panel);f.prepend(tile)}
 }
 function planCard(){
  for(const h of document.querySelectorAll('h3')){
