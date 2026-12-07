@@ -881,7 +881,7 @@ function asstPaint(out,text,hits){
  for(const h of hits){
   const b=mk('button','at-search-hit');b.type='button';
   b.append(mk('span','at-hit-title',h.t),mk('small',null,h.sub||''));
-  b.addEventListener('click',()=>{try{atOpen(h)}catch(e){}});
+  b.addEventListener('click',()=>{try{const pn=out.closest('.at-asst');if(pn)pn.hidden=true}catch(e){}try{atOpen(h)}catch(e){}});
   out.append(b);
  }
 }
