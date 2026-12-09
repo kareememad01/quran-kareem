@@ -315,14 +315,17 @@ function route(){
  /* the home page is a card grid only: the Quran opens from its own card, and only when he chooses it */
  const mcard=[...document.querySelectorAll('#platform-navigation a')].find(a=>{const l=a.querySelector('.platform-nav-label');return l&&String(l.firstChild&&l.firstChild.textContent||'').trim()==='المصحف'});
  if(mcard){if(mcard.getAttribute('href')!=='#/')mcard.setAttribute('href','#/');mcard.setAttribute('aria-current',reader?'page':'false')}
- document.documentElement.dataset.atHome=reader?'0':'1';
+ /* atHome is the home grid only; the app pages are not "home" */
+ document.documentElement.dataset.atHome=(home&&!reader)?'1':'0';
  document.documentElement.dataset.atReader=reader?'1':'0';
  /* every card opens its own page: on a page the home grid and the site search step aside */
  if(nav.dataset.sectionHidden!==String(onPage))nav.dataset.sectionHidden=String(onPage);
  const hard=(sel,on)=>{const e=document.querySelector(sel);if(e)e.style.display=on?'none':''};
  hide('.at-search',onPage);
  hard('.qr-site-search',true);hard('.qr-sources',!reader);hard('.platform-hero',onPage);
- document.querySelectorAll('.qr-enter').forEach(e=>{if(e.dataset.sectionHidden!==String(!reader))e.dataset.sectionHidden=String(!reader)});
+ /* the app's own pages (prayer, knowledge, library) render inside .qr-enter; the home grid and the custom sections take its place */
+ const appPage=reader||hash==='#/prayer'||hash==='#/knowledge'||hash==='#/library';
+ document.querySelectorAll('.qr-enter').forEach(e=>{if(e.dataset.sectionHidden!==String(!appPage))e.dataset.sectionHidden=String(!appPage)});
  if(active){
   document.body.dataset.page=active[2];
   if(active[1]==='px-pages'&&typeof window.AT_PAGES_RENDER==='function')try{window.AT_PAGES_RENDER()}catch(e){}
