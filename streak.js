@@ -53,6 +53,8 @@
     return sec;
   }
 
+  const set = (e, v) => { if (e && e.textContent !== v) e.textContent = v; };
+
   function paint() {
     if (!card || !card.isConnected) return;
     const s = load();
@@ -64,20 +66,20 @@
     const noteEl = card.querySelector('.streak-note');
     const bestEl = card.querySelector('.streak-best');
     if (cur > 0) {
-      numEl.textContent = num(cur);
-      unitEl.textContent = days(cur);
-      noteEl.textContent = 'سجّلنا قراءتك اليوم. عُد غدًا لتكمل السلسلة.';
+      set(numEl, num(cur));
+      set(unitEl, days(cur));
+      set(noteEl, 'سجّلنا قراءتك اليوم. عُد غدًا لتكمل السلسلة.');
     } else if (s.last) {
       const gap = dayNo(t) - dayNo(s.last);
-      numEl.textContent = '٠';
-      unitEl.textContent = 'لم تُسجَّل قراءة اليوم';
-      noteEl.textContent = gap === 1 ? 'افتح المصحف اليوم لتكمل السلسلة.' : 'ابدأ سلسلة جديدة اليوم بفتح المصحف.';
+      set(numEl, '٠');
+      set(unitEl, 'لم تُسجَّل قراءة اليوم');
+      set(noteEl, gap === 1 ? 'افتح المصحف اليوم لتكمل السلسلة.' : 'ابدأ سلسلة جديدة اليوم بفتح المصحف.');
     } else {
-      numEl.textContent = '٠';
-      unitEl.textContent = 'لم تبدأ السلسلة بعد';
-      noteEl.textContent = 'افتح المصحف اليوم لتسجيل أول يوم.';
+      set(numEl, '٠');
+      set(unitEl, 'لم تبدأ السلسلة بعد');
+      set(noteEl, 'افتح المصحف اليوم لتسجيل أول يوم.');
     }
-    bestEl.textContent = best > 0 ? 'أطول سلسلة: ' + days(best) : '';
+    set(bestEl, best > 0 ? 'أطول سلسلة: ' + days(best) : '');
     bestEl.style.display = best > 0 ? '' : 'none';
   }
 
@@ -117,14 +119,14 @@
   `;
   (document.head || document.documentElement).append(style);
 
-  /* The reader is a state of the home page, so watch that flag instead of a route. */
-  const obs = new MutationObserver(() => {
-    if (document.documentElement.dataset.atReader === '1') markToday();
-    mount();
-  });
-  obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-at-reader', 'data-at-home'] });
-  obs.observe(document.body, { childList: true, subtree: true });
-
+  /* The reader is a state of the home page, so watch that flag instead of a route.
+     No body-wide observer: paint() writes text, and a body observer would feed itself. */
+  let raf = 0;
+  const soon = () => { if (raf) return; raf = setTimeout(() => { raf = 0; mount(); }, 120); };
+  new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-at-reader', 'data-at-home'] });
+  addEventListener('hashchange', soon);
+  addEventListener('popstate', soon);
+  document.addEventListener('click', soon, true);
   if (document.documentElement.dataset.atReader === '1') markToday();
   const tick = setInterval(() => {
     if (document.querySelector('.platform-shell')) { mount(); clearInterval(tick); }
