@@ -25,7 +25,7 @@ function adopt(el){
   cur=el;sync(el);
  });
  el.addEventListener('playing',()=>{if(cur!==el)return;const st=playerState();if(st&&st.list&&st.active)shadow(st.list);sync(el)});
- el.addEventListener('pause',()=>{if(cur===el){state('paused');pos(el)}});
+ el.addEventListener('pause',()=>{if(cur===el){state('paused');pos(el);saveNow()}});
  el.addEventListener('ended',()=>{if(cur===el)state('none')});
  el.addEventListener('loadedmetadata',()=>{if(cur===el)pos(el)});
  el.addEventListener('timeupdate',()=>{if(cur===el)pos(el)});
@@ -170,6 +170,111 @@ function sync(el){
   pos(el);
  }catch(e){}
 }
+
+/* ---------- pick up where he stopped ----------
+   A reload always kills the audio element, so playback cannot continue by itself. Instead the
+   player keeps the last thing playing and the exact second, and offers it back with one tap.
+   Nothing ever starts on its own. */
+const RKEY='at.media.v1';
+let saveT=0;
+function fmtTime(t){const m=Math.floor(t/60),x=Math.floor(t%60);return m+':'+String(x).padStart(2,'0')}
+function saveNow(){
+ try{
+  if(!cur||!cur.currentTime)return;
+  const now=Date.now();if(now-saveT<1500)return;saveT=now;
+  const k=kind(cur);
+  if(k==='radio'){
+   const name=radioName();if(!name)return;
+   localStorage.setItem(RKEY,JSON.stringify({v:1,kind:'radio',station:name,at:now}));
+   return;
+  }
+  const st=playerState();
+  if(!isMain(cur)||!st||!st.active||!st.list||!st.list.length)return;
+  const list=st.list.slice(st.i).map(x=>[x.s,x.a]);
+  if(!list.length)return;
+  const m=meta(cur);
+  localStorage.setItem(RKEY,JSON.stringify({v:1,kind:'player',ruq:!!st.fromRuq,list,pos:cur.currentTime,title:m.title,artist:m.artist,at:now}));
+ }catch(e){}
+}
+function saved(){try{const j=JSON.parse(localStorage.getItem(RKEY)||'null');if(!j||j.v!==1)return null;if(Date.now()-(j.at||0)>7*864e5)return null;if(j.kind==='radio'&&!j.station)return null;if(j.kind==='player'&&(!j.list||!j.list.length))return null;return j}catch(e){return null}}
+function dropSaved(){try{localStorage.removeItem(RKEY)}catch(e){}}
+let chipOff=false;
+function hideChip(){chipOff=true;const c=document.getElementById('at-resume');if(c)c.remove()}
+let chipEl=null;
+function buildChip(){
+ const d=document.createElement('div');d.id='at-resume';d.className='at-resume';
+ const box=document.createElement('div');box.className='at-resume-text';
+ const b=document.createElement('b');b.textContent=L('كمّل من حيث وقفت','Pick up where you left off');
+ const sp=document.createElement('span');
+ box.append(b,sp);
+ const go=document.createElement('button');go.type='button';go.className='file-button at-resume-go';go.textContent=L('كمّل','Continue');
+ go.addEventListener('click',()=>resume(saved()));
+ const x=document.createElement('button');x.type='button';x.className='at-resume-x';x.setAttribute('aria-label',L('إغلاق','Dismiss'));x.textContent='×';
+ x.addEventListener('click',()=>{dropSaved();hideChip()});
+ d.append(box,go,x);
+ return d;
+}
+function showChip(){
+ const j=saved();if(!j)return;
+ const nav=document.getElementById('platform-navigation');if(!nav||!nav.parentNode)return;
+ if(!chipEl)chipEl=buildChip();
+ const sp=chipEl.querySelector('span');
+ const where=j.kind==='radio'?j.station:(j.title||L('آخر تلاوة','Last recitation'));
+ const line=where+(j.kind!=='radio'&&j.artist?' · '+j.artist:'')+(j.pos>1?' · '+fmtTime(j.pos):'');
+ if(sp.textContent!==line)sp.textContent=line;
+ if(chipEl.previousElementSibling!==nav||chipEl.parentNode!==nav.parentNode)nav.insertAdjacentElement('afterend',chipEl);
+}
+function pickRadio(name,tries){
+ const rows=[...document.querySelectorAll('#px-radio .at-station')];
+ const row=rows.find(r=>{const b=r.querySelector('b');return b&&b.textContent.trim()===name});
+ if(row){
+  const btn=row.querySelector('button');
+  if(btn&&!row.classList.contains('on'))btn.click();
+  return true;
+ }
+ if(tries>0){setTimeout(()=>pickRadio(name,tries-1),500);return false}
+ if(location.hash!=='#/radio'){location.hash='#/radio';setTimeout(()=>pickRadio(name,10),600)}
+ return false;
+}
+function resume(j){
+ hideChip();
+ if(!j)return;
+ if(j.kind==='radio'){pickRadio(j.station,8);return;}
+ if(!window.atPlayList)return;
+ const list=j.list.map(x=>({s:x[0],a:x[1]}));
+ window.atPlayList(list,!!j.ruq);
+ if(j.pos>1){
+  const a=window.atPlayer&&window.atPlayer.audio;
+  if(a){
+   const seek=()=>{try{a.currentTime=j.pos}catch(e){}};
+   if(a.readyState>=1)setTimeout(seek,200);
+   else a.addEventListener('loadedmetadata',()=>setTimeout(seek,200),{once:true});
+   setTimeout(seek,1800);
+  }
+ }
+}
+const css=document.createElement('style');
+css.textContent='.at-resume{position:sticky;top:6px;z-index:7;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:14px;background:var(--platform-soft,var(--platform-panel));box-shadow:0 4px 14px rgba(0,0,0,.06)}'
+ +'.at-resume-text{display:flex;flex-direction:column;gap:2px;min-width:0}'
+ +'.at-resume-text b{font-size:13px;font-weight:600}'
+ +'.at-resume-text span{font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:56vw}'
+ +'.at-resume-x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:18px;line-height:1;cursor:pointer;opacity:.6}'
+ +'.at-resume-x:hover{opacity:1}';
+document.head.append(css);
+function resumeTick(){try{if(chipOff||document.getElementById('at-resume'))return;showChip()}catch(e){}}
+addEventListener('DOMContentLoaded',resumeTick);
+setTimeout(resumeTick,1500);
+addEventListener('hashchange',()=>setTimeout(resumeTick,600));
+/* the app redraws whole pages on route changes; put the card back if it was wiped */
+setInterval(resumeTick,600);
+addEventListener('load',()=>setTimeout(resumeTick,300));
+setInterval(()=>{if(cur&&!cur.paused)saveNow()},2000);
+addEventListener('pagehide',saveNow);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow()});
+
+window.__atMediaSave=saveNow;
+window.__atMediaSaved=saved;
+window.__atMediaChip=()=>{chipOff=false;resumeTick();return {chip:!!document.getElementById('at-resume'),off:chipOff}};
 window.__atMediaStep=step;
 window.__atMediaInfo=()=>({playing:cur?{src:(cur.currentSrc||cur.src||'').slice(-36),t:+cur.currentTime.toFixed(1)}:null,
  audioCount:reg.size,playingCount:[...reg].filter(a=>!a.paused).length,
