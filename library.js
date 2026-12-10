@@ -274,7 +274,7 @@ function copy(url,btn){
 }
 
 /* ---------- routing ---------- */
-const ROUTES=[['#/stories','px-stories','stories'],['#/radio','px-radio','radio'],['#/prophets','px-prophets','prophets'],['#/series','px-series','series'],['#/theme','px-theme','theme'],['#/elder','px-elder','elder'],['#/share','px-share','share'],['#/pages','px-pages','pages'],['#/videos','px-videos','videos'],['#/watch','px-watch','watch']];
+const ROUTES=[['#/stories','px-stories','stories'],['#/radio','px-radio','radio'],['#/prophets','px-prophets','prophets'],['#/zakat','px-zakat','zakat'],['#/series','px-series','series'],['#/theme','px-theme','theme'],['#/elder','px-elder','elder'],['#/share','px-share','share'],['#/pages','px-pages','pages'],['#/videos','px-videos','videos'],['#/watch','px-watch','watch']];
 /* the reader is a state of the home page: the app only renders the Quran at #/, so opening it keeps that address */
 function isReader(){return document.documentElement.dataset.atReader==='1'}
 function openReader(){
@@ -1173,6 +1173,99 @@ function paintWatch(){
  else if(c&&c.id===id)dock.place();
 }
 
+/* ---------- حاسبة الزكاة ----------
+   A calculation aid, not a fatwa. The nisab is stated in grams (85 g gold / 595 g silver) so it never goes
+   stale, and the gram price is an input the reader sets himself: no price is baked into the site. */
+const K_ZAK='athar-zakat-v1';
+function zakatCss(){
+ if(document.getElementById('at-zak-css'))return;
+ const st=mk('style');st.id='at-zak-css';
+ st.textContent='.at-zak{display:flex;flex-direction:column;gap:12px;margin:0 0 16px}'
+  +'.at-zak-row{display:flex;flex-direction:column;gap:6px}'
+  +'.at-zak-lab{font-size:.92em;font-weight:600}'
+  +'.at-zak-row small{font-size:.8em;opacity:.7;font-weight:400}'
+  +'.at-zak input,.at-zak select{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:var(--platform-panel);color:inherit;font:inherit;font-size:16px}'
+  +'.at-zak-out{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:var(--platform-soft);border:1px solid color-mix(in srgb,currentColor 18%,transparent)}'
+  +'.at-zak-line{display:flex;justify-content:space-between;gap:12px;font-size:.93em;flex-wrap:wrap}'
+  +'.at-zak-line b{font-weight:700}'
+  +'.at-zak-total{margin-top:6px;padding-top:8px;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);font-size:1.02em}'
+  +'.at-zak-due{font-size:1.15em;font-weight:800;color:var(--platform-green)}'
+  +'.at-zak-note{font-size:.82em;opacity:.75;line-height:1.8;margin:0}'
+  +'.at-zak-tools{display:flex;gap:10px;flex-wrap:wrap}';
+ document.head.append(st);
+}
+function zakatSection(){
+ zakatCss();
+ const sec=mk('section','platform-contact at-lib');sec.id='px-zakat';sec.dataset.sectionHidden='true';
+ sec.append(mk('h2','platform-section-heading',L('حاسبة الزكاة','Zakat calculator')));
+ sec.append(mk('p','site-caption',L('حساب مساعد تعرف بيه زكاة مالك. مش فتوى: لو عندك ديون أو أصول معقدة اسأل عالم. الحساب بيتم على جهازك، مفيش حاجة بتتبعت لأي مكان.','A calculation aid. Not a fatwa: if you have debts or complicated assets, ask a scholar. Everything is worked out on your device; nothing is sent anywhere.')));
+ const form=mk('div','at-zak');
+ const row=(label,hint,id,ph)=>{
+  const w=mk('label','at-zak-row');
+  const sp=mk('span','at-zak-lab',label);
+  if(hint)sp.append(mk('small',null,' · '+hint));
+  const i=mk('input');i.type='number';i.min='0';i.step='any';i.id=id;i.setAttribute('inputmode','decimal');i.placeholder=ph||'0';
+  w.append(sp,i);return w;
+ };
+ form.append(row(L('النقود والحسابات البنكية','Cash and bank accounts'),'','at-zak-cash',L('بالجنيه','in EGP')));
+ form.append(row(L('الذهب','Gold'),L('الجرام','grams'),'at-zak-gold',L('الوزن بالجرام','weight in grams')));
+ form.append(row(L('الفضة','Silver'),L('الجرام','grams'),'at-zak-silver',L('الوزن بالجرام','weight in grams')));
+ form.append(row(L('عروض التجارة','Trade goods'),L('القيمة للبيع','sale value'),'at-zak-goods',L('قيمتها بالجنيه','value in EGP')));
+ form.append(row(L('ديون عليك','Debts you owe'),L('تُخصم','deducted'),'at-zak-debts',L('بالجنيه','in EGP')));
+ const pRow=(label,id)=>row(label,'','', '');
+ const pg=row(L('سعر جرام الذهب النهارده','Gold price per gram today'),L('اكتبه انت','you set it'),'at-zak-gold-price',L('سعر الجرام بالجنيه','price per gram in EGP'));
+ const ps=row(L('سعر جرام الفضة النهارده','Silver price per gram today'),L('اكتبه انت','you set it'),'at-zak-silver-price',L('سعر الجرام بالجنيه','price per gram in EGP'));
+ form.append(pg,ps);
+ const nw=mk('label','at-zak-row');
+ const nl=mk('span','at-zak-lab',L('النصاب اللي تتبعه','Which nisab you follow'));
+ const nsel=mk('select');nsel.id='at-zak-nisab';
+ nsel.append(new Option(L('٨٥ جرام ذهب','85 grams of gold'),'gold'));
+ nsel.append(new Option(L('٥٩٥ جرام فضة','595 grams of silver'),'silver'));
+ nw.append(nl,nsel);form.append(nw);
+ const out=mk('div','at-zak-out');out.id='at-zak-out';out.setAttribute('aria-live','polite');
+ const tools=mk('div','at-zak-tools');
+ const clr=mk('button','file-button',L('امسح الأرقام','Clear the numbers'));clr.type='button';
+ tools.append(clr);
+ sec.append(form,out,tools);
+ sec.append(mk('p','at-zak-note',L('النصاب محسوب بالجرام: ٨٥ جرام من الذهب أو ٥٩٥ جرام من الفضة. سعر الجرام بيتغيّر كل يوم، عشان كده الموقع مش بيفترض سعر من عنده: اكتب السعر اللي تعرفه. والزكاة ٢٫٥٪ من المال اللي عدّى عليه الحول وهو فوق النصاب.','The nisab is stated in grams: 85 g of gold or 595 g of silver. The gram price changes every day, so the site does not assume one: enter the price you know. Zakat is 2.5% of wealth that has been held for a full lunar year above the nisab.')));
+ const val=id=>{const e=document.getElementById(id);const v=e?parseFloat(e.value):0;return isFinite(v)&&v>0?v:0};
+ const money=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
+ const draw=()=>{
+  const cash=val('at-zak-cash'),g=val('at-zak-gold'),si=val('at-zak-silver'),goods=val('at-zak-goods'),debts=val('at-zak-debts');
+  const gp=val('at-zak-gold-price'),sp=val('at-zak-silver-price');
+  const metal=document.getElementById('at-zak-nisab').value;
+  const goldVal=g*gp,silverVal=si*sp;
+  const total=cash+goldVal+silverVal+goods-debts;
+  const nisabGrams=metal==='gold'?85:595;
+  const price=metal==='gold'?gp:sp;
+  const nisabMoney=price>0?nisabGrams*price:0;
+  out.textContent='';
+  const line=(a,b,cls)=>{const d=mk('div','at-zak-line'+(cls?' '+cls:''));d.append(mk('span',null,a),mk('b',null,b));out.append(d);return d};
+  if(g>0||goldVal>0)line(L('قيمة الذهب','Gold value')+' ('+g+L(' جرام × ',' g × ')+(gp||'؟')+')',gp?money(goldVal):L('اكتب سعر الجرام','enter the gram price'));
+  if(si>0||silverVal>0)line(L('قيمة الفضة','Silver value')+' ('+si+L(' جرام × ',' g × ')+(sp||'؟')+')',sp?money(silverVal):L('اكتب سعر الجرام','enter the gram price'));
+  line(L('النقد','Cash'),money(cash));
+  line(L('عروض التجارة','Trade goods'),money(goods));
+  if(debts>0)line(L('ديون تُخصم','Debts deducted'),'− '+money(debts));
+  line(L('إجمالي المال الزكوي','Total zakatable wealth'),money(total),'at-zak-total');
+  if(nisabMoney>0)line(L('النصاب','Nisab')+' ('+nisabGrams+(metal==='gold'?L(' جرام ذهب',' g gold'):L(' جرام فضة',' g silver'))+' × '+price+')',money(nisabMoney));
+  else line(L('النصاب','Nisab'),L('اكتب سعر جرام ','enter the price of ')+(metal==='gold'?L('الذهب','gold'):L('الفضة','silver')));
+  const due=nisabMoney>0&&total>=nisabMoney?total*0.025:0;
+  if(nisabMoney>0){
+   if(due>0){const d=mk('div','at-zak-line at-zak-total');d.append(mk('span',null,L('الزكاة المستحقة (٢٫٥٪)','Zakat due (2.5%)')),mk('b','at-zak-due',money(due)));out.append(d)}
+   else{const d=mk('div','at-zak-line at-zak-total');d.append(mk('span',null,L('المال أقل من النصاب، مفيش زكاة.','Below the nisab, so no zakat.')),mk('b',null,''));out.append(d)}
+  }
+ };
+ form.addEventListener('input',draw);
+ nsel.addEventListener('change',draw);
+ clr.addEventListener('click',()=>{['at-zak-cash','at-zak-gold','at-zak-silver','at-zak-goods','at-zak-debts','at-zak-gold-price','at-zak-silver-price'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});try{localStorage.removeItem(K_ZAK)}catch(e){}draw()});
+ /* remember the numbers he typed so he does not retype them, on this device only */
+ try{const saved=JSON.parse(localStorage.getItem(K_ZAK)||'null');if(saved){for(const k in saved){const e=document.getElementById(k);if(e)e.value=saved[k]}}}catch(e){}
+ const remember=()=>{try{const o={};['at-zak-cash','at-zak-gold','at-zak-silver','at-zak-goods','at-zak-debts','at-zak-gold-price','at-zak-silver-price'].forEach(id=>{const e=document.getElementById(id);if(e&&e.value)o[id]=e.value});localStorage.setItem(K_ZAK,JSON.stringify(o))}catch(e){}};
+ form.addEventListener('change',remember);
+ setTimeout(draw,0);
+ return sec;
+}
+
 /* ---------- mount ---------- */
 let mounted=false;
 function mount(){
@@ -1185,6 +1278,7 @@ function mount(){
   add(storiesSection(),'#/stories','❐',L('قصص','Stories'),L('قصص القرآن بالآيات والتفسير','Quran stories with tafsir'),'nav-stories');
   add(radioSection(),'#/radio','◈',L('إذاعات','Radio'),L('القرآن من القاهرة والسعودية','Quran radio, Cairo and Saudi'),'nav-radio');
   add(prophetsSection(),'#/prophets','✧',L('الأنبياء','Prophets'),L('كل آية ذُكر فيها نبي','Every verse that names a prophet'),'nav-prophets');
+  add(zakatSection(),'#/zakat','﷼',L('حاسبة الزكاة','Zakat calculator'),L('احسب زكاة مالك بنفسك','Work out the zakat on your wealth'),'nav-zakat');
   add(themeSection(),'#/theme','◐',L('المظهر','Theme'),L('شكل الموقع والألوان','The look and colours'),'nav-theme');
   add(elderSection(),'#/elder','☰',L('وضع كبار السن','Elderly mode'),L('خط وأزرار أكبر','Bigger text and buttons'),'nav-elder');
   add(shareSection(),'#/share','⇪',L('شارك الموقع','Share the site'),L('رابط الموقع','The site link'),'nav-share');
