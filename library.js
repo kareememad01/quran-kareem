@@ -791,7 +791,8 @@ function seriesCss(){
   +'.at-back[hidden]{display:none}'
   +'.at-back:hover{background:var(--platform-soft)}'
   +'main.site-card > section{scroll-margin-top:74px}'
-  +'.at-fabzone{position:fixed;inset-inline:0;bottom:0;height:178px;pointer-events:none;z-index:9984;background:linear-gradient(to top,var(--platform-bg) 0,var(--platform-bg) 158px,color-mix(in srgb,var(--platform-bg) 55%,transparent) 172px,transparent 178px)}.at-fab{position:fixed;inset-inline-end:18px;inset-inline-start:auto;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9985;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border-radius:50%;border:3px solid #fff;background:var(--platform-green);color:#fff;font:inherit;font-weight:700;font-size:1.45rem;box-shadow:0 12px 30px rgba(0,0,0,.38),0 3px 10px rgba(0,0,0,.24);cursor:pointer}.at-fab .at-fab-lab{display:none}#px-zakat .at-zak-row{padding-inline-end:70px}#px-zakat .at-zak-tools{padding-inline-end:70px}.at-fab-ico{font-size:1.1em}.at-asst{position:fixed;inset-inline:12px;bottom:164px;z-index:9986;max-height:72vh;overflow:auto;background:var(--platform-panel);border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}.at-asst-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.at-asst input{width:100%;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);font:inherit}.at-asst-note{font-size:.8em;opacity:.7;margin:10px 0}.at-asst-say{margin:6px 0 10px;font-weight:600}html[data-at-elder=1] .at-fab{font-size:1.35rem;padding:0;width:60px;height:60px}';
+  +'.at-fab{position:fixed;inset-inline-end:18px;inset-inline-start:auto;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9985;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border-radius:50%;border:3px solid #fff;background:var(--platform-green);color:#fff;font:inherit;font-weight:700;font-size:1.45rem;box-shadow:0 12px 30px rgba(0,0,0,.38),0 3px 10px rgba(0,0,0,.24);cursor:pointer}.at-fab .at-fab-lab{display:none}#px-zakat .at-zak-row{padding-inline-end:70px}#px-zakat .at-zak-tools{padding-inline-end:70px}.at-fab-ico{font-size:1.1em}.at-asst{position:fixed;inset-inline:12px;bottom:164px;z-index:9986;max-height:72vh;overflow:auto;background:var(--platform-panel);border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}.at-asst-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.at-asst input{width:100%;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);font:inherit}.at-asst-note{font-size:.8em;opacity:.7;margin:10px 0}.at-asst-say{margin:6px 0 10px;font-weight:600}html[data-at-elder=1] .at-fab{font-size:1.35rem;padding:0;width:60px;height:60px}'
+  ;
  document.head.append(st);
 }
 function seriesSection(){
@@ -868,7 +869,6 @@ function drawSeries(){
 let asstBuilt=false;
 function assistant(){
  if(asstBuilt)return;asstBuilt=true;
- const zone=mk('div','at-fabzone');zone.id='at-fabzone';document.body.append(zone);
  const fab=mk('button','at-fab');fab.id='at-fab';fab.type='button';
  fab.setAttribute('aria-label',L('مساعد أثر طيّب','Athar Tayeb assistant'));
  fab.append(mk('span','at-fab-ico','✦'),mk('span','at-fab-lab',L('مساعد','Assistant')));
@@ -876,7 +876,7 @@ function assistant(){
   const inst=document.getElementById('at-install-float');
   const ih=inst?Math.round(inst.getBoundingClientRect().height):0;
   const fh=Math.round(fab.getBoundingClientRect().height)||56;
-  document.body.style.paddingBottom=Math.round(96+fh+ih+18)+'px';
+  const bar=ih?Math.max(96+fh+14, ih+24):96+fh+14;document.body.style.paddingBottom=Math.round(bar)+'px';
  }catch(e){}};
  [300,900,1800,3000,5000,8000,12000,20000].forEach(t=>setTimeout(fitPad,t));
  const padIv=setInterval(fitPad,3000);setTimeout(()=>clearInterval(padIv),60000);
