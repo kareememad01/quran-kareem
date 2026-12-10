@@ -122,7 +122,7 @@
   /* The reader is a state of the home page, so watch that flag instead of a route.
      No body-wide observer: paint() writes text, and a body observer would feed itself. */
   let raf = 0;
-  const soon = () => { if (raf) return; raf = setTimeout(() => { raf = 0; mount(); }, 120); };
+  const soon = () => { if (raf) return; raf = setTimeout(() => { raf = 0; if (document.documentElement.dataset.atReader === '1') markToday(); mount(); }, 120); };
   new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['data-at-reader', 'data-at-home'] });
   addEventListener('hashchange', soon);
   addEventListener('popstate', soon);
