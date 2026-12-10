@@ -274,7 +274,7 @@ function copy(url,btn){
 }
 
 /* ---------- routing ---------- */
-const ROUTES=[['#/stories','px-stories','stories'],['#/radio','px-radio','radio'],['#/prophets','px-prophets','prophets'],['#/zakat','px-zakat','zakat'],['#/series','px-series','series'],['#/theme','px-theme','theme'],['#/elder','px-elder','elder'],['#/share','px-share','share'],['#/pages','px-pages','pages'],['#/videos','px-videos','videos'],['#/watch','px-watch','watch']];
+const ROUTES=[['#/stories','px-stories','stories'],['#/radio','px-radio','radio'],['#/prophets','px-prophets','prophets'],['#/zakat','px-zakat','zakat'],['#/names','px-names','names'],['#/series','px-series','series'],['#/theme','px-theme','theme'],['#/elder','px-elder','elder'],['#/share','px-share','share'],['#/pages','px-pages','pages'],['#/videos','px-videos','videos'],['#/watch','px-watch','watch']];
 /* the reader is a state of the home page: the app only renders the Quran at #/, so opening it keeps that address */
 function isReader(){return document.documentElement.dataset.atReader==='1'}
 function openReader(){
@@ -1266,6 +1266,35 @@ function zakatSection(){
  return sec;
 }
 
+/* ---------- أسماء الله الحسنى ----------
+   The list and its order are the Tirmidhi 3507 narration; the meanings are al-Bayhaqi's from
+   «الأسماء والصفات». Both are in names-data.js, copied from the source texts. */
+function namesCss(){
+ if(document.getElementById('at-names-css'))return;
+ const st=mk('style');st.id='at-names-css';
+ st.textContent='.at-names{display:flex;flex-direction:column;gap:10px;margin:0 0 14px}'
+  +'.at-name{padding:12px 14px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:14px;background:var(--platform-panel)}'
+  +'.at-name-t{display:block;font-size:1.12em;font-weight:700;margin:0 0 4px;color:var(--platform-green)}'
+  +'.at-name-m{margin:0;font-size:.92em;line-height:1.9;opacity:.9}'
+  +'html[data-at-elder=1] .at-name-t{font-size:1.35em}html[data-at-elder=1] .at-name-m{font-size:1.05em}';
+ document.head.append(st);
+}
+function namesSection(){
+ namesCss();
+ const sec=mk('section','platform-contact at-lib');sec.id='px-names';sec.dataset.sectionHidden='true';
+ sec.append(mk('h2','platform-section-heading',L('أسماء الله الحسنى','The most beautiful names of Allah')));
+ sec.append(mk('p','site-caption',L('التسعة والتسعون اسمًا بترتيب رواية الترمذي (٣٥٠٧)، ومعانيها المختصرة من «الأسماء والصفات» للبيهقي.','The ninety-nine names in the order of the Tirmidhi narration (3507), with brief meanings from al-Bayhaqi’s «الأسماء والصفات».')));
+ const list=mk('div','at-names');list.id='at-names-list';
+ for(const [n,m] of (window.AT_NAMES||[])){
+  const card=mk('article','at-name');
+  card.append(mk('b','at-name-t',n),mk('p','at-name-m',m));
+  list.append(card);
+ }
+ sec.append(list);
+ sec.append(mk('p','at-zak-note',L('المعاني مختصرة من كلام البيهقي، وفيها أوجه ذكرها هو نفسه. وقائمة التسعة والتسعين بهذا الترتيب جاءت في حديث رواه الترمذي وحسّن إسناده بعض أهل العلم، وضعّفه آخرون؛ والأسماء نفسها ثابتة في القرآن والسنة، والمقصود هنا الإحصاء والتعلّم.','The meanings are condensed from al-Bayhaqi, including the alternatives he himself gives. The list of ninety-nine in this order comes from the narration reported by at-Tirmidhi, which some scholars graded acceptable and others weak; the names themselves are established in the Quran and the Sunnah, and the point here is to learn and take them to heart.')));
+ return sec;
+}
+
 /* ---------- mount ---------- */
 let mounted=false;
 function mount(){
@@ -1279,6 +1308,7 @@ function mount(){
   add(radioSection(),'#/radio','◈',L('إذاعات','Radio'),L('القرآن من القاهرة والسعودية','Quran radio, Cairo and Saudi'),'nav-radio');
   add(prophetsSection(),'#/prophets','✧',L('الأنبياء','Prophets'),L('كل آية ذُكر فيها نبي','Every verse that names a prophet'),'nav-prophets');
   add(zakatSection(),'#/zakat','﷼',L('حاسبة الزكاة','Zakat calculator'),L('احسب زكاة مالك بنفسك','Work out the zakat on your wealth'),'nav-zakat');
+  add(namesSection(),'#/names','✿',L('أسماء الله الحسنى','The 99 names'),L('بالمعاني المختصرة','With their brief meanings'),'nav-names');
   add(themeSection(),'#/theme','◐',L('المظهر','Theme'),L('شكل الموقع والألوان','The look and colours'),'nav-theme');
   add(elderSection(),'#/elder','☰',L('وضع كبار السن','Elderly mode'),L('خط وأزرار أكبر','Bigger text and buttons'),'nav-elder');
   add(shareSection(),'#/share','⇪',L('شارك الموقع','Share the site'),L('رابط الموقع','The site link'),'nav-share');
