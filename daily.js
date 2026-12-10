@@ -1,6 +1,6 @@
 /* آية اليوم وحكمة اليوم — card at the top of the home page.
-   Deterministic: the verse and the wisdom are chosen from the local date, so the same day
-   shows the same pair on every device, online or offline, and nothing is fetched at runtime. */
+   The verse and the wisdom are picked at random on each load, never repeating the previous
+   one, from the local data only: nothing is fetched at runtime and it works offline. */
 (() => {
   'use strict';
   const D = window.AT_DAILY;
@@ -14,10 +14,20 @@
     return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   };
 
+  /* A fresh pick on every load, never the one shown last time (remembered on this device). */
+  function pick(key, len) {
+    let last = -1;
+    try { last = parseInt(localStorage.getItem(key), 10); } catch (e) { last = -1; }
+    let i = Math.floor(Math.random() * len);
+    if (len > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (len - 1))) % len;
+    try { localStorage.setItem(key, String(i)); } catch (e) {}
+    return i;
+  }
+
   function build() {
     const n = dayNumber();
-    const v = D.v[n % D.v.length];
-    const h = D.h[n % D.h.length];
+    const v = D.v[pick('athar-daily-verse', D.v.length)];
+    const h = D.h[pick('athar-daily-wisdom', D.h.length)];
     const sec = el('section', 'daily-card');
     sec.id = 'daily-card';
     sec.setAttribute('aria-label', 'آية اليوم وحكمة اليوم');
