@@ -1216,6 +1216,10 @@ function zakatSection(){
  const pg=row(L('سعر جرام الذهب النهارده','Gold price per gram today'),L('اكتبه انت','you set it'),'at-zak-gold-price',L('سعر الجرام بالجنيه','price per gram in EGP'));
  const ps=row(L('سعر جرام الفضة النهارده','Silver price per gram today'),L('اكتبه انت','you set it'),'at-zak-silver-price',L('سعر الجرام بالجنيه','price per gram in EGP'));
  form.append(pg,ps);
+ /* أسعار مبدئية تقريبية عشان الحاسبة تشتغل من غير ما تدوّر على سعر. هو يقدر يعدّلها. */
+ const DEF_GOLD=5300, DEF_SILVER=65;
+ const setDef=(id,v)=>{const e=document.getElementById(id);if(e&&!e.value)e.value=v};
+ try{const gi=pg.querySelector('input'),si2=ps.querySelector('input');if(gi&&!gi.value)gi.value=DEF_GOLD;if(si2&&!si2.value)si2.value=DEF_SILVER}catch(e){}
  const nw=mk('label','at-zak-row');
  const nl=mk('span','at-zak-lab',L('النصاب اللي تتبعه','Which nisab you follow'));
  const nsel=mk('select');nsel.id='at-zak-nisab';
@@ -1227,7 +1231,7 @@ function zakatSection(){
  const clr=mk('button','file-button',L('امسح الأرقام','Clear the numbers'));clr.type='button';
  tools.append(clr);
  sec.append(form,out,tools);
- sec.append(mk('p','at-zak-note',L('النصاب محسوب بالجرام: ٨٥ جرام من الذهب أو ٥٩٥ جرام من الفضة. سعر الجرام بيتغيّر كل يوم، عشان كده الموقع مش بيفترض سعر من عنده: اكتب السعر اللي تعرفه. والزكاة ٢٫٥٪ من المال اللي عدّى عليه الحول وهو فوق النصاب.','The nisab is stated in grams: 85 g of gold or 595 g of silver. The gram price changes every day, so the site does not assume one: enter the price you know. Zakat is 2.5% of wealth that has been held for a full lunar year above the nisab.')));
+ sec.append(mk('p','at-zak-note',L('النصاب محسوب بالجرام: ٨٥ جرام من الذهب أو ٥٩٥ جرام من الفضة. سعر الجرام بيتغيّر كل يوم، فالسعر المكتوب مبدئي وتقريبي: عدّله لسعر اليوم اللي تعرفه. كل خانة لوحدها، وسيب اللي مش عندك فاضي. والزكاة ٢٫٥٪ من المال اللي عدّى عليه الحول وهو فوق النصاب.','The nisab is stated in grams: 85 g of gold or 595 g of silver. The gram price changes every day, so the price shown is only an approximate starting point: correct it to today’s price. Each field stands alone; leave empty what you do not hold. Zakat is 2.5% of wealth that has been held for a full lunar year above the nisab.')));
  const val=id=>{const e=document.getElementById(id);const v=e?parseFloat(e.value):0;return isFinite(v)&&v>0?v:0};
  const money=n=>n.toLocaleString('en-US',{maximumFractionDigits:2});
  const draw=()=>{
@@ -1255,9 +1259,10 @@ function zakatSection(){
    else{const d=mk('div','at-zak-line at-zak-total');d.append(mk('span',null,L('المال أقل من النصاب، مفيش زكاة.','Below the nisab, so no zakat.')),mk('b',null,''));out.append(d)}
   }
  };
+ setDef('at-zak-gold-price',DEF_GOLD);setDef('at-zak-silver-price',DEF_SILVER);
  form.addEventListener('input',draw);
  nsel.addEventListener('change',draw);
- clr.addEventListener('click',()=>{['at-zak-cash','at-zak-gold','at-zak-silver','at-zak-goods','at-zak-debts','at-zak-gold-price','at-zak-silver-price'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});try{localStorage.removeItem(K_ZAK)}catch(e){}draw()});
+ clr.addEventListener('click',()=>{['at-zak-cash','at-zak-gold','at-zak-silver','at-zak-goods','at-zak-debts'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=''});const g1=document.getElementById('at-zak-gold-price');if(g1)g1.value=DEF_GOLD;const s1=document.getElementById('at-zak-silver-price');if(s1)s1.value=DEF_SILVER;try{localStorage.removeItem(K_ZAK)}catch(e){}draw()});
  /* remember the numbers he typed so he does not retype them, on this device only */
  try{const saved=JSON.parse(localStorage.getItem(K_ZAK)||'null');if(saved){for(const k in saved){const e=document.getElementById(k);if(e)e.value=saved[k]}}}catch(e){}
  const remember=()=>{try{const o={};['at-zak-cash','at-zak-gold','at-zak-silver','at-zak-goods','at-zak-debts','at-zak-gold-price','at-zak-silver-price'].forEach(id=>{const e=document.getElementById(id);if(e&&e.value)o[id]=e.value});localStorage.setItem(K_ZAK,JSON.stringify(o))}catch(e){}};
