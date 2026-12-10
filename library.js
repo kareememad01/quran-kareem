@@ -871,6 +871,14 @@ function assistant(){
  const fab=mk('button','at-fab');fab.id='at-fab';fab.type='button';
  fab.setAttribute('aria-label',L('مساعد الموقع','Site assistant'));
  fab.append(mk('span','at-fab-ico','✦'),mk('span','at-fab-lab',L('مساعد','Assistant')));
+ const fitPad=()=>{try{
+  const inst=document.getElementById('at-install-float');
+  const ih=inst&&!inst.hidden&&inst.offsetParent?inst.getBoundingClientRect().height:0;
+  const fh=fab.getBoundingClientRect().height||48;
+  document.body.style.paddingBottom=Math.round(96+fh+ih+18)+'px';
+ }catch(e){}};
+ setTimeout(fitPad,400);setTimeout(fitPad,1500);setTimeout(fitPad,4000);
+ addEventListener('resize',fitPad);addEventListener('hashchange',()=>setTimeout(fitPad,400));
  const panel=mk('div','at-asst');panel.id='at-asst';panel.hidden=true;
  panel.setAttribute('role','dialog');panel.setAttribute('aria-label',L('مساعد الموقع','Site assistant'));
  const head=mk('div','at-asst-head');
