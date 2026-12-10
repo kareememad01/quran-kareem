@@ -10,8 +10,9 @@
   const style = document.createElement('style');
   style.textContent = `
   .at-bar{display:none!important}
-  #px-theme,#px-elder,#px-share{display:none!important}
-  .set-gear{display:inline-flex;align-items:center;gap:6px}
+  #px-theme,#px-elder,#px-share,#site-contact{display:none!important}
+  #nav-theme,#nav-elder,#nav-share,main.site-card a[href="#/contact"]{display:none!important}
+  .set-gear{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;min-height:48px;padding:10px 14px;font-size:1.35rem;line-height:1}
   .set-back{position:fixed;inset:0;background:rgba(8,24,18,.42);display:none;z-index:9998}
   .set-back.on{display:block}
   .set-sheet{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:none;direction:rtl;text-align:right;
@@ -33,6 +34,7 @@
   .set-btn{border:1px solid rgba(20,90,70,.22);background:#fff;color:#12281f;border-radius:12px;
     padding:10px 14px;font-size:.86rem;cursor:pointer;text-decoration:none;display:inline-block}
   .set-btn.on{background:#0d6b52;color:#fff;border-color:#0d6b52}
+  .set-qr{width:168px;height:168px;border-radius:12px;background:#fff;border:1px solid rgba(20,90,70,.18);margin:10px 0 0}
   `;
   document.head.append(style);
 
@@ -89,6 +91,25 @@
     return row;
   }
 
+  function langRow() {
+    const row = el('div', 'set-row');
+    row.append(el('p', 'set-lbl', 'اللغة'));
+    const cur = (document.documentElement.lang || 'ar').toLowerCase();
+    const isAr = cur.indexOf('ar') === 0;
+    row.append(el('p', 'set-sub', isAr ? 'الموقع دلوقتي بالعربي.' : 'The site is in English now.'));
+    const opts = el('div', 'set-opts');
+    const src = document.querySelector('.platform-language');
+    const mk2 = (label, active) => {
+      const b = el('button', 'set-opt' + (active ? ' on' : ''), label);
+      b.type = 'button';
+      b.addEventListener('click', () => { if (src && !active) src.click(); });
+      return b;
+    };
+    opts.append(mk2('عربي', isAr), mk2('English', !isAr));
+    row.append(opts);
+    return row;
+  }
+
   function shareRow() {
     const row = el('div', 'set-row');
     row.append(el('p', 'set-lbl', 'شارك الموقع'));
@@ -105,6 +126,16 @@
       opts.append(b);
     });
     row.append(opts);
+    const srcCanvas = document.querySelector('#px-share canvas');
+    if (srcCanvas) {
+      const cv = document.createElement('canvas');
+      cv.width = srcCanvas.width; cv.height = srcCanvas.height;
+      try { cv.getContext('2d').drawImage(srcCanvas, 0, 0); } catch (e) {}
+      cv.className = 'set-qr';
+      cv.setAttribute('aria-label', 'كود الموقع');
+      row.append(cv);
+      row.append(el('p', 'set-sub', 'امسح الكود بالموبايل يفتح أثر طيّب على طول.'));
+    }
     return row;
   }
 
@@ -138,6 +169,7 @@
     h.append(x);
     sheet.append(h);
     sheet.append(themeRow());
+    sheet.append(langRow());
     sheet.append(elderRow());
     sheet.append(shareRow());
     sheet.append(contactRow());
