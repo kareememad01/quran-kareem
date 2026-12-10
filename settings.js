@@ -12,6 +12,10 @@
   .at-bar{display:none!important}
   #px-theme,#px-elder,#px-share,#site-contact{display:none!important}
   #nav-theme,#nav-elder,#nav-share,main.site-card a[href="#/contact"]{display:none!important}
+  @media (max-width:760px){
+    .platform-top{flex-wrap:wrap!important;row-gap:10px}
+    .platform-brand{order:1;flex:1 1 100%;justify-content:center}
+    .platform-tools{order:2;flex:1 1 100%!important}
   /* one tidy grid for every header control, the gear included */
   .platform-tools{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;
     align-items:stretch;justify-items:stretch;max-width:none!important;width:100%!important;margin:0!important;padding:0!important}
@@ -19,10 +23,6 @@
     width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;max-width:none!important;margin:0!important;padding:0 6px!important;
     border-radius:12px!important;font-size:.86rem!important;line-height:1.1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .platform-tools .set-gear{font-size:1.5rem!important}
-  @media (max-width:760px){
-    .platform-top{flex-wrap:wrap!important;row-gap:10px}
-    .platform-brand{order:1;flex:1 1 100%;justify-content:center}
-    .platform-tools{order:2;flex:1 1 100%!important}
   }
   .set-back{position:fixed;inset:0;background:rgba(8,24,18,.42);display:none;z-index:9998}
   .set-back.on{display:block}
