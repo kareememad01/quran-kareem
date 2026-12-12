@@ -208,7 +208,9 @@
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
   var THEME_NAMES = { 'نهاري': 'default', 'هادئ': 'calm', 'دافئ': 'warm', 'أخضر': 'green',
-    'مريح للقراءة': 'readable', 'تباين عالٍ': 'contrast', 'ليلي': 'night' };
+    'مريح للقراءة': 'readable', 'تباين عالٍ': 'contrast', 'ليلي': 'night',
+    'Light': 'default', 'Light (default)': 'default', 'Calm': 'calm', 'Warm': 'warm',
+    'Green': 'green', 'Easy reading': 'readable', 'High contrast': 'contrast', 'Night': 'night' };
   function syncSheet(sheet) {
     if (!sheet) return;
     var lang = curLang(), theme = curTheme();
@@ -227,9 +229,9 @@
         if (sub) sub.textContent = lang === 'ar' ? 'الموقع دلوقتي بالعربي.' : 'The site is in English now.';
       } else if (name === 'وضع كبار السن' || name === 'Elderly mode') {
         btns.forEach(function (b) { mark(b, elderOn); });
-      } else if (name === 'المظهر' || name === 'Theme') {
+      } else if (name === 'المظهر' || name === 'Theme' || name === 'Appearance') {
         btns.forEach(function (b) {
-          var t = (b.textContent || '').trim().replace(' (الأساسي)', '');
+          var t = (b.textContent || '').trim().replace(' (الأساسي)', '').replace(' (default)', '');
           if (THEME_NAMES[t]) mark(b, THEME_NAMES[t] === theme);
         });
       }
@@ -253,7 +255,7 @@
       var name = lbl ? (lbl.textContent || '').trim() : '';
       /* themes: first row (المظهر / Theme) with an empty options box */
       var opts = row.querySelector('.set-opts');
-      if ((name === 'المظهر' || name === 'Theme') && opts && !opts.children.length) {
+      if ((name === 'المظهر' || name === 'Theme' || name === 'Appearance') && opts && !opts.children.length) {
         var cur = curTheme();
         THEMES.forEach(function (t) {
           var b = document.createElement('button');
@@ -539,6 +541,180 @@
   addEventListener('hashchange', function () { setTimeout(enhanceLibrary, 350); });
   setInterval(enhanceLibrary, 1200);
   setTimeout(enhanceLibrary, 600);
+
+  /* ---------- English mode: settings sheet + explore/section cards ----------
+     Dictionary translation in our layer only; originals restored in Arabic.
+     Religious text (verses, adhkar, story bodies) is never touched: scope is
+     the settings sheet and the section-navigation grid only. */
+  var UI_EN = {
+    'الإعدادات': 'Settings', 'المظهر': 'Appearance',
+    'اختَر شكل الموقع. الاختيار بيتحفظ على جهازك زي ما هو.':
+      'Choose how the site looks. Your choice is saved on your device.',
+    'نهاري (الأساسي)': 'Light (default)', 'نهاري': 'Light', 'هادئ': 'Calm',
+    'دافئ': 'Warm', 'أخضر': 'Green', 'مريح للقراءة': 'Easy reading',
+    'تباين عالٍ': 'High contrast', 'ليلي': 'Night',
+    'اللغة': 'Language', 'وضع كبار السن': 'Elderly mode',
+    'بيكبّر الخط والأزرار. تقدر تقفله من هنا في أي وقت.':
+      'Enlarges text and buttons. Turn it off here any time.',
+    'تشغيل / إيقاف وضع كبار السن': 'Turn elderly mode on / off',
+    'شارك الموقع': 'Share the site', 'ابعت رابط أثر طيّب لأي حد.':
+      'Send the Athar Tayeb link to anyone.',
+    'شارك': 'Share', 'انسخ الرابط': 'Copy link',
+    'امسح الكود بالموبايل يفتح أثر طيّب على طول.':
+      'Scan with your phone — it opens Athar Tayeb straight away.',
+    'امسح لفتح الموقع على هاتفك': 'Scan to open the site on your phone',
+    'تواصل معنا': 'Contact us', 'لأي ملاحظة أو اقتراح على الموقع.':
+      'For any note or suggestion about the site.',
+    'راسلنا على واتساب': 'Message us on WhatsApp',
+    'الرابط مش ظاهر حاليًا.': 'The link is not available right now.',
+    'سياسة الخصوصية': 'Privacy policy', 'تثبيت التطبيق': 'Install the app',
+    /* section / explore cards */
+    'المصحف': 'Mushaf', 'المصحف الكامل والتلاوة': 'Full mushaf & recitation',
+    'الصلاة': 'Prayer', 'مواقيت الصلاة': 'Prayer times',
+    'أحاديث وأدعية': 'Hadith & duas', 'مختارات موثقة': 'Verified selections',
+    'المكتبة': 'Library', 'روابط كتب من مصادرها': 'Book links from their sources',
+    'الأجزاء': 'Juz', 'الأذكار': 'Adhkar', 'السبحة': 'Tasbih',
+    'الرقية': 'Ruqyah', 'الرقية الشرعية': 'Ruqyah',
+    'الاستماع': 'Listening', 'الاستماع للتلاوة': 'Listen to recitation',
+    'مكتبة الأحاديث': 'Hadith library', 'المكتبة الحديثية': 'Hadith library',
+    'التقويم الهجري': 'Hijri calendar', 'قصص': 'Stories',
+    'قصص القرآن': 'Quran stories', 'إذاعات': 'Radio', 'إذاعات القرآن': 'Quran radio',
+    'الأنبياء': 'Prophets', 'حاسبة الزكاة': 'Zakat calculator',
+    'أسماء الله الحسنى': 'Names of Allah', 'سلاسل دينية': 'Religious series',
+    'المصحف المطبوع': 'Printed mushaf', 'قصص بالفيديو': 'Video stories',
+    'الختمة والورد': 'Khatmah & wird', 'المفضلة': 'Favorites',
+    'ملاحظاتي': 'My notes', 'الحديث الشريف': 'Hadith',
+    'حصن المسلم': 'Hisn al-Muslim', 'أدوات الحفظ والمراجعة': 'Memorization & review',
+    'قارئ وسورة من غير فتح المصحف': 'Reciter and surah, no mushaf page',
+    'قرآن وأدعية ثابتة': 'Quran and reported duas'
+  };
+  var uiOriginals = new WeakMap();
+  function applyUiLang() {
+    var en = curLang() === 'en';
+    document.querySelectorAll('.set-sheet, #platform-navigation').forEach(function (root) {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      var node;
+      while (node = walker.nextNode()) {
+        var orig = uiOriginals.get(node);
+        if (orig === undefined) { orig = node.nodeValue; uiOriginals.set(node, orig); }
+        var key = (orig || '').trim();
+        if (!key || key === 'عربي' || key === 'English') continue;
+        var target = (en && UI_EN[key]) ? orig.replace(key, UI_EN[key]) : orig;
+        if (node.nodeValue !== target) node.nodeValue = target;
+      }
+    });
+    var sheet = document.querySelector('.set-sheet');
+    if (sheet) {
+      sheet.setAttribute('aria-label', en ? 'Settings' : 'الإعدادات');
+      var x = sheet.querySelector('.set-x');
+      if (x) x.setAttribute('aria-label', en ? 'Close' : 'إغلاق');
+    }
+  }
+  new MutationObserver(function () { applyUiLang(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  setInterval(applyUiLang, 1500);
+  setTimeout(applyUiLang, 600);
+
+  /* ---------- reader verse-range strip: never show a stale range ----------
+     design.js syncs the pager only on childList changes and keeps the old
+     text when the caption has no numbers, so after a surah switch the strip
+     can show the previous surah's range. Recompute from the live caption;
+     clear the strip when there is no valid caption. */
+  function arDigits(t) {
+    return String(t || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
+  }
+  function syncRangeStrip() {
+    var text = document.querySelector('.reading-pager .reading-progress-text');
+    if (!text) return;
+    var panel = document.querySelector('.qr-enter.platform-mushaf');
+    var cap = '';
+    if (panel) {
+      var caps = panel.querySelectorAll('.site-caption');
+      for (var i = 0; i < caps.length; i++)
+        if ((caps[i].textContent || '').indexOf('الآيات') !== -1) { cap = caps[i].textContent; break; }
+    }
+    var nums = (arDigits(cap).match(/\d+/g) || []).map(Number);
+    var fill = document.querySelector('.reading-pager .reading-progress i');
+    if (nums.length >= 3 && nums[2] > 0) {
+      var en = curLang() === 'en';
+      var label = en
+        ? 'Verses ' + nums[0] + '–' + nums[1] + ' of ' + nums[2]
+        : 'الآيات ' + nums[0] + '–' + nums[1] + ' من ' + nums[2];
+      /* keep Arabic-Indic digits in Arabic mode like the original */
+      if (!en) label = label.replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
+      if (text.textContent !== label) text.textContent = label;
+      if (fill) fill.style.width = Math.min(100, Math.round(nums[1] / nums[2] * 100)) + '%';
+    } else if (text.textContent) {
+      text.textContent = ''; /* no valid caption: hide stale range */
+      if (fill) fill.style.width = '0%';
+    }
+  }
+  setInterval(syncRangeStrip, 800);
+
+  /* ---------- stories route: prayer card must not push the list down ---------- */
+  function storiesPrayerCard() {
+    var onStories = /^#\/stories(\/|$)/.test(location.hash || '');
+    var candidates = document.querySelectorAll(
+      '.platform-dashboard, #daily-card, #streak-card, .ah-card');
+    candidates.forEach(function (c) {
+      if (c.closest('#px-stories')) return;
+      c.classList.toggle('at-hide-stories', onStories);
+    });
+    if (onStories) {
+      document.querySelectorAll('main.site-card section, main.site-card article').forEach(function (c) {
+        if (c.closest('#px-stories') || c.id === 'px-stories') return;
+        var h = c.querySelector('h1,h2,h3');
+        if (h && (h.textContent || '').trim() === 'مواقيت الصلاة')
+          c.classList.add('at-hide-stories');
+      });
+    } else {
+      document.querySelectorAll('.at-hide-stories').forEach(function (c) {
+        c.classList.remove('at-hide-stories');
+      });
+    }
+  }
+  addEventListener('hashchange', function () { setTimeout(storiesPrayerCard, 300); });
+  setInterval(storiesPrayerCard, 1500);
+  setTimeout(storiesPrayerCard, 600);
+
+  /* ---------- visitor counter: restore display + reliable ping ----------
+     counter.js is silent by design (its footer note returns early) and
+     counts once per device per day via the existing worker. Restore the
+     footer note, and if that ping did not land today (script blocked /
+     failed), send exactly the same anonymous ping — same server, same
+     payload, same on-device day mark, same Do-Not-Track opt-out. No new
+     tracking is added. */
+  function counterNote() {
+    var f = document.querySelector('.site-footer');
+    if (!f || document.getElementById('at-vc')) return;
+    var p = document.createElement('p');
+    p.id = 'at-vc';
+    p.style.cssText = 'margin:10px 0;font-size:.9rem;line-height:1.8;opacity:.9';
+    p.textContent = curLang() === 'en'
+      ? 'Anonymous visit counter: we only count visitors, day by day. We store no name, no IP address, nothing you read and no cookies.'
+      : 'عدّاد زيارات مجهول: نحسب عدد الزوار فقط، يومًا بيوم. لا نحفظ اسمًا ولا عنوان IP ولا ما تقرؤه ولا أي ملفات تعريف ارتباط.';
+    f.appendChild(p);
+  }
+  setInterval(counterNote, 2000);
+  setTimeout(counterNote, 800);
+  setTimeout(function () {
+    if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
+    var KEY = 'at.vc.v1', s = {};
+    try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+    var d = new Date();
+    var day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') +
+      '-' + String(d.getDate()).padStart(2, '0');
+    if (s.day === day) return; /* counter.js already counted today */
+    try {
+      fetch('https://athar-reminder.kareememad12007925.workers.dev/v', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ n: s.seen ? 0 : 1 }), keepalive: true
+      }).then(function (r) {
+        if (r.ok) { try { localStorage.setItem(KEY, JSON.stringify({ seen: 1, day: day })); } catch (e) {} }
+      }).catch(function () {});
+    } catch (e) {}
+  }, 9000);
+
 
   watchSheet();
 })();

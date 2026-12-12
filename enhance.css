@@ -123,3 +123,10 @@ html[data-at-elder="1"] .set-opt,html[data-at-elder="1"] .set-btn{min-height:52p
 .at-lib-search input{width:100%;min-height:48px;padding:10px 16px;border:1px solid var(--platform-hairline,#d9cdb6);border-radius:999px;background:var(--platform-panel,#fffdf8);color:inherit;font:inherit;box-sizing:border-box}
 .at-lib-search input:focus{outline:2px solid var(--platform-gold,#b08a2e);outline-offset:2px}
 .at-lib-empty{padding:24px 0;text-align:center;opacity:.75}
+
+/* ---- minor fixes: reciter panel in flow, stories route, sheet LTR ---- */
+.qr-audio{position:static!important;bottom:auto!important;margin:16px 0;
+  box-shadow:0 8px 22px rgba(6,56,43,.12)}
+html[lang=en] .set-sheet{direction:ltr;text-align:left}
+html[lang=en] .set-qr-wrap .set-sub{text-align:center}
+.at-hide-stories{display:none!important}

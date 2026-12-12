@@ -48,11 +48,15 @@
     if (main) main.scrollIntoView({ block: 'start' });
   }
   function goSections() {
-    location.hash = '#/';
-    requestAnimationFrame(() => {
+    const scroll = () => {
       const nav = document.getElementById('platform-navigation');
       if (nav) nav.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    };
+    if ((location.hash || '#/') === '#/') { scroll(); return; }
+    location.hash = '#/';
+    /* wait for home + section grid to render, then scroll (retry once) */
+    setTimeout(scroll, 400);
+    setTimeout(scroll, 1000);
   }
 
   function feature(cls, icon, title, sub, href, onClick) {
