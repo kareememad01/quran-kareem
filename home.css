@@ -3,6 +3,8 @@
    stacks, no infinite animations. Themes/dark keep working via site vars. */
 html.at-home-on .platform-hero,html.at-home-on .platform-dashboard{display:none!important}
 html.at-home-on .platform-top{display:none!important}
+/* duplicate of the new home verse hero: hidden on home only, feature untouched elsewhere */
+html.at-home-on #daily-card{display:none!important}
 html.at-home-on body{padding-bottom:92px}
 #at-home{max-width:1120px;margin:0 auto;padding:18px 16px 8px;box-sizing:border-box;
  font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;color:var(--site-ink,#17251f)}
@@ -12,7 +14,7 @@ html.at-home-on body{padding-bottom:92px}
 .ah-logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#c9a24a;
  background:radial-gradient(circle at 50% 35%,#14532d,#06382b 72%);border:1px solid rgba(201,162,74,.55)}
 .ah-logo svg{width:34px;height:34px}
-.ah-brand-name{font-family:'Aref Ruqaa',serif;font-size:1.7rem;line-height:1.15;color:#0b5c46}
+.ah-brand-name{display:inline-block;font-family:'Aref Ruqaa',serif;font-size:1.7rem;line-height:1.7;padding-block:.06em;color:#0b5c46}
 .ah-brand-sub{font-size:.72rem;letter-spacing:.14em;color:#b08a2e;text-transform:uppercase}
 html[data-theme=dark] .ah-brand-name,html[data-at-theme=night] .ah-brand-name{color:#b1dbcb}
 .ah-theme-pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;
@@ -24,7 +26,7 @@ html[data-theme=dark] .ah-brand-name,html[data-at-theme=night] .ah-brand-name{co
 .ah-greet{margin:20px 2px 14px}
 .ah-salam{margin:0;color:var(--site-ink-2,#5b6a62);font-size:.95rem}
 .ah-greet-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.ah-greet h1{font-family:'Aref Ruqaa',serif;font-size:clamp(1.7rem,6vw,2.5rem);margin:2px 0;line-height:1.3}
+.ah-greet h1{font-family:'Aref Ruqaa',serif;font-size:clamp(1.7rem,6vw,2.5rem);margin:2px 0;line-height:2;padding-block:.08em}
 .ah-place{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
  background:var(--platform-soft,#f3ecdc);border:1px solid rgba(176,138,46,.35);font-weight:600;font-size:.9rem}
 .ah-date{margin:4px 0 0;color:var(--site-ink-2,#5b6a62);font-size:.92rem}
@@ -66,7 +68,7 @@ html[data-theme=dark] .ah-brand-name,html[data-at-theme=night] .ah-brand-name{co
  border-radius:16px;background:var(--platform-tint,#e7f0e9);font-weight:600}
 .ah-next .cd{font-variant-numeric:tabular-nums;background:var(--platform-panel,#fff);border-radius:10px;padding:4px 12px}
 .ah-section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 12px}
-.ah-section-head h2{font-family:'Aref Ruqaa',serif;font-size:1.5rem;margin:0;border-bottom:3px solid #c9a24a;padding-bottom:4px}
+.ah-section-head h2{font-family:'Aref Ruqaa',serif;font-size:1.5rem;line-height:2;margin:0;border-bottom:3px solid #c9a24a;padding-block:.06em .24em}
 .ah-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ah-feature{display:flex;align-items:center;gap:12px;padding:16px;border-radius:20px;text-decoration:none;color:inherit;
  border:1px solid rgba(176,138,46,.3);min-height:92px;box-sizing:border-box;transition:transform .15s ease}
@@ -91,7 +93,7 @@ html[data-theme=dark] .ah-feature,html[data-at-theme=night] .ah-feature{backgrou
 .ah-ring .bg{stroke:rgba(229,200,119,.3)}
 .ah-ring .fg{stroke:#d9b45c;stroke-linecap:round;stroke-dasharray:113;stroke-dashoffset:113}
 .ah-ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:#e5c877}
-.ah-wird h2{margin:0;font-family:'Aref Ruqaa',serif;font-size:1.4rem}
+.ah-wird h2{margin:0;font-family:'Aref Ruqaa',serif;font-size:1.4rem;line-height:1.95;padding-block:.06em}
 .ah-wird p{margin:4px 0 10px;color:#e9dfc6}
 .ah-bar{height:6px;border-radius:99px;background:rgba(247,242,231,.25);overflow:hidden}
 .ah-bar i{display:block;height:100%;width:0;background:#d9b45c;border-radius:99px}
