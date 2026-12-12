@@ -449,3 +449,26 @@ main,main.site-card,.platform-shell,#at-home{
 html[data-at-theme=night] .at-ruq-count{color:#b1dbcb}
 html[data-at-theme=night] .at-ruq-clear{color:#b1dbcb;border-color:rgba(177,219,203,.55)}
 @media(max-width:480px){.at-ruq-filter{padding:14px}.at-ruq-chip{flex:1 1 auto}}
+
+/* ==== Midad-style mushaf reader + search stability ==== */
+html[data-at-reader="1"] body{background:var(--platform-bg,#f7f2e7)}
+.at-mushaf-bar{max-width:860px;margin:10px auto 0;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+.at-mushaf-brand{margin-inline-start:auto;font-size:1.35rem;font-weight:700;color:var(--platform-green,#0b5c46);line-height:1.8}
+.at-mushaf-brand small{font-size:.72rem;letter-spacing:.35em;color:var(--platform-gold,#b08a2e);font-weight:600}
+.at-mushaf-circle{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--site-hairline,#e3d9c4);background:var(--platform-panel,#fffdf8);color:var(--platform-green,#0b5c46);font-size:1.15rem;cursor:pointer;text-decoration:none}
+.at-mushaf-tabs{max-width:860px;margin:6px auto 0;padding:6px 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+.at-mushaf-tabs::-webkit-scrollbar{display:none}
+.at-mushaf-tabs a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:8px 18px;border-radius:999px;color:var(--site-ink-2,#5d6a61);text-decoration:none;font-weight:600;border:1px solid transparent}
+.at-mushaf-tabs a.on{background:var(--platform-panel,#fffdf8);color:var(--platform-green,#0b5c46);border-color:var(--site-hairline,#e3d9c4);box-shadow:0 4px 14px rgba(6,56,43,.10)}
+.at-mushaf-meta{max-width:860px;margin:8px auto 0;padding:0 18px;text-align:center;color:var(--site-ink-2,#5d6a61);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;line-height:1.9}
+.qr-enter.platform-mushaf,.qr-quran{background:var(--mushaf-paper,#fffdf6)!important;border:1px solid rgba(212,175,90,.45);border-radius:28px!important;box-shadow:0 14px 36px rgba(6,56,43,.10);padding:clamp(18px,4vw,36px)!important;max-width:860px;margin-inline:auto}
+.qr-verse,.qr-quran{font-size:var(--at-mushaf-size,1.9rem)!important;line-height:2.35!important;text-align:justify}
+.qr-verse .ayah-num,.qr-quran .ayah-num{display:inline-grid;place-items:center;min-width:1.7em;height:1.7em;padding:0 .25em;margin:0 .18em;border:1.5px solid var(--platform-gold,#b08a2e);border-radius:50%;color:var(--platform-gold,#b08a2e);font-family:'IBM Plex Sans Arabic',sans-serif;font-size:.52em;font-weight:700;vertical-align:middle;line-height:1}
+.qr-verse{cursor:pointer;border-radius:14px}
+.qr-verse:active{background:rgba(212,175,90,.16)}
+.at-mushaf-foot{max-width:860px;margin:12px auto 0;padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+.at-mushaf-hint{color:var(--site-ink-2,#5d6a61);line-height:1.9}
+.at-mushaf-font{margin-inline-start:auto;display:flex;gap:4px;background:var(--platform-panel,#fffdf8);border:1px solid var(--site-hairline,#e3d9c4);border-radius:999px;padding:4px}
+.at-mushaf-font button{min-width:52px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--site-ink,#22302a);font:inherit;font-weight:700;cursor:pointer}
+.at-mushaf-font button.on{background:rgba(212,175,90,.25);color:var(--platform-green,#0b5c46)}
+html[data-theme=dark] .at-mushaf-tabs a.on,html[data-at-theme=night] .at-mushaf-tabs a.on{color:#b1dbcb}

@@ -825,6 +825,7 @@
     return String(t || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); });
   }
   function syncRangeStrip() {
+    if (typeof atTyping === "function" && atTyping()) return;
     var text = document.querySelector('.reading-pager .reading-progress-text');
     if (!text) return;
     var panel = document.querySelector('.qr-enter.platform-mushaf');
@@ -854,6 +855,7 @@
 
   /* ---------- stories route: prayer card must not push the list down ---------- */
   function storiesPrayerCard() {
+    if (typeof atTyping === "function" && atTyping()) return;
     var onStories = /^#\/[a-z]/.test(location.hash || ''); /* every inner route */
     var candidates = document.querySelectorAll(
       '.platform-dashboard, #daily-card, #streak-card, .ah-card');
@@ -886,6 +888,7 @@
      payload, same on-device day mark, same Do-Not-Track opt-out. No new
      tracking is added. */
   function counterNote() {
+    if (typeof atTyping === "function" && atTyping()) return;
     var f = document.querySelector('.site-footer');
     if (!f) return;
     var p = document.getElementById('at-vc');
@@ -935,6 +938,7 @@
     return m ? m[1] : '';
   }
   function auditTick() {
+    if (typeof atTyping === "function" && atTyping()) return;
     var route = routeName();
     /* contact: settings.js sets #site-contact{display:none!important}
        unconditionally; design.js only toggles data-section-hidden, so the
@@ -1082,6 +1086,7 @@
     '#/notes': ['ملاحظاتك على الآيات', 'Your notes on verses']
   };
   function navSubtitles() {
+    if (typeof atTyping === "function" && atTyping()) return;
     var en = curLang() === 'en';
     Object.keys(NAV_SUBS).forEach(function (href) {
       document.querySelectorAll('#platform-navigation a[href="' + href + '"]')
@@ -1418,6 +1423,7 @@
     if (u.credit.textContent !== credit) u.credit.textContent = credit;
   }
   function extraCardsTick() {
+    if (typeof atTyping === "function" && atTyping()) return;
     var route = routeName();
     AUDIO_CARDS.forEach(function (cfg) {
       if (route !== cfg.route) return;
@@ -1586,6 +1592,164 @@
       ruqFilter._ui.input.value = ruqQuery;
     applyRuqFilter();
   }
+
+  /* ---------- search stability: stop flicker while typing ----------
+     Cause: several interval/observer ticks (audit, spacing, nav, cards,
+     language) mutate the DOM every 0.7-1.5s; while the app re-renders
+     search results on each keystroke those mutations fight the render,
+     dropping focus/caret and repainting (بيرعش). Fix: while a search
+     field is focused/recently typed in, pause non-essential ticks and
+     restore focus, caret, value and scroll if a re-render drops them. */
+  var typingUntil = 0, searchState = null;
+  function isSearchField(el) {
+    return el && el.tagName === 'INPUT' &&
+      (el.type === 'search' || /search|بحث/i.test(
+        (el.placeholder || '') + ' ' + (el.className || '') + ' ' +
+        (el.getAttribute('aria-label') || '')));
+  }
+  function atTyping() { return Date.now() < typingUntil; }
+  document.addEventListener('focusin', function (e) {
+    if (isSearchField(e.target)) typingUntil = Date.now() + 2500;
+  }, true);
+  document.addEventListener('input', function (e) {
+    if (!isSearchField(e.target)) return;
+    typingUntil = Date.now() + 2500; /* debounce window for background ticks */
+    searchState = { el: e.target, value: e.target.value,
+      start: e.target.selectionStart, end: e.target.selectionEnd,
+      x: scrollX, y: scrollY };
+  }, true);
+  document.addEventListener('focusout', function (e) {
+    if (isSearchField(e.target)) typingUntil = Date.now() + 400;
+  }, true);
+  setInterval(function () {
+    if (!searchState || !atTyping()) return;
+    var el = searchState.el;
+    if (!document.contains(el)) {
+      /* re-render replaced the node: refocus its successor, same value */
+      var next = document.querySelector(
+        'input[type=search],.qr-site-search input,.at-search input');
+      if (next && next !== el) {
+        if (next.value !== searchState.value) {
+          next.value = searchState.value;
+          next.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        searchState.el = el = next;
+      } else return;
+    }
+    if (document.activeElement !== el) {
+      el.focus({ preventScroll: true });
+      try { el.setSelectionRange(searchState.start, searchState.end); } catch (err) {}
+      scrollTo(searchState.x, searchState.y);
+    }
+  }, 250);
+
+  /* ---------- Midad-style mushaf reader chrome ---------- */
+  var mushafChrome = null;
+  function readerHost() {
+    return document.querySelector('.qr-enter.platform-mushaf') ||
+      document.querySelector('.qr-quran');
+  }
+  function buildMushafChrome() {
+    var wrap = document.createElement('div');
+    wrap.id = 'at-mushaf-chrome';
+    wrap.innerHTML =
+      '<div class="at-mushaf-bar">' +
+      '<button type="button" class="at-mushaf-circle" data-act="dark" aria-label="الوضع الليلي">☾</button>' +
+      '<a class="at-mushaf-circle" href="#/search" aria-label="بحث">⌕</a>' +
+      '<a class="at-mushaf-circle" href="#/favorites" aria-label="المفضلة">♡</a>' +
+      '<span class="at-mushaf-brand">أثر طيّب <small>ATHAR</small></span></div>' +
+      '<nav class="at-mushaf-tabs" aria-label="أقسام الموقع">' +
+      '<a href="#/">الرئيسية</a><a href="#/hadith-books">الأحاديث</a>' +
+      '<a href="#/adhkar">الأدعية</a><a href="#/adhkar">الأذكار</a>' +
+      '<a class="on" aria-current="page" href="#/mushaf">المصحف</a></nav>' +
+      '<p class="at-mushaf-meta" role="status"></p>';
+    wrap.querySelector('[data-act=dark]').addEventListener('click', function () {
+      var root = document.documentElement;
+      var dark = root.getAttribute('data-theme') === 'dark';
+      if (dark) root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', 'dark');
+      try { localStorage.setItem('at.theme.dark', dark ? '0' : '1'); } catch (e) {}
+    });
+    var foot = document.createElement('div');
+    foot.className = 'at-mushaf-foot'; foot.id = 'at-mushaf-foot';
+    foot.innerHTML = '<span class="at-mushaf-hint">اضغط على الآية تنسخها</span>' +
+      '<span class="at-mushaf-font" role="group" aria-label="حجم خط المصحف">' +
+      '<button type="button" data-size="1.55rem">أ</button>' +
+      '<button type="button" data-size="1.9rem">أ+</button>' +
+      '<button type="button" data-size="2.3rem">أ++</button></span>';
+    foot.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () { setMushafSize(b.dataset.size); });
+    });
+    return { wrap: wrap, foot: foot };
+  }
+  function setMushafSize(size) {
+    document.documentElement.style.setProperty('--at-mushaf-size', size);
+    try { localStorage.setItem('at.mushaf.size', size); } catch (e) {}
+    document.querySelectorAll('.at-mushaf-font button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.size === size);
+      b.setAttribute('aria-pressed', b.dataset.size === size ? 'true' : 'false');
+    });
+  }
+  function mushafTick() {
+    if (atTyping()) return;
+    var host = readerHost();
+    var inReader = !!host &&
+      (document.documentElement.dataset.atReader === '1' ||
+       !!document.querySelector('.qr-reader-head,.qr-verse'));
+    if (!inReader) {
+      if (mushafChrome) { mushafChrome.wrap.remove(); mushafChrome.foot.remove(); }
+      return;
+    }
+    if (!mushafChrome) {
+      mushafChrome = buildMushafChrome();
+      var saved = null;
+      try { saved = localStorage.getItem('at.mushaf.size'); } catch (e) {}
+      setMushafSize(saved || '1.9rem');
+    }
+    var anchor = document.querySelector('.qr-reader-head') || host;
+    if (mushafChrome.wrap.nextElementSibling !== anchor &&
+        anchor.parentNode)
+      anchor.parentNode.insertBefore(mushafChrome.wrap, anchor);
+    if (host.parentNode && mushafChrome.foot.previousElementSibling !== host)
+      host.parentNode.insertBefore(mushafChrome.foot, host.nextSibling);
+    /* meta line from live caption only — never invent revelation type */
+    var meta = mushafChrome.wrap.querySelector('.at-mushaf-meta');
+    var text = (host.textContent || '') + ' ' +
+      ((document.querySelector('.qr-reader-head') || {}).textContent || '');
+    var parts = [];
+    var rev = /(مكية|مدنية)/.exec(text);
+    if (rev) parts.push(rev[1]);
+    var cap = /الآيات\s*[0-9٠-٩]+\s*[–—-]\s*[0-9٠-٩]+\s*من\s*([0-9٠-٩]+)/.exec(text);
+    if (cap) parts.push(cap[1] + ' آية');
+    parts.push(curLang() === 'en' ? 'Uthmani script' : 'الرسم العثماني');
+    var label = parts.join(' · ');
+    if (meta.textContent !== label) meta.textContent = label;
+  }
+  /* tap a verse to copy it (existing verse actions still run) */
+  document.addEventListener('click', function (e) {
+    var verse = e.target.closest && e.target.closest('.qr-verse');
+    if (!verse) return;
+    var clone = verse.cloneNode(true);
+    clone.querySelectorAll('.ayah-num,button').forEach(function (n) { n.remove(); });
+    var text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    var hint = document.querySelector('.at-mushaf-hint');
+    function done() {
+      if (hint) {
+        hint.textContent = curLang() === 'en' ? 'Verse copied ✓' : 'اتنسخت الآية ✓';
+        setTimeout(function () {
+          hint.textContent = curLang() === 'en'
+            ? 'Tap a verse to copy it' : 'اضغط على الآية تنسخها';
+        }, 1800);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(done).catch(function () {});
+  });
+  addEventListener('hashchange', function () { setTimeout(mushafTick, 120); });
+  setInterval(mushafTick, 900);
+  setTimeout(mushafTick, 600);
+
 
   watchSheet();
 })();
