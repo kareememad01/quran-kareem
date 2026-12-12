@@ -506,3 +506,54 @@ html[data-at-home="1"]:not([data-at-reader="1"]) #at-mushaf-foot{display:none!im
    on it (the 'more' item was unclickable). Lift it clear of the nav bar. */
 .at-inst-float{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
 .at-inst-toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+
+/* ===== four upgrades: home search, sections sheet, next prayer, offline surah ===== */
+
+/* 1) the working site search, dressed, on the home screen */
+.at-search-dressed input{padding-inline-start:46px!important;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7c74' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M16.5 16.5 21 21'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:20px 20px}
+#at-home .at-search{margin:14px 0 10px}
+#at-home .at-search input{box-shadow:0 2px 10px rgba(10,40,30,.06)}
+
+/* 2) «المزيد» sheet */
+.at-sheet-wrap{position:fixed;inset:0;z-index:10050;display:flex;align-items:flex-end;justify-content:center}
+.at-sheet-wrap[hidden]{display:none}
+.at-sheet-back{position:absolute;inset:0;background:rgba(8,20,16,.55)}
+.at-sheet{position:relative;width:100%;max-width:540px;max-height:82vh;display:flex;flex-direction:column;background:var(--platform-panel);color:var(--site-ink);border:1px solid var(--site-hairline);border-radius:22px 22px 0 0;box-shadow:0 -10px 34px rgba(0,0,0,.35);animation:atSheetIn .22s ease-out}
+@keyframes atSheetIn{from{transform:translateY(18px);opacity:.5}to{transform:none;opacity:1}}
+.at-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px 10px;border-bottom:1px solid var(--site-hairline)}
+.at-sheet-head h2{margin:0;font-size:1.05rem;font-weight:800}
+.at-sheet-x{width:38px;height:38px;border-radius:50%;border:1px solid var(--site-hairline);background:var(--platform-soft);color:inherit;font:inherit;cursor:pointer;line-height:1}
+.at-sheet-body{overflow:auto;padding:12px 14px calc(22px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
+.at-sheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.at-sheet-row{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:54px;border:1px solid var(--site-hairline);border-radius:14px;color:inherit;text-decoration:none;background:var(--platform-panel)}
+.at-sheet-row:active,.at-sheet-row:focus-visible{background:var(--platform-soft);outline:none}
+.at-sheet-ico{width:32px;height:32px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--platform-soft);color:var(--platform-gold);font-size:1rem}
+.at-sheet-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.at-sheet-tx b{font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-sheet-tx small{font-size:.66rem;color:var(--site-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.at-sheet-on{overflow:hidden}
+
+/* 3) next-prayer card */
+.at-np-card{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px;padding:16px 18px;border-radius:18px;border:1px solid color-mix(in srgb,var(--platform-gold) 45%,transparent);background:var(--platform-panel);color:var(--site-ink)}
+.at-np-side{display:flex;flex-direction:column;gap:3px;min-width:0}
+.at-np-kicker{font-size:.72rem;color:var(--site-ink-2)}
+.at-np-name{font-size:1.15rem;font-weight:800}
+.at-np-clock{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.at-np-clock time{font-size:1.55rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--platform-gold);line-height:1}
+.at-np-left{font-size:.72rem;padding:3px 10px;border-radius:999px;background:var(--platform-soft);color:var(--site-ink);white-space:nowrap}
+.at-prayer-cell.at-np-next{border-color:var(--platform-gold)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--platform-gold) 45%,transparent)}
+.at-prayer-cell.at-np-next b{color:var(--platform-gold)}
+
+/* 4) save a surah for offline listening */
+.at-off{margin-top:14px;padding-top:14px;border-top:1px dashed var(--site-hairline);display:flex;flex-direction:column;gap:8px}
+.at-off-row{display:flex;gap:8px;flex-wrap:wrap}
+.at-off-save,.at-off-del,.at-off-cancel{min-height:44px;padding:0 16px;border-radius:12px;font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--site-hairline);background:var(--platform-soft);color:var(--site-ink)}
+.at-off-save{background:var(--platform-green);color:var(--platform-bg);border-color:transparent}
+.at-off-save[disabled]{opacity:.6;cursor:progress}
+.at-off-del,.at-off-cancel{background:transparent}
+.at-off-state{margin:0;font-size:.78rem;line-height:1.75;color:var(--site-ink-2)}
+.at-off-state.at-off-ok{color:var(--platform-green);font-weight:700}
+.at-off-state.at-off-warn{color:#c96a3f}
+
+/* search results: a short verse snippet under each hit */
+.at-search-hit .at-hit-snip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.78rem;line-height:1.75;color:var(--site-ink-2);text-align:start;margin-top:2px;max-width:100%}
