@@ -30,7 +30,7 @@ html[data-theme=dark] .ah-brand-name,html[data-at-theme=night] .ah-brand-name{co
 .ah-date{margin:4px 0 0;color:var(--site-ink-2,#5b6a62);font-size:.92rem}
 .ah-verse{position:relative;overflow:hidden;border-radius:24px;padding:26px 22px 22px;text-align:center;color:#f7f2e7;
  background:radial-gradient(120% 160% at 85% -10%,#17694e 0%,#0b4a38 45%,#06382b 100%);
- border:1px solid rgba(201,162,74,.65);box-shadow:inset 0 0 0 1px rgba(201,162,74,.25),0 14px 30px rgba(6,56,43,.22)}
+ border:1px solid rgba(201,162,74,.65);box-shadow:inset 0 0 0 1px rgba(201,162,74,.25),0 8px 20px rgba(6,56,43,.18)}
 .ah-verse::before{content:"";position:absolute;inset:10px;border:1px solid rgba(201,162,74,.35);border-radius:18px;pointer-events:none}
 .ah-mosque{position:absolute;inset-inline-start:6px;bottom:0;width:180px;opacity:.35;color:#c9a24a;pointer-events:none}
 .ah-verse-label{display:flex;align-items:center;justify-content:center;gap:12px;color:#e5c877;font-weight:600}
@@ -98,14 +98,14 @@ html[data-theme=dark] .ah-feature,html[data-at-theme=night] .ah-feature{backgrou
 .ah-wird .ah-gold-btn{margin-inline-start:auto;white-space:nowrap}
 .ah-bottom{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;justify-content:space-around;align-items:flex-end;
  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--platform-panel,#fffdf6);
- border-top:1px solid rgba(176,138,46,.35);box-shadow:0 -8px 24px rgba(23,37,31,.08)}
+ border-top:1px solid rgba(176,138,46,.35);box-shadow:0 -4px 14px rgba(23,37,31,.07)}
 .ah-bottom a,.ah-bottom button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;min-height:52px;
  justify-content:center;color:var(--site-ink-2,#5b6a62);text-decoration:none;font:inherit;font-size:.82rem;font-weight:600;background:none;border:0;cursor:pointer;border-radius:14px}
 .ah-bottom svg{width:24px;height:24px}
 .ah-bottom .on{color:#0b5c46;background:var(--platform-tint,#e7f0e9)}
 html[data-theme=dark] .ah-bottom .on,html[data-at-theme=night] .ah-bottom .on{color:#b1dbcb}
 .ah-center{width:64px;height:64px;border-radius:50%!important;background:radial-gradient(circle at 50% 35%,#17694e,#06382b 75%)!important;
- color:#e5c877!important;border:2px solid #c9a24a!important;margin-top:-26px;box-shadow:0 10px 22px rgba(6,56,43,.3)}
+ color:#e5c877!important;border:2px solid #c9a24a!important;margin-top:-26px;box-shadow:0 6px 16px rgba(6,56,43,.26)}
 .ah-center svg{width:34px;height:34px}
 @media(min-width:900px){
  .ah-grid{grid-template-columns:repeat(4,1fr)}
@@ -115,3 +115,8 @@ html[data-theme=dark] .ah-bottom .on,html[data-at-theme=night] .ah-bottom .on{co
 @media(max-width:420px){.ah-prayer b{font-size:.85rem}.ah-feature{padding:13px}.ah-feature .ic{width:48px;height:48px}}
 @media(prefers-reduced-motion:reduce){.ah-feature{transition:none}}
 html[data-motion=off] .ah-feature{transition:none}
+
+/* perf: skip rendering below-fold home blocks until near viewport */
+.ah-grid,.ah-wide,.ah-wird{content-visibility:auto;contain-intrinsic-size:auto 320px}
+.ah-bottom{transform:translateZ(0)}
+@media(min-width:900px){.ah-bottom{transform:translateX(-50%)}}

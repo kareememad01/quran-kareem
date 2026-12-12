@@ -35,6 +35,14 @@
 
   function openReader() {
     if (typeof window.AT_OPEN_READER === 'function') { window.AT_OPEN_READER(); return; }
+    /* reader code loads lazily for speed: start it now and open when ready */
+    if (window.__atLazyReady) {
+      if (window.__atLazyStart) window.__atLazyStart();
+      window.__atLazyReady.then(() => {
+        if (typeof window.AT_OPEN_READER === 'function') window.AT_OPEN_READER();
+      });
+      return;
+    }
     location.hash = '#/';
     const main = document.querySelector('.qr-enter');
     if (main) main.scrollIntoView({ block: 'start' });
