@@ -132,7 +132,7 @@ function atBuildVerses(){
  if(atVerseIndex)return atVerseIndex;
  atVerseIndex=[];
  const d=window.AT_READER_DATA;
- if(d&&d.surahs)for(let si=0;si<d.surahs.length;si++){const vs=d.surahs[si].verses||[];for(let vi=0;vi<vs.length;vi++)atVerseIndex.push({n:norm(vs[vi]),s:si+1,a:vi+1})}
+ if(d&&d.surahs)for(let si=0;si<d.surahs.length;si++){const vs=d.surahs[si].verses||[];for(let vi=0;vi<vs.length;vi++)atVerseIndex.push({n:norm(vs[vi]),s:si+1,a:vi+1,x:vs[vi]})}
  return atVerseIndex;
 }
 function atBuildIndex(){
@@ -192,7 +192,7 @@ function globalSearch(){
   const res=[];
   const vs=atBuildVerses();
   let vc=0;
-  for(let i=0;i<vs.length;i++){if(vs[i].n.indexOf(q)>=0){res.push({t:surahName(vs[i].s)+' · '+num(vs[i].a),k:'verse',s:vs[i].s,a:vs[i].a,sub:L('آية','Verse')});if(++vc>=6)break}}
+  for(let i=0;i<vs.length;i++){if(vs[i].n.indexOf(q)>=0){res.push({t:surahName(vs[i].s)+' · '+num(vs[i].a),k:'verse',s:vs[i].s,a:vs[i].a,sub:L('آية','Verse'),snip:(vs[i].x||'').replace(/\s+/g,' ').trim().slice(0,90)});if(++vc>=6)break}}
   for(const it of atBuildIndex()){if(res.length>=16)break;if(norm(it.t).indexOf(q)>=0)res.push(it)}
   if(!res.length){const p=mk('p','at-empty',L('مفيش نتيجة مطابقة. جرّب كلمة تانية.','Nothing matches. Try another word.'));out.append(p);out.hidden=false;return}
   for(const r of res){
@@ -200,6 +200,7 @@ function globalSearch(){
    const t=mk('span','at-hit-title',r.t);
    const sm=mk('small',null,(r.sub||''));
    b.append(t,sm);
+   if(r.snip)b.append(mk('span','at-hit-snip',r.snip+'…'));
    b.addEventListener('click',()=>{out.hidden=true;inp.value='';atOpen(r)});
    out.append(b);
   }
@@ -342,8 +343,8 @@ function route(){
  const hard=(sel,on)=>{const e=document.querySelector(sel);if(e)e.style.display=on?'none':''};
  /* the site search box is built only for its own page: it used to be dead there
     because globalSearch() was never called, and it must never appear on home */
- if(hash==='#/search'){try{globalSearch()}catch(e){}}
- hide('.at-search',hash!=='#/search');
+ if(hash==='#/search'||hash==='#/'){try{globalSearch()}catch(e){}}
+ hide('.at-search',hash!=='#/search'&&hash!=='#/');
  hard('.qr-site-search',true);hard('.qr-sources',!reader);hard('.platform-hero',onPage);
  /* the app's own pages (prayer, knowledge, library) render inside .qr-enter; the home grid and the custom sections take its place */
  const appPage=reader||hash==='#/prayer'||hash==='#/knowledge'||hash==='#/library';
