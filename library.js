@@ -100,12 +100,31 @@ function applyTheme(id){
  const sel=document.getElementById('at-theme');
  if(sel&&sel.value!==ok)sel.value=ok;
 }
+/* The appearance list mixes the two bases with the light palettes. Picking a
+   mood has to change the page: night is the dark base, every other palette is a
+   light one. The header button is reused so its label and the stored base stay
+   in step. */
+function setBaseForMood(id){
+ const want=id==='night'?'dark':'light';
+ if(root.dataset.theme===want)return;
+ const btn=document.querySelector('.platform-theme');
+ if(btn)btn.click();
+ else{root.dataset.theme=want;try{localStorage.setItem('quran.ui.theme',want)}catch(e){}}
+}
 function applyElder(on){
  if(on)root.dataset.atElder='1';else delete root.dataset.atElder;
  const b=document.getElementById('at-elder-btn');if(b)b.setAttribute('aria-pressed',on?'true':'false');
 }
 applyTheme(get(K_THEME,'default'));
+if(get(K_THEME,'default')==='night'&&root.dataset.theme!=='dark')setBaseForMood('night');
 applyElder(get(K_ELDER,'0')==='1');
+/* the header light/dark button must always produce a visible change, even when
+   a dark palette is the stored mood */
+document.addEventListener('click',ev=>{
+ const b=ev.target&&ev.target.closest?ev.target.closest('.platform-theme'):null;
+ if(!b)return;
+ setTimeout(()=>{if(root.dataset.theme!=='dark'&&root.dataset.atTheme==='night'){applyTheme('default');set(K_THEME,'default');try{syncCards()}catch(e){}}},60);
+},true);
 
 /* ---------- one search box for the whole site ---------- */
 let atVerseIndex=null,atSearchIndex=null;
@@ -247,7 +266,7 @@ function openThemeSheet(){
   if(t.id===cur)b.classList.add('on');
   b.addEventListener('click',()=>{
    if(sel){sel.value=t.id;sel.dispatchEvent(new Event('change'))}
-   applyTheme(t.id);set(K_THEME,t.id);syncCards();sheet.hidden=true;
+   setBaseForMood(t.id);applyTheme(t.id);set(K_THEME,t.id);syncCards();sheet.hidden=true;
   });
   list.append(b);
  }
@@ -733,7 +752,7 @@ function drawThemePage(){
  for(const t of THEMES){
   const b=mk('button','at-card');b.type='button';
   b.append(mk('b','at-card-title',L(t.ar,t.en)));
-  b.addEventListener('click',()=>{applyTheme(t.id);set(K_THEME,t.id);syncCards();drawThemePage();paintThemePage()});
+  b.addEventListener('click',()=>{setBaseForMood(t.id);applyTheme(t.id);set(K_THEME,t.id);syncCards();drawThemePage();paintThemePage()});
   list.append(b);
  }
  paintThemePage();
