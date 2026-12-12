@@ -340,7 +340,10 @@ function route(){
  /* every card opens its own page: on a page the home grid and the site search step aside */
  if(nav.dataset.sectionHidden!==String(onPage))nav.dataset.sectionHidden=String(onPage);
  const hard=(sel,on)=>{const e=document.querySelector(sel);if(e)e.style.display=on?'none':''};
- hide('.at-search',onPage);
+ /* the site search box is built only for its own page: it used to be dead there
+    because globalSearch() was never called, and it must never appear on home */
+ if(hash==='#/search'){try{globalSearch()}catch(e){}}
+ hide('.at-search',hash!=='#/search');
  hard('.qr-site-search',true);hard('.qr-sources',!reader);hard('.platform-hero',onPage);
  /* the app's own pages (prayer, knowledge, library) render inside .qr-enter; the home grid and the custom sections take its place */
  const appPage=reader||hash==='#/prayer'||hash==='#/knowledge'||hash==='#/library';
