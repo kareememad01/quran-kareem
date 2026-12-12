@@ -47,8 +47,14 @@
 
   /* ---------- skeleton while a heavy section loads ---------- */
   var skel = null, skelTimer = null;
-  function hideSkeleton() { if (skel) { skel.remove(); skel = null; } clearTimeout(skelTimer); }
+  function hideSkeleton() {
+    if (skel) { skel.remove(); skel = null; }
+    /* purge any skeleton node, incl. one left by a stale cached build */
+    document.querySelectorAll('.at-skel').forEach(function (n) { n.remove(); });
+    clearTimeout(skelTimer);
+  }
   function showSkeleton() {
+    return; /* nothing loads lazily anymore: never show a skeleton */
     if (lazyDone || skel) return;
     skel = document.createElement('div');
     skel.className = 'at-skel'; skel.setAttribute('role', 'status');
@@ -86,6 +92,8 @@
     else { hideSkeleton(); ensureSection(); }
   }
   addEventListener('hashchange', onHash);
+  hideSkeleton();
+  [300, 1000, 2500, 5000].forEach(function (ms) { setTimeout(hideSkeleton, ms); });
   if (LAZY.test(location.hash || '')) setTimeout(onHash, 300);
 
   /* ---------- install to home screen ---------- */
@@ -846,7 +854,7 @@
 
   /* ---------- stories route: prayer card must not push the list down ---------- */
   function storiesPrayerCard() {
-    var onStories = /^#\/(stories|ruqyah|listen)(\/|$)/.test(location.hash || '');
+    var onStories = /^#\/[a-z]/.test(location.hash || ''); /* every inner route */
     var candidates = document.querySelectorAll(
       '.platform-dashboard, #daily-card, #streak-card, .ah-card');
     candidates.forEach(function (c) {
@@ -928,6 +936,17 @@
   }
   function auditTick() {
     var route = routeName();
+    /* contact: settings.js sets #site-contact{display:none!important}
+       unconditionally; design.js only toggles data-section-hidden, so the
+       section stayed invisible on #/contact (empty card). Show it there. */
+    var contact = document.getElementById('site-contact');
+    if (contact && route === 'contact') {
+      if (contact.dataset.sectionHidden !== 'false') contact.dataset.sectionHidden = 'false';
+      contact.classList.add('at-contact-on');
+    } else if (contact) {
+      contact.classList.remove('at-contact-on');
+    }
+    hideSkeleton();
     var home = route === '';
     document.documentElement.classList.toggle('at-inner', !home);
     /* footer always last, above the fixed bottom nav */

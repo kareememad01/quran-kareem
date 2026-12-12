@@ -349,3 +349,31 @@ main,main.site-card,.platform-shell,#at-home{
 .px-toast{bottom:calc(180px + env(safe-area-inset-bottom,0px))!important}
 /* 4) countdown gap (text fix itself is observer-driven in enhance.js) */
 .ah-next .cd{margin-inline-start:10px!important}
+
+/* ==== contact + skeleton + section-top consistency (2026-12-12) ==== */
+/* settings.js hides #site-contact !important unconditionally; on its own
+   route the contact content must render (was an empty card) */
+body[data-page=contact] #site-contact,
+#site-contact.at-contact-on{display:block!important;visibility:visible!important;
+  opacity:1!important;height:auto!important;max-height:none!important}
+#site-contact.at-contact-on{margin:18px auto 40px!important}
+/* nothing loads lazily: a skeleton must never linger on screen */
+.at-skel{display:none!important}
+/* consistent section tops: no dashboard/banner above inner content,
+   and no leftover gap where it used to be */
+html.at-inner .platform-dashboard,html.at-inner #daily-card,
+html.at-inner #streak-card,html.at-inner .memorial-strip{display:none!important}
+html.at-inner main.site-card{padding-top:14px!important;margin-top:0!important}
+html.at-inner main.site-card>section:first-of-type,
+html.at-inner main.site-card>#at-back+section{margin-top:0!important}
+html.at-inner .platform-shell{padding-top:0!important;margin-top:0!important}
+/* bottom nav clearance: content end + anchored jumps clear the fixed bar,
+   floating assistant/back-to-top sit above it instead of overlapping */
+html{scroll-padding-bottom:196px!important}
+body:has(.ah-bottom){padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
+main,main.site-card,.platform-shell,#at-home{
+  padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
+.ah-bottom{z-index:80!important;background:var(--platform-panel,#fffdf8)!important;
+  box-shadow:0 -8px 24px rgba(6,56,43,.14)!important}
+.at-assistant,.assistant-btn,.back-to-top,#back-to-top,.to-top{
+  bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;z-index:70!important}

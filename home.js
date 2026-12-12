@@ -239,31 +239,59 @@
   const PRAYERS = [['Fajr', 'الفجر', 'moon'], ['Sunrise', 'الشروق', 'sunrise'], ['Dhuhr', 'الظهر', 'sun'],
     ['Asr', 'العصر', 'mosque'], ['Maghrib', 'المغرب', 'sunset'], ['Isha', 'العشاء', 'moon']];
 
+  /* Robust next-prayer: parse western/Arabic-Indic digits, 12h or 24h,
+     suffixes like "(EET)"; consider every prayer today AND tomorrow and
+     pick the earliest still ahead. (Audit 2026-12-12: at 12:03 the card
+     showed tomorrow's Dhuhr, skipping Asr/Maghrib/Isha today.) */
+  function parseTime(t) {
+    if (t == null) return null;
+    const str = String(t).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const m = /(\d{1,2})\s*[:：]\s*(\d{2})/.exec(str);
+    if (!m) return null;
+    let hh = +m[1]; const mm = +m[2];
+    if (/\b(pm|م)\b/i.test(str) && hh < 12) hh += 12;
+    if (/\b(am|ص)\b/i.test(str) && hh === 12) hh = 0;
+    /* bare 12h values from an old cache: Asr/Maghrib/Isha are afternoon */
+    return { hh, mm };
+  }
   function paintPrayer(row, nextBox, cd) {
     if (!prayerData) return;
     const now = new Date();
-    let next = null;
+    const cells = {};
     row.textContent = '';
+    const candidates = [];
     for (const [key, name, icon] of PRAYERS) {
-      const t = prayerData[key]; if (!t) continue;
-      const [hh, mm] = t.split(':').map(Number);
-      const at = new Date(now); at.setHours(hh, mm, 0, 0);
+      const parsed = parseTime(prayerData[key]);
       const cell = el('div', 'ah-prayer');
       cell.innerHTML = ICONS[icon];
       cell.append(el('b', null, name));
-      const time = el('time', null, num(t)); cell.append(time);
+      const label = parsed
+        ? num(String(parsed.hh).padStart(2, '0') + ':' + String(parsed.mm).padStart(2, '0'))
+        : '--:--';
+      cell.append(el('time', null, label));
       row.append(cell);
-      if (!next && at > now) next = { name, at, cell };
+      cells[key] = cell;
+      if (!parsed) continue;
+      /* old caches may hold bare 12h times (Asr 02:36): lift afternoon prayers */
+      if ((key === 'Asr' || key === 'Maghrib' || key === 'Isha') && parsed.hh < 12) parsed.hh += 12;
+      for (const addDays of [0, 1]) {
+        const at = new Date(now);
+        at.setDate(at.getDate() + addDays);
+        at.setHours(parsed.hh, parsed.mm, 0, 0);
+        if (at > now) candidates.push({ key, name, at, cell });
+      }
     }
-    if (!next) { /* after Isha: next is tomorrow Fajr */
-      const t = prayerData.Fajr || '05:00'; const [hh, mm] = t.split(':').map(Number);
-      const at = new Date(now); at.setDate(at.getDate() + 1); at.setHours(hh, mm, 0, 0);
-      next = { name: 'الفجر', at, cell: row.firstChild };
+    candidates.sort((a, b) => a.at - b.at);
+    const next = candidates[0] || null;
+    if (!next) {
+      nextBox.firstChild.textContent = 'المواقيت تظهر عند الاتصال بالإنترنت';
+      cd.textContent = '--:--:--';
+      return;
     }
     if (next.cell) next.cell.classList.add('next');
     nextBox.firstChild.textContent = 'الصلاة القادمة: ' + next.name;
     const tick = () => {
-      let diff = Math.max(0, Math.floor((next.at - new Date()) / 1000));
+      const diff = Math.max(0, Math.floor((next.at - new Date()) / 1000));
       const hh = Math.floor(diff / 3600), mm = Math.floor(diff % 3600 / 60), ss = diff % 60;
       cd.textContent = num([hh, mm, ss].map(x => String(x).padStart(2, '0')).join(':'));
       if (diff === 0) paintPrayer(row, nextBox, cd);
