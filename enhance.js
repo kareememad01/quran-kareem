@@ -1114,5 +1114,478 @@
   setInterval(navSubtitles, 1500);
   setTimeout(navSubtitles, 600);
 
+  /* ---------- streamed audio cards: Ruqyah + Surah Yusuf ----------
+     Streamed from their sources, never bundled or precached (playback
+     needs internet); the written ruqyah/adhkar text stays offline.
+     Yusuf reciters reuse the site's existing listening pattern verbatim
+     (extras.js RECS: base + '012.mp3' from mp3quran.net), with
+     Muhammad Al-Barrak featured first from archive.org. */
+  var YUSUF_RECS = [
+    ['basit', 'عبد الباسط عبد الصمد (مرتل)', 'Abdul Basit Abdus-Samad (Murattal)', 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/'],
+    ['maher', 'ماهر المعيقلي', 'Maher Al-Muaiqly', 'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/'],
+    ['husary', 'محمود خليل الحصري', 'Mahmoud Khalil Al-Husary', 'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/'],
+    ['dosari', 'ياسر الدوسري', 'Yasser Ad-Dossari', 'https://cdn.mp3quran.net/audio/yasser-dosari/r1/'],
+    ['jalil', 'خالد الجليل', 'Khalid Al-Jalil', 'https://cdn.mp3quran.net/audio/khalid-jalil/r1/'],
+    ['alafasy', 'مشاري العفاسي', 'Mishary Alafasy', 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/'],
+    ['salimi', 'منصور السالمي', 'Mansour Al-Salimi', 'https://cdn.mp3quran.net/audio/mansour-salimi/r1/'],
+    ['minshawi', 'محمد صديق المنشاوي (مرتل)', 'Muhammad Siddiq Al-Minshawi (Murattal)', 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/'],
+    ['ghamdi', 'سعد الغامدي', 'Saad Al-Ghamdi', 'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/'],
+    ['sudais', 'عبد الرحمن السديس', 'Abdul Rahman Al-Sudais', 'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/'],
+    ['shuraim', 'سعود الشريم', 'Saud Al-Shuraim', 'https://cdn.mp3quran.net/audio/saud-shuraim/r1/'],
+    ['ajmi', 'أحمد بن علي العجمي', 'Ahmed ibn Ali Al-Ajmi', 'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/'],
+    ['qatami', 'ناصر القطامي', 'Nasser Al-Qatami', 'https://cdn.mp3quran.net/audio/nasser-qatami/r1/'],
+    ['shatri', 'شيخ أبو بكر الشاطري', 'Abu Bakr Al-Shatri', 'https://cdn.mp3quran.net/audio/abubakr-shatri/r1/'],
+    ['basfar', 'عبدالله بصفر', 'Abdullah Basfar', 'https://cdn.mp3quran.net/audio/abdullah-basfar/r1/'],
+    ['fares', 'فارس عباد', 'Fares Abbad', 'https://cdn.mp3quran.net/audio/fares-abbad/r1/'],
+    ['ayyub', 'محمد أيوب', 'Muhammad Ayyub', 'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/'],
+    ['yamani', 'وديع اليمني', 'Wadee Al-Yamani', 'https://cdn.mp3quran.net/audio/wadee-yamani/r1/'],
+    ['baleela', 'بندر بليله', 'Bandar Baleela', 'https://cdn.mp3quran.net/audio/bandar-baleela/r1/']
+  ];
+  var AUDIO_CARDS = [
+    { id: 'at-ruqyah-audio', route: 'ruqyah', hostId: 'px-ruqyah',
+      src: 'https://www.ashefaa.com/ruqia/Alroqyah_Mshary.mp3',
+      titleAr: 'الرقية الشرعية كاملة بصوت مشاري راشد العفاسي',
+      titleEn: 'Full Ruqyah — Mishary Rashid Alafasy',
+      subAr: 'استمع للرقية الشرعية كاملة، وفعّل التكرار لو حابب تفضل شغالة.',
+      subEn: 'Listen to the full Ruqyah; turn on repeat to keep it playing.',
+      creditAr: 'المصدر: ashefaa.com', creditEn: 'Source: ashefaa.com',
+      creditHref: 'https://www.ashefaa.com/',
+      noteAr: 'التشغيل بث مباشر ويحتاج إنترنت، ونص الرقية تحت يفضل متاح أوفلاين.',
+      noteEn: 'Playback streams and needs internet; the written Ruqyah below stays available offline.' },
+    { id: 'at-yusuf-audio', route: 'listen', hostId: 'px-listen', yusuf: true,
+      src: 'https://ia902801.us.archive.org/2/items/www.elahmad.com_19/012.mp3',
+      titleAr: 'سورة يوسف كاملة بصوت محمد البراك',
+      titleEn: 'Surah Yusuf in full — Muhammad Al-Barrak',
+      subAr: 'سورة يوسف كاملة، ومتاحة كمان بكل قرّاء الموقع من القائمة.',
+      subEn: 'Surah Yusuf in full, also available with every site reciter from the list.',
+      creditAr: 'المصدر: archive.org', creditEn: 'Source: archive.org',
+      creditHref: 'https://archive.org/',
+      noteAr: 'التشغيل بث مباشر ويحتاج إنترنت.',
+      noteEn: 'Playback streams and needs internet.' }
+  ];
+  function fmtAudioTime(sec, en) {
+    if (!isFinite(sec) || sec < 0) return '--:--';
+    sec = Math.floor(sec);
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    var t = (h ? h + ':' + String(m).padStart(2, '0') : String(m)) +
+      ':' + String(s).padStart(2, '0');
+    return en ? t : t.replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
+  }
+  function audioStatusText(cfg, en) {
+    var map = {
+      ready: ['جاهز للتشغيل', 'Ready to play'],
+      loading: ['جارٍ التحميل…', 'Loading…'],
+      playing: ['يعمل الآن', 'Playing'],
+      paused: ['متوقف مؤقتًا', 'Paused'],
+      ended: ['انتهى التشغيل', 'Finished'],
+      error: ['تعذر التشغيل، تأكد من الإنترنت وحاول تاني', 'Could not play — check your internet and try again']
+    };
+    var pair = map[cfg._state] || map.ready;
+    return en ? pair[1] : pair[0];
+  }
+  function syncAudioCard(cfg) {
+    if (!cfg._card) return;
+    var en = curLang() === 'en', u = cfg._ui, audio = cfg._audio;
+    var title = en ? cfg.titleEn : cfg.titleAr;
+    if (cfg.yusuf && cfg._rec && cfg._rec !== 'barrak') {
+      var r = YUSUF_RECS.filter(function (x) { return x[0] === cfg._rec; })[0];
+      if (r) title = en ? 'Surah Yusuf in full — ' + r[2]
+                        : 'سورة يوسف كاملة بصوت ' + r[1];
+    }
+    if (u.title.textContent !== title) u.title.textContent = title;
+    var sub = en ? cfg.subEn : cfg.subAr;
+    if (u.sub.textContent !== sub) u.sub.textContent = sub;
+    var playing = audio && !audio.paused && !audio.ended;
+    var icon = playing ? '❚❚' : '▶';
+    if (u.play.textContent !== icon) u.play.textContent = icon;
+    u.play.setAttribute('aria-label', en
+      ? (playing ? 'Pause' : 'Play') + ' — ' + cfg.titleEn
+      : (playing ? 'إيقاف مؤقت' : 'تشغيل') + ' — ' + cfg.titleAr);
+    var rep = en ? '↻ Repeat' : '↻ تكرار';
+    if (u.repeat.textContent !== rep) u.repeat.textContent = rep;
+    u.repeat.classList.toggle('on', !!(audio && audio.loop));
+    u.repeat.setAttribute('aria-pressed', audio && audio.loop ? 'true' : 'false');
+    u.range.setAttribute('aria-label', en ? 'Playback progress' : 'تقدم التشغيل');
+    var st = audioStatusText(cfg, en);
+    if (u.status.textContent !== st) u.status.textContent = st;
+    var note = en ? cfg.noteEn : cfg.noteAr;
+    if (u.note.textContent !== note) u.note.textContent = note;
+    var credit = (cfg.yusuf && cfg._rec && cfg._rec !== 'barrak')
+      ? (en ? 'Source: mp3quran.net' : 'المصدر: mp3quran.net')
+      : (en ? cfg.creditEn : cfg.creditAr);
+    if (u.credit.textContent !== credit) u.credit.textContent = credit;
+    u.credit.href = (cfg.yusuf && cfg._rec && cfg._rec !== 'barrak')
+      ? 'https://www.mp3quran.net/' : cfg.creditHref;
+    if (u.select) {
+      u.select.setAttribute('aria-label', en ? 'Reciter' : 'القارئ');
+      var want = cfg._rec || 'barrak';
+      var sig = (en ? 'en' : 'ar') + ':' + want;
+      if (u.select.dataset.sig !== sig) {
+        u.select.dataset.sig = sig;
+        u.select.textContent = '';
+        var first = document.createElement('option');
+        first.value = 'barrak';
+        first.textContent = en ? 'Muhammad Al-Barrak (featured)'
+                               : 'محمد البراك (مميز)';
+        u.select.appendChild(first);
+        YUSUF_RECS.forEach(function (r) {
+          var o = document.createElement('option');
+          o.value = r[0]; o.textContent = en ? r[2] : r[1];
+          u.select.appendChild(o);
+        });
+        u.select.value = want;
+      }
+    }
+    updateAudioProgress(cfg);
+  }
+  function updateAudioProgress(cfg) {
+    if (!cfg._ui || cfg._seeking) return;
+    var en = curLang() === 'en', audio = cfg._audio, u = cfg._ui;
+    var dur = audio && isFinite(audio.duration) ? audio.duration : 0;
+    u.range.value = dur ? Math.round(audio.currentTime / dur * 1000) : 0;
+    var cur = fmtAudioTime(audio ? audio.currentTime : 0, en);
+    var tot = fmtAudioTime(dur, en);
+    if (u.cur.textContent !== cur) u.cur.textContent = cur;
+    if (u.dur.textContent !== tot) u.dur.textContent = tot;
+  }
+  function buildAudioCard(cfg) {
+    var card = document.createElement('section');
+    card.id = cfg.id; card.className = 'at-audio-card';
+    card.setAttribute('aria-label', cfg.titleAr);
+    var head = document.createElement('div'); head.className = 'at-audio-head';
+    var badge = document.createElement('span');
+    badge.className = 'at-audio-badge'; badge.setAttribute('aria-hidden', 'true');
+    badge.textContent = '✦';
+    var tx = document.createElement('div'); tx.className = 'at-audio-tx';
+    var title = document.createElement('h3'); title.className = 'at-audio-title';
+    var sub = document.createElement('p'); sub.className = 'at-audio-sub';
+    tx.append(title, sub); head.append(badge, tx);
+    var controls = document.createElement('div'); controls.className = 'at-audio-controls';
+    var play = document.createElement('button');
+    play.type = 'button'; play.className = 'at-audio-play';
+    var repeat = document.createElement('button');
+    repeat.type = 'button'; repeat.className = 'at-audio-repeat';
+    var select = null;
+    if (cfg.yusuf) {
+      select = document.createElement('select');
+      select.className = 'at-audio-reciter';
+    }
+    var status = document.createElement('span');
+    status.className = 'at-audio-status'; status.setAttribute('role', 'status');
+    if (select) controls.append(play, select, repeat, status);
+    else controls.append(play, repeat, status);
+    var prog = document.createElement('div'); prog.className = 'at-audio-prog';
+    var cur = document.createElement('span'); cur.className = 'at-audio-time';
+    var range = document.createElement('input');
+    range.type = 'range'; range.min = '0'; range.max = '1000'; range.value = '0';
+    range.className = 'at-audio-range';
+    var dur = document.createElement('span'); dur.className = 'at-audio-time';
+    prog.append(cur, range, dur);
+    var foot = document.createElement('div'); foot.className = 'at-audio-foot';
+    var note = document.createElement('span'); note.className = 'at-audio-note';
+    var credit = document.createElement('a');
+    credit.className = 'at-audio-credit';
+    credit.target = '_blank'; credit.rel = 'noopener noreferrer';
+    foot.append(note, credit);
+    var audio = document.createElement('audio');
+    audio.preload = 'none'; audio.src = cfg.src;
+    audio.setAttribute('aria-hidden', 'true');
+    card.append(head, controls, prog, foot, audio);
+    cfg._card = card; cfg._audio = audio; cfg._state = 'ready';
+    cfg._rec = cfg.yusuf ? 'barrak' : null; cfg._seeking = false;
+    cfg._ui = { title: title, sub: sub, play: play, repeat: repeat,
+      select: select, status: status, range: range, cur: cur, dur: dur,
+      note: note, credit: credit };
+    play.addEventListener('click', function () {
+      if (audio.paused || audio.ended) {
+        cfg._state = 'loading'; syncAudioCard(cfg);
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {
+          cfg._state = 'error'; syncAudioCard(cfg);
+        });
+      } else audio.pause();
+    });
+    repeat.addEventListener('click', function () {
+      audio.loop = !audio.loop; syncAudioCard(cfg);
+    });
+    if (select) select.addEventListener('change', function () {
+      cfg._rec = select.value;
+      audio.pause();
+      if (cfg._rec === 'barrak') audio.src = cfg.src;
+      else {
+        var r = YUSUF_RECS.filter(function (x) { return x[0] === cfg._rec; })[0];
+        if (r) audio.src = r[3] + '012.mp3';
+      }
+      cfg._state = 'ready';
+      try { audio.currentTime = 0; } catch (e) {}
+      syncAudioCard(cfg);
+    });
+    range.addEventListener('input', function () {
+      cfg._seeking = true;
+      if (isFinite(audio.duration) && audio.duration > 0)
+        cur.textContent = fmtAudioTime(range.value / 1000 * audio.duration,
+          curLang() === 'en');
+    });
+    range.addEventListener('change', function () {
+      if (isFinite(audio.duration) && audio.duration > 0)
+        audio.currentTime = range.value / 1000 * audio.duration;
+      cfg._seeking = false; updateAudioProgress(cfg);
+    });
+    audio.addEventListener('play', function () {
+      cfg._state = 'playing'; syncAudioCard(cfg);
+    });
+    audio.addEventListener('playing', function () {
+      cfg._state = 'playing'; syncAudioCard(cfg);
+    });
+    audio.addEventListener('waiting', function () {
+      if (!audio.paused) { cfg._state = 'loading'; syncAudioCard(cfg); }
+    });
+    audio.addEventListener('pause', function () {
+      if (!audio.ended && cfg._state !== 'error') cfg._state = 'paused';
+      syncAudioCard(cfg);
+    });
+    audio.addEventListener('ended', function () {
+      cfg._state = 'ended'; syncAudioCard(cfg);
+    });
+    audio.addEventListener('error', function () {
+      if (audio.getAttribute('src')) { cfg._state = 'error'; syncAudioCard(cfg); }
+    });
+    ['loadedmetadata', 'durationchange', 'timeupdate'].forEach(function (t) {
+      audio.addEventListener(t, function () { updateAudioProgress(cfg); });
+    });
+    syncAudioCard(cfg);
+    return card;
+  }
+  function insertCardTop(host, card) {
+    var anchor = host.querySelector(':scope > .site-caption') ||
+      host.querySelector(':scope > .px-head') ||
+      host.querySelector(':scope > h2, :scope > h3');
+    if (card.parentNode === host) {
+      if (anchor && card.previousElementSibling !== anchor)
+        host.insertBefore(card, anchor.nextSibling);
+      return;
+    }
+    if (anchor) host.insertBefore(card, anchor.nextSibling);
+    else host.prepend(card);
+  }
+
+  /* ---------- dua for the deceased (Muhammad Al-Barrak), adhkar area ---------- */
+  var duaCard = null;
+  function buildDuaCard() {
+    var card = document.createElement('section');
+    card.id = 'at-dua-deceased'; card.className = 'at-audio-card at-dua-card';
+    card.setAttribute('aria-label', 'دعاء للمتوفى بصوت محمد البراك');
+    var head = document.createElement('div'); head.className = 'at-audio-head';
+    var badge = document.createElement('span');
+    badge.className = 'at-audio-badge'; badge.setAttribute('aria-hidden', 'true');
+    badge.textContent = '✦';
+    var tx = document.createElement('div'); tx.className = 'at-audio-tx';
+    var title = document.createElement('h3'); title.className = 'at-audio-title';
+    var sub = document.createElement('p'); sub.className = 'at-audio-sub';
+    tx.append(title, sub); head.append(badge, tx);
+    var row = document.createElement('div'); row.className = 'at-audio-controls';
+    var link = document.createElement('a');
+    link.className = 'at-dua-link';
+    link.href = 'https://www.youtube.com/shorts/6uF8Uj7HaTc';
+    link.target = '_blank'; link.rel = 'noopener noreferrer';
+    row.appendChild(link);
+    var foot = document.createElement('div'); foot.className = 'at-audio-foot';
+    var note = document.createElement('span'); note.className = 'at-audio-note';
+    var credit = document.createElement('a');
+    credit.className = 'at-audio-credit';
+    credit.href = 'https://www.youtube.com/shorts/6uF8Uj7HaTc';
+    credit.target = '_blank'; credit.rel = 'noopener noreferrer';
+    foot.append(note, credit);
+    card.append(head, row, foot);
+    card._ui = { title: title, sub: sub, link: link, note: note, credit: credit };
+    return card;
+  }
+  function syncDuaCard() {
+    if (!duaCard) return;
+    var en = curLang() === 'en', u = duaCard._ui;
+    var title = en ? 'Dua for the deceased — Muhammad Al-Barrak'
+                   : 'دعاء للمتوفى بصوت محمد البراك';
+    if (u.title.textContent !== title) u.title.textContent = title;
+    var sub = en ? '“O Allah, have mercy on our dead” — a short dua for our departed loved ones.'
+                 : '«اللهم ارحم موتانا» — دعاء قصير لأحبابنا اللي سبقونا.';
+    if (u.sub.textContent !== sub) u.sub.textContent = sub;
+    var link = en ? '▶ Listen on YouTube' : '▶ استمع على يوتيوب';
+    if (u.link.textContent !== link) u.link.textContent = link;
+    var note = en ? 'Opens YouTube and needs internet.'
+                  : 'بيفتح يوتيوب ويحتاج إنترنت.';
+    if (u.note.textContent !== note) u.note.textContent = note;
+    var credit = en ? 'Source: YouTube' : 'المصدر: YouTube';
+    if (u.credit.textContent !== credit) u.credit.textContent = credit;
+  }
+  function extraCardsTick() {
+    var route = routeName();
+    AUDIO_CARDS.forEach(function (cfg) {
+      if (route !== cfg.route) return;
+      var host = document.getElementById(cfg.hostId);
+      if (!host) return;
+      if (!cfg._card) buildAudioCard(cfg);
+      insertCardTop(host, cfg._card);
+      syncAudioCard(cfg);
+    });
+    if (route === 'ruqyah') ruqyahFilterTick();
+    if (route === 'adhkar') {
+      var host = document.getElementById('px-adhkar');
+      if (host) {
+        /* index view only: never push into a chapter being read */
+        var indexView = host.querySelector('.hisn-chapters, .px-adhkar-list');
+        if (indexView) {
+          if (!duaCard) duaCard = buildDuaCard();
+          insertCardTop(host, duaCard);
+          syncDuaCard();
+        } else if (duaCard && duaCard.parentNode) duaCard.remove();
+      }
+    }
+  }
+  addEventListener('hashchange', function () {
+    setTimeout(extraCardsTick, 60); setTimeout(extraCardsTick, 450);
+  });
+  setInterval(extraCardsTick, 800);
+  setTimeout(extraCardsTick, 600);
+
+  /* ---------- ruqyah: search + category chips ----------
+     Navigation filter over the existing cards only; content untouched,
+     no medical claims (healing is from Allah; see section intro). */
+  var RUQ_CATS = [
+    ['all', 'الكل', 'All', []],
+    ['hasad', 'الحسد', 'Envy', ['حاسد', 'حسد']],
+    ['mass', 'المس', 'Al-Mass', ['شيطان', 'الوسواس']],
+    ['sihr', 'السحر', 'Magic', ['سحر', 'النفاثات', 'العقد']],
+    ['ayn', 'العين', 'Evil eye', ['عين حاسد', 'العين']],
+    ['shifa', 'الشفاء', 'Healing', ['يشفيك', 'اشفه', 'الشافي', 'شفاء', 'سقم', 'لديغ']],
+    ['hifz', 'الحفظ/التحصين', 'Protection', ['حافظ', 'كفتاه', 'أعوذ', 'تحصين']],
+    ['qalaq', 'القلق/النوم', 'Anxiety / Sleep', ['النوم', 'ليلة', 'يصبح', 'قلق']]
+  ];
+  var ruqFilter = null, ruqQuery = '', ruqCat = 'all';
+  function buildRuqFilter() {
+    var wrap = document.createElement('section');
+    wrap.id = 'at-ruq-filter'; wrap.className = 'at-ruq-filter';
+    wrap.setAttribute('aria-label', 'بحث وتصنيف الرقية الشرعية');
+    var row = document.createElement('div'); row.className = 'at-ruq-search-row';
+    var input = document.createElement('input');
+    input.type = 'search'; input.className = 'at-ruq-search';
+    var clear = document.createElement('button');
+    clear.type = 'button'; clear.className = 'at-ruq-clear';
+    row.append(input, clear);
+    var chips = document.createElement('div'); chips.className = 'at-ruq-chips';
+    chips.setAttribute('role', 'group');
+    var chipBtns = {};
+    RUQ_CATS.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'at-ruq-chip'; b.dataset.cat = c[0];
+      b.addEventListener('click', function () {
+        ruqCat = c[0]; applyRuqFilter();
+      });
+      chipBtns[c[0]] = b; chips.appendChild(b);
+    });
+    var meta = document.createElement('div'); meta.className = 'at-ruq-meta';
+    var count = document.createElement('span'); count.className = 'at-ruq-count';
+    count.setAttribute('aria-live', 'polite');
+    var note = document.createElement('span'); note.className = 'at-ruq-note';
+    meta.append(count, note);
+    var empty = document.createElement('div'); empty.className = 'at-ruq-empty';
+    empty.hidden = true;
+    var emptyText = document.createElement('p');
+    var emptyClear = document.createElement('button');
+    emptyClear.type = 'button'; emptyClear.className = 'at-ruq-clear';
+    empty.append(emptyText, emptyClear);
+    wrap.append(row, chips, meta, empty);
+    wrap._ui = { input: input, clear: clear, chips: chips, chipBtns: chipBtns,
+      count: count, note: note, empty: empty, emptyText: emptyText,
+      emptyClear: emptyClear };
+    input.addEventListener('input', function () {
+      ruqQuery = input.value; applyRuqFilter();
+    });
+    function clearAll() {
+      ruqQuery = ''; ruqCat = 'all'; input.value = ''; applyRuqFilter();
+      input.focus();
+    }
+    clear.addEventListener('click', clearAll);
+    emptyClear.addEventListener('click', clearAll);
+    return wrap;
+  }
+  function applyRuqFilter() {
+    var host = document.getElementById('px-ruqyah');
+    if (!host || !ruqFilter) return;
+    var en = curLang() === 'en', u = ruqFilter._ui;
+    u.input.placeholder = en ? 'Search the Ruqyah…' : 'ابحث في الرقية…';
+    u.input.setAttribute('aria-label', u.input.placeholder);
+    u.chips.setAttribute('aria-label', en ? 'Ruqyah categories' : 'تصنيفات الرقية');
+    var clearTxt = en ? 'Clear' : 'مسح';
+    if (u.clear.textContent !== clearTxt) u.clear.textContent = clearTxt;
+    if (u.emptyClear.textContent !== clearTxt) u.emptyClear.textContent = clearTxt;
+    RUQ_CATS.forEach(function (c) {
+      var b = u.chipBtns[c[0]];
+      var label = en ? c[2] : c[1];
+      if (b.textContent !== label) b.textContent = label;
+      b.classList.toggle('on', ruqCat === c[0]);
+      b.setAttribute('aria-pressed', ruqCat === c[0] ? 'true' : 'false');
+    });
+    var note = en
+      ? 'Categories are only for quick navigation; healing is from Allah.'
+      : 'التصنيفات للوصول السريع للنصوص فقط، والشفاء بيد الله.';
+    if (u.note.textContent !== note) u.note.textContent = note;
+    var cat = RUQ_CATS.filter(function (c) { return c[0] === ruqCat; })[0] ||
+      RUQ_CATS[0];
+    var keys = cat[3].map(normAr);
+    var q = normAr(ruqQuery);
+    var cards = host.querySelectorAll(':scope > .at-ruq-card');
+    var shown = 0;
+    cards.forEach(function (card) {
+      var text = normAr(card.textContent);
+      var catHit = !keys.length ||
+        keys.some(function (k) { return text.indexOf(k) !== -1; });
+      var qHit = !q || text.indexOf(q) !== -1;
+      var hit = catHit && qHit;
+      card.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    /* hide the supplications heading when none of its cards show */
+    var heads = host.querySelectorAll(':scope > h3.platform-section-heading');
+    heads.forEach(function (h) {
+      var any = false, n = h.nextElementSibling;
+      while (n && !(n.tagName === 'H3' &&
+             n.classList.contains('platform-section-heading'))) {
+        if (n.classList && n.classList.contains('at-ruq-card') &&
+            n.style.display !== 'none') any = true;
+        n = n.nextElementSibling;
+      }
+      h.style.display = any ? '' : 'none';
+    });
+    var countTxt = en
+      ? 'Showing ' + shown + ' of ' + cards.length
+      : 'عرض ' + String(shown).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) +
+        ' من ' + String(cards.length).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
+    if (u.count.textContent !== countTxt) u.count.textContent = countTxt;
+    u.empty.hidden = shown > 0;
+    var emptyTxt = en
+      ? 'No Ruqyah text matches your search or category.'
+      : 'لا توجد نصوص مطابقة لبحثك أو التصنيف المختار.';
+    if (u.emptyText.textContent !== emptyTxt) u.emptyText.textContent = emptyTxt;
+    u.clear.hidden = !(ruqQuery || ruqCat !== 'all');
+  }
+  function ruqyahFilterTick() {
+    var host = document.getElementById('px-ruqyah');
+    if (!host) return;
+    if (!ruqFilter) ruqFilter = buildRuqFilter();
+    var audioCard = document.getElementById('at-ruqyah-audio');
+    if (ruqFilter.parentNode !== host) {
+      if (audioCard && audioCard.parentNode === host)
+        host.insertBefore(ruqFilter, audioCard.nextSibling);
+      else insertCardTop(host, ruqFilter);
+    } else if (audioCard && audioCard.parentNode === host &&
+               ruqFilter.previousElementSibling !== audioCard) {
+      host.insertBefore(ruqFilter, audioCard.nextSibling);
+    }
+    if (ruqFilter._ui.input.value !== ruqQuery &&
+        document.activeElement !== ruqFilter._ui.input)
+      ruqFilter._ui.input.value = ruqQuery;
+    applyRuqFilter();
+  }
+
   watchSheet();
 })();
