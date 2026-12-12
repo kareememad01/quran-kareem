@@ -586,8 +586,34 @@
     'ملاحظاتي': 'My notes', 'الحديث الشريف': 'Hadith',
     'حصن المسلم': 'Hisn al-Muslim', 'أدوات الحفظ والمراجعة': 'Memorization & review',
     'قارئ وسورة من غير فتح المصحف': 'Reciter and surah, no mushaf page',
-    'قرآن وأدعية ثابتة': 'Quran and reported duas'
+    'قرآن وأدعية ثابتة': 'Quran and reported duas',
+    /* section-card subtitles (small text under each title) */
+    'الفهرس والأحزاب والأرباع': 'Juz, hizb & quarter-hizb index',
+    'حصن المسلم كاملًا': 'The full Hisn al-Muslim',
+    'عداد التسبيح': 'Dhikr counter',
+    'قرآن وأدعية ثابتة بالصوت': 'Quran and reported duas with audio',
+    'البخاري ومسلم بالكتب مع PDF': 'Bukhari and Muslim by book, with PDFs',
+    'قصص القرآن بالآيات والتفسير': 'Quran stories with verses & tafsir',
+    'القرآن من القاهرة والسعودية': 'Quran radio from Cairo & Saudi Arabia',
+    'كل آية ذُكر فيها نبي': 'Every verse that names a prophet',
+    'احسب زكاة مالك بنفسك': 'Work out the zakat on your wealth',
+    'بالمعاني المختصرة': 'With their brief meanings',
+    'شكل الموقع والألوان': 'The look and colours',
+    'خط وأزرار أكبر': 'Bigger text and buttons',
+    'رابط الموقع': 'The site link',
+    'سلاسل كاملة من الشيوخ': 'Complete series from the sheikhs',
+    'صفحة صفحة زي المصحف': 'Page by page, like the printed mushaf',
+    'قصص من قنوات باسم أصحابها': 'Stories from named channels',
+    'الإبلاغ عن خطأ أو شكوى': 'Report an error or complaint',
+    'الأجزاء والأحزاب': 'Juz & hizb'
   };
+  /* design.js translates some labels itself (e.g. تواصل معنا -> Contact);
+     if our first sight of a node is already English, map it back so Arabic
+     mode always restores the Arabic original. */
+  var UI_AR = { 'Contact': 'تواصل معنا', 'Contact us': 'تواصل معنا' };
+  Object.keys(UI_EN).forEach(function (ar) {
+    if (!UI_AR[UI_EN[ar]]) UI_AR[UI_EN[ar]] = ar;
+  });
   var uiOriginals = new WeakMap();
   function applyUiLang() {
     var en = curLang() === 'en';
@@ -596,7 +622,12 @@
       var node;
       while (node = walker.nextNode()) {
         var orig = uiOriginals.get(node);
-        if (orig === undefined) { orig = node.nodeValue; uiOriginals.set(node, orig); }
+        if (orig === undefined) {
+          orig = node.nodeValue;
+          var seen = (orig || '').trim();
+          if (UI_AR[seen]) orig = orig.replace(seen, UI_AR[seen]);
+          uiOriginals.set(node, orig);
+        }
         var key = (orig || '').trim();
         if (!key || key === 'عربي' || key === 'English') continue;
         var target = (en && UI_EN[key]) ? orig.replace(key, UI_EN[key]) : orig;
