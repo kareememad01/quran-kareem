@@ -1678,7 +1678,10 @@
       '<button type="button" data-size="1.9rem">أ+</button>' +
       '<button type="button" data-size="2.3rem">أ++</button></span>';
     foot.querySelectorAll('button').forEach(function (b) {
-      b.addEventListener('click', function () { setMushafSize(b.dataset.size); });
+      b.addEventListener('click', function (e) {
+        e.stopPropagation(); /* font buttons must never tap-copy a verse */
+        setMushafSize(b.dataset.size);
+      });
     });
     return { wrap: wrap, foot: foot };
   }
@@ -1692,7 +1695,15 @@
   }
   function mushafTick() {
     if (atTyping()) return;
+    /* gold-circled numbers: drop the ﴿﴾ ornaments inside the circle */
+    document.querySelectorAll('.qr-ayah-number').forEach(function (n) {
+      var t = (n.textContent || '').replace(/[﴿﴾]/g, '').trim();
+      if (t && n.textContent !== t) n.textContent = t;
+    });
     var host = readerHost();
+    /* foot/chrome anchor to the panel, never inside a verse (where the
+       verse font-size and tap-copy would swallow them) */
+    if (host) host = host.closest('.qr-enter') || host.closest('.qr-verses') || host;
     var inReader = !!host &&
       (document.documentElement.dataset.atReader === '1' ||
        !!document.querySelector('.qr-reader-head,.qr-verse'));
@@ -1727,10 +1738,16 @@
   }
   /* tap a verse to copy it (existing verse actions still run) */
   document.addEventListener('click', function (e) {
-    var verse = e.target.closest && e.target.closest('.qr-verse');
+    if (!e.target.closest) return;
+    /* controls (font size, verse actions, links, fields) never copy */
+    if (e.target.closest('button,a,input,select,textarea,label,' +
+        '.at-mushaf-foot,.at-mushaf-font,#at-mushaf-chrome,.qr-verse-controls'))
+      return;
+    var verse = e.target.closest('.qr-verse');
     if (!verse) return;
     var clone = verse.cloneNode(true);
-    clone.querySelectorAll('.ayah-num,button').forEach(function (n) { n.remove(); });
+    clone.querySelectorAll('.ayah-num,.qr-ayah-number,button')
+      .forEach(function (n) { n.remove(); });
     var text = (clone.textContent || '').replace(/\s+/g, ' ').trim();
     if (!text) return;
     var hint = document.querySelector('.at-mushaf-hint');
@@ -1749,6 +1766,37 @@
   addEventListener('hashchange', function () { setTimeout(mushafTick, 120); });
   setInterval(mushafTick, 900);
   setTimeout(mushafTick, 600);
+
+  /* ---------- #/search: restore the working site search ----------
+     library.js hides #at-search on every inner page and hard-hides the
+     app's .qr-site-search, so #/search was a blank white card with no
+     input. On that route only, show the existing search (its own
+     handlers/results stay untouched) and focus it once per entry. */
+  var searchFocusedFor = '';
+  function searchTick() {
+    var on = routeName() === 'search';
+    document.documentElement.classList.toggle('at-search-route', on);
+    if (!on) { searchFocusedFor = ''; return; }
+    var box = document.getElementById('at-search');
+    if (!box) {
+      box = document.querySelector('.qr-site-search');
+      if (box) box.classList.add('at-search-on');
+    }
+    if (!box) return;
+    if (box.dataset.sectionHidden === 'true')
+      delete box.dataset.sectionHidden;
+    if (box.style.display === 'none') box.style.display = '';
+    var input = box.querySelector('input');
+    if (input && searchFocusedFor !== location.hash) {
+      searchFocusedFor = location.hash;
+      setTimeout(function () {
+        if (routeName() === 'search') input.focus({ preventScroll: true });
+      }, 150);
+    }
+  }
+  addEventListener('hashchange', function () { setTimeout(searchTick, 80); });
+  setInterval(searchTick, 500);
+  setTimeout(searchTick, 400);
 
 
   watchSheet();
