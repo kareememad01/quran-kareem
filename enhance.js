@@ -399,7 +399,7 @@
             target = orig.replace('الصلاة القادمة:', 'Next prayer:')
               .replace(/الفجر|الشروق|الظهر|العصر|المغرب|العشاء/,
                 function (m) { return HOME_EN[m] || m; });
-          else if (key === 'متبقي') target = orig.replace('متبقي', 'in');
+          else if (key === 'متبقي') target = orig.replace('متبقي', 'in\u00a0');
           else if (key.indexOf('حكمة اليوم:') === 0) continue; /* wisdom text stays Arabic */
         }
         if (node.nodeValue !== target) node.nodeValue = target;
@@ -619,7 +619,8 @@
     'الإبلاغ عن خطأ أو شكوى': 'Report an error or complaint',
     'الأجزاء والأحزاب': 'Juz & hizb',
     /* top utility buttons (design.js rewrites these labels on toggle) */
-    '☾ ليلي': '☾ Night', '☀ نهاري': '☀ Day',
+    '☾ ليلي': '☾ Night', '☀ نهاري': '☀ Day', 'ليلي': 'Night',
+    '☾ليلي': '☾ Night', '☀نهاري': '☀ Day', 'التركيز': 'Focus', 'الحركة': 'Motion',
     'وضع التركيز': 'Focus mode', 'إنهاء التركيز': 'Exit focus',
     'إيقاف الحركة': 'Turn motion off', 'تشغيل الحركة': 'Turn motion on',
     'مساحة هادئة للقراءة': 'A quiet space for reading',
@@ -739,7 +740,8 @@
     if ((m = /^Version (\S+) ·$/.exec(key))) return 'الإصدار ' + m[1] + ' ·';
     return null;
   }
-  var UI_ROOTS = '.set-sheet, #platform-navigation, .platform-top, .streak-card,' +
+  var UI_ROOTS = '.set-sheet, #platform-navigation, .platform-top, .platform-tools,' +
+    ' .ah-tools, #at-home .ah-tools, .streak-card,' +
     ' #at-rem, #at-rem-panel, .at-plan-rem, #at-wb, #at-install,' +
     ' #at-install-float, .at-inst-toast, #at-resume, .site-footer, #at-update-bar';
   function applyUiLang() {
@@ -759,6 +761,11 @@
         var key = (orig || '').trim();
         if (!key || key === 'عربي' || key === 'English') continue;
         var enText = UI_EN[key] || dynEn(key);
+        if (!enText) { /* e.g. "☾ ليلي" / "ليلي ☾" / "⚙ الإعدادات" */
+          var bare = key.replace(/^[\s☾☀✦⚙☰◐●○]+|[\s☾☀✦⚙☰◐●○]+$/g, '');
+          if (bare && bare !== key && UI_EN[bare])
+            enText = key.replace(bare, UI_EN[bare]);
+        }
         /* streak number: Arabic-Indic digits become Western in English */
         if (!enText && /^[٠-٩]+$/.test(key) && node.parentElement &&
             node.parentElement.classList.contains('streak-num'))
@@ -789,6 +796,15 @@
   }, true);
   new MutationObserver(function () { applyUiLang(); counterNote(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  var uiBusy = false, uiTimer = null;
+  new MutationObserver(function () {
+    if (uiBusy || curLang() !== 'en') return; /* Arabic needs no re-translation */
+    clearTimeout(uiTimer);
+    uiTimer = setTimeout(function () {
+      uiBusy = true;
+      try { applyUiLang(); applyHomeLang(); } finally { uiBusy = false; }
+    }, 120);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
   setInterval(applyUiLang, 1500);
   setTimeout(applyUiLang, 600);
 
@@ -815,8 +831,8 @@
     if (nums.length >= 3 && nums[2] > 0) {
       var en = curLang() === 'en';
       var label = en
-        ? 'Verses ' + nums[0] + '–' + nums[1] + ' of ' + nums[2]
-        : 'الآيات ' + nums[0] + '–' + nums[1] + ' من ' + nums[2];
+        ? 'Verses ' + nums[0] + ' – ' + nums[1] + ' of ' + nums[2]
+        : 'الآيات ' + nums[0] + ' – ' + nums[1] + ' من ' + nums[2];
       /* keep Arabic-Indic digits in Arabic mode like the original */
       if (!en) label = label.replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
       if (text.textContent !== label) text.textContent = label;
@@ -830,16 +846,16 @@
 
   /* ---------- stories route: prayer card must not push the list down ---------- */
   function storiesPrayerCard() {
-    var onStories = /^#\/stories(\/|$)/.test(location.hash || '');
+    var onStories = /^#\/(stories|ruqyah)(\/|$)/.test(location.hash || '');
     var candidates = document.querySelectorAll(
       '.platform-dashboard, #daily-card, #streak-card, .ah-card');
     candidates.forEach(function (c) {
-      if (c.closest('#px-stories')) return;
+      if (c.closest('#px-stories,#px-ruqyah')) return;
       c.classList.toggle('at-hide-stories', onStories);
     });
     if (onStories) {
       document.querySelectorAll('main.site-card section, main.site-card article').forEach(function (c) {
-        if (c.closest('#px-stories') || c.id === 'px-stories') return;
+        if (c.closest('#px-stories,#px-ruqyah') || c.id === 'px-stories' || c.id === 'px-ruqyah') return;
         var h = c.querySelector('h1,h2,h3');
         if (h && (h.textContent || '').trim() === 'مواقيت الصلاة')
           c.classList.add('at-hide-stories');
@@ -941,20 +957,39 @@
     } else if (nf) nf.remove();
     /* library: enhance as soon as the grid exists, keep numbering unified */
     if (route === 'library') { enhanceLibrary(); renumberLibrary(); }
-    /* UI-label plurals only (series/videos), never religious text */
-    if (route === 'series' || route === 'videos' || route === 'watch')
-    ['px-series', 'px-videos'].forEach(function (id) {
-      var sec = document.getElementById(id);
-      if (!sec) return;
-      var walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
-      var node;
-      while (node = walker.nextNode()) {
-        var t = node.nodeValue;
-        var fixed = t.replace(/([0-9٠-٩]+)\s+حلقة(?![\u0600-\u06FF])/g, '$1 حلقات')
-                     .replace(/([0-9٠-٩]+)\s+قناة(?![\u0600-\u06FF])/g, '$1 قنوات');
-        if (fixed !== t) node.nodeValue = fixed;
-      }
-    });
+    /* UI-label count plurals only, never verse/hadith body text.
+       Arabic grammar: 3-10 take the plural (آيات/أحاديث/حلقات/قنوات),
+       11+ keep the singular (١٠٠ آية / ١١ حلقة), 1-2 stay as they are. */
+    if (['series','videos','watch','hadith-books','library','stories',
+         'prophets','names',''].indexOf(route) !== -1) {
+      var plural = function (t) {
+        return t.replace(/([0-9٠-٩]+)(\s*)(آية|حديث|حلقة|قناة)(?![\u0600-\u06FF])/g,
+          function (m, num, sp, word) {
+            var n = parseInt(arDigits(num), 10);
+            if (!(n >= 3 && n <= 10)) return m;
+            var pl = { 'آية': 'آيات', 'حديث': 'أحاديث',
+                       'حلقة': 'حلقات', 'قناة': 'قنوات' }[word];
+            return num + ' ' + pl;
+          })
+          /* countdown / verse-strip spacing: متبقي ٠١:٢٧:٥٩, الآيات ١ – ٧ */
+          .replace(/(متبقي)(?=[0-9٠-٩])/g, '$1 ')
+          .replace(/\b(in)(?=[0-9٠-٩])/g, '$1 ')
+          .replace(/(الآيات)(?=[0-9٠-٩])/g, '$1 ')
+          .replace(/([0-9٠-٩])(من)(?=[0-9٠-٩])/g, '$1 $2 ');
+      };
+      document.querySelectorAll(
+        '.at-meta,.site-caption,.ah-feature small,.ah-next,.reading-progress-text,' +
+        '#px-series .at-card,#px-videos .at-card,#px-hadith-books .at-card,' +
+        '#px-library .at-card,.qr-library .qr-book p').forEach(function (root) {
+        if (root.closest('.qr-verse,.ah-verse-text,.daily-verse,.px-dhikr')) return;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        var node;
+        while (node = walker.nextNode()) {
+          var fixed = plural(node.nodeValue);
+          if (fixed !== node.nodeValue) node.nodeValue = fixed;
+        }
+      });
+    }
   }
   addEventListener('hashchange', function () { setTimeout(auditTick, 60); });
   setInterval(auditTick, 700);

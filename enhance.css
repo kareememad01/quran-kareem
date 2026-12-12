@@ -7,7 +7,7 @@
   color:#f7f1de;border:1px solid rgba(212,175,90,.5);box-shadow:0 12px 28px rgba(6,56,43,.25)}
 .at-install img{width:56px;height:56px;border-radius:16px;flex:none;background:#fffdf8}
 .at-install .tx{flex:1;min-width:0}
-.at-install b{font-family:'Aref Ruqaa','Amiri',serif;font-size:1.15rem;line-height:1.9;display:block}
+.at-install b{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:1.15rem;line-height:1.9;display:block}
 .at-install small{display:block;color:#e9e2cb;line-height:1.8}
 .at-install .go{flex:none;border:0;border-radius:999px;padding:12px 20px;min-height:48px;
   background:linear-gradient(135deg,#c9a24a,#b08a2e);color:#1d2a22;font-weight:700;cursor:pointer}
@@ -108,7 +108,7 @@ html[data-at-elder="1"] .set-opt,html[data-at-elder="1"] .set-btn{min-height:52p
   border-radius:26px;color:#f7f1de;border:1px solid rgba(212,175,90,.55);
   background:linear-gradient(155deg,#0d6b52,#06382b 72%);
   box-shadow:0 16px 36px rgba(6,56,43,.28)}
-.at-prayer-default h2{margin:0 0 16px;font-family:'Aref Ruqaa','Amiri',serif;
+.at-prayer-default h2{margin:0 0 16px;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;
   font-size:1.45rem;line-height:2;color:#f3e5bb}
 .at-prayer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media(min-width:640px){.at-prayer-grid{grid-template-columns:repeat(6,1fr)}}
@@ -217,3 +217,68 @@ html[data-at-elder="1"] .set-x{min-width:52px;min-height:52px;font-size:1.2rem}
 /* 13) QR fully visible inside the sheet */
 .set-qr-wrap{padding-bottom:8px;scroll-margin-bottom:24px}
 .set-qr-wrap canvas{width:min(168px,62vw)!important;height:auto!important;aspect-ratio:1}
+
+/* ==== decisive heading fix: IBM Plex Sans Arabic bold everywhere ====
+   Aref Ruqaa slants/clips Arabic headings; keep Amiri Quran for verses only. */
+h1,h2,h3,h4,h5,h6,
+.site-heading,.px-head,.px-head h1,.px-head h2,.px-section h1,.px-section h2,
+.platform-section-heading,.platform-section-heading h2,.platform-brand,
+.platform-hero h1,.platform-hero h2,.platform-stat-number,
+.at-card-title,.at-story-head,.at-story-head h1,.at-story-head h2,
+.px-tafsir-head,.px-tafsir-head h1,.px-tafsir-head h2,
+.tafsir-head,.tafsir-head h1,.tafsir-head h2,
+.qr-surah,.qr-book h1,.qr-book h2,.qr-book h3,.set-h,.set-lbl,
+.ah-brand-name,.ah-greet h1,.ah-card h2,.ah-section-head h2,.ah-wird h2,
+.at-install b,.at-prayer-default h2,.at-notfound h2{
+  font-family:'IBM Plex Sans Arabic',system-ui,'Segoe UI',sans-serif!important;
+  font-weight:700!important;font-style:normal!important;letter-spacing:0!important;
+  line-height:1.65!important;padding-block:.14em .18em!important;
+  overflow:visible!important;text-overflow:clip!important;white-space:normal!important}
+h1 em,h2 em,h3 em,h1 i,h2 i,h3 i,.site-heading em,.px-head em{font-style:normal!important}
+/* containers that carried the old display font: body text stays regular */
+.qr-book,.px-head,.at-story-head,.px-tafsir-head,.tafsir-head{font-weight:400}
+.qr-verse,.ah-verse-text,.daily-verse,.at-ayah,.px-dhikr p,.qr-quran{
+  font-family:'Amiri Quran','Amiri',serif!important;font-style:normal!important;
+  line-height:2.2!important;padding-block:.18em .22em!important;overflow:visible!important}
+
+/* ==== remaining audit fixes: nav clearance, back pill, desktop grids, select ==== */
+/* 2) fixed bottom nav never covers content (nav ~86px + centre lift + safe area) */
+body:has(.ah-bottom){padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))!important}
+main,main.site-card,.platform-shell,#at-home{padding-bottom:calc(56px + env(safe-area-inset-bottom,0px))!important}
+.site-footer{margin-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+.at-player,.qr-audio{bottom:calc(168px + env(safe-area-inset-bottom,0px))}
+.px-toast{bottom:calc(168px + env(safe-area-inset-bottom,0px))!important}
+/* active state only where it belongs; المزيد is never highlighted on inner sections */
+html.at-inner .ah-bottom a:last-child{color:var(--site-ink-2,#5d6a61)!important;
+  background:transparent!important;box-shadow:none!important}
+/* 3) back pill: static, in flow, clear of the heading card */
+.at-back,.px-back,.back-pill,a[class*="back-pill"],button[class*="back-pill"]{
+  position:static!important;float:none!important;transform:none!important;
+  display:inline-flex!important;align-items:center;gap:6px;
+  margin:14px 0 16px!important;z-index:auto!important;clear:both}
+.at-back+*,.px-back+*{margin-top:0!important}
+/* 4) desktop: wide empty cards become real grids */
+@media(min-width:900px){
+  .at-story-list,.at-prop-list,.at-series-list,.px-adhkar-list,.px-dhikr-list,
+  .qr-library,#px-names .at-list,#px-videos .at-list,#px-series .at-list,
+  #px-stories .at-list,#px-prophets .at-list,#px-adhkar .at-list,
+  #px-library .at-list,#px-hadith-books .at-list{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:12px!important;align-items:start!important}
+  .at-story-list .at-card,.at-prop-list .at-card,.at-series-list .at-card,
+  .px-adhkar-list .px-adhkar-cat,.px-dhikr-list .px-dhikr,
+  #px-names .at-card,#px-videos .at-card,.qr-library .qr-book{
+    width:auto!important;max-width:none!important;min-height:0!important;
+    padding:14px 16px!important;margin:0!important}
+}
+@media(min-width:1240px){
+  #px-names .at-list,.px-adhkar-list,.qr-library,#px-library .at-list{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+/* 8) listening reciter/surah select: natural height, no tall empty box */
+.qr-audio select,.at-player select,.at-listen select,select.at-reciter-select{
+  height:48px!important;min-height:48px!important;max-height:56px!important;
+  align-self:center!important;flex:1 1 200px;padding-block:0!important}
+.qr-audio,.at-player{align-items:center!important;min-height:0!important}
+/* 6) countdown spacing */
+.ah-next .cd{margin-inline-start:8px}

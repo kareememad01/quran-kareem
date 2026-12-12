@@ -14,7 +14,7 @@ html.at-home-on body{padding-bottom:92px}
 .ah-logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#c9a24a;
  background:radial-gradient(circle at 50% 35%,#14532d,#06382b 72%);border:1px solid rgba(201,162,74,.55)}
 .ah-logo svg{width:34px;height:34px}
-.ah-brand-name{display:inline-block;font-family:'Aref Ruqaa',serif;font-size:1.7rem;line-height:1.7;padding-block:.06em;color:#0b5c46}
+.ah-brand-name{display:inline-block;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:1.7rem;line-height:1.7;padding-block:.06em;color:#0b5c46}
 .ah-brand-sub{font-size:.72rem;letter-spacing:.14em;color:#b08a2e;text-transform:uppercase}
 html[data-theme=dark] .ah-brand-name,html[data-at-theme=night] .ah-brand-name{color:#b1dbcb}
 .ah-theme-pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 16px;border-radius:999px;
@@ -26,7 +26,7 @@ html[data-theme=dark] .ah-brand-name,html[data-at-theme=night] .ah-brand-name{co
 .ah-greet{margin:20px 2px 14px}
 .ah-salam{margin:0;color:var(--site-ink-2,#5b6a62);font-size:.95rem}
 .ah-greet-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.ah-greet h1{font-family:'Aref Ruqaa',serif;font-size:clamp(1.7rem,6vw,2.5rem);margin:2px 0;line-height:2;padding-block:.08em}
+.ah-greet h1{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:clamp(1.7rem,6vw,2.5rem);margin:2px 0;line-height:2;padding-block:.08em}
 .ah-place{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
  background:var(--platform-soft,#f3ecdc);border:1px solid rgba(176,138,46,.35);font-weight:600;font-size:.9rem}
 .ah-date{margin:4px 0 0;color:var(--site-ink-2,#5b6a62);font-size:.92rem}
@@ -68,7 +68,7 @@ html[data-theme=dark] .ah-brand-name,html[data-at-theme=night] .ah-brand-name{co
  border-radius:16px;background:var(--platform-tint,#e7f0e9);font-weight:600}
 .ah-next .cd{font-variant-numeric:tabular-nums;background:var(--platform-panel,#fff);border-radius:10px;padding:4px 12px}
 .ah-section-head{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 12px}
-.ah-section-head h2{font-family:'Aref Ruqaa',serif;font-size:1.5rem;line-height:2;margin:0;border-bottom:3px solid #c9a24a;padding-block:.06em .24em}
+.ah-section-head h2{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:1.5rem;line-height:2;margin:0;border-bottom:3px solid #c9a24a;padding-block:.06em .24em}
 .ah-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ah-feature{display:flex;align-items:center;gap:12px;padding:16px;border-radius:20px;text-decoration:none;color:inherit;
  border:1px solid rgba(176,138,46,.3);min-height:92px;box-sizing:border-box;transition:transform .15s ease}
@@ -93,7 +93,7 @@ html[data-theme=dark] .ah-feature,html[data-at-theme=night] .ah-feature{backgrou
 .ah-ring .bg{stroke:rgba(229,200,119,.3)}
 .ah-ring .fg{stroke:#d9b45c;stroke-linecap:round;stroke-dasharray:113;stroke-dashoffset:113}
 .ah-ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:#e5c877}
-.ah-wird h2{margin:0;font-family:'Aref Ruqaa',serif;font-size:1.4rem;line-height:1.95;padding-block:.06em}
+.ah-wird h2{margin:0;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:1.4rem;line-height:1.95;padding-block:.06em}
 .ah-wird p{margin:4px 0 10px;color:#e9dfc6}
 .ah-bar{height:6px;border-radius:99px;background:rgba(247,242,231,.25);overflow:hidden}
 .ah-bar i{display:block;height:100%;width:0;background:#d9b45c;border-radius:99px}
@@ -122,3 +122,26 @@ html[data-motion=off] .ah-feature{transition:none}
 .ah-grid,.ah-wide,.ah-wird{content-visibility:auto;contain-intrinsic-size:auto 320px}
 .ah-bottom{transform:translateZ(0)}
 @media(min-width:900px){.ah-bottom{transform:translateX(-50%)}}
+
+/* ==== decisive heading fix: IBM Plex Sans Arabic bold everywhere ====
+   Aref Ruqaa slants/clips Arabic headings; keep Amiri Quran for verses only. */
+h1,h2,h3,h4,h5,h6,
+.site-heading,.px-head,.px-head h1,.px-head h2,.px-section h1,.px-section h2,
+.platform-section-heading,.platform-section-heading h2,.platform-brand,
+.platform-hero h1,.platform-hero h2,.platform-stat-number,
+.at-card-title,.at-story-head,.at-story-head h1,.at-story-head h2,
+.px-tafsir-head,.px-tafsir-head h1,.px-tafsir-head h2,
+.tafsir-head,.tafsir-head h1,.tafsir-head h2,
+.qr-surah,.qr-book h1,.qr-book h2,.qr-book h3,.set-h,.set-lbl,
+.ah-brand-name,.ah-greet h1,.ah-card h2,.ah-section-head h2,.ah-wird h2,
+.at-install b,.at-prayer-default h2,.at-notfound h2{
+  font-family:'IBM Plex Sans Arabic',system-ui,'Segoe UI',sans-serif!important;
+  font-weight:700!important;font-style:normal!important;letter-spacing:0!important;
+  line-height:1.65!important;padding-block:.14em .18em!important;
+  overflow:visible!important;text-overflow:clip!important;white-space:normal!important}
+h1 em,h2 em,h3 em,h1 i,h2 i,h3 i,.site-heading em,.px-head em{font-style:normal!important}
+/* containers that carried the old display font: body text stays regular */
+.qr-book,.px-head,.at-story-head,.px-tafsir-head,.tafsir-head{font-weight:400}
+.qr-verse,.ah-verse-text,.daily-verse,.at-ayah,.px-dhikr p,.qr-quran{
+  font-family:'Amiri Quran','Amiri',serif!important;font-style:normal!important;
+  line-height:2.2!important;padding-block:.18em .22em!important;overflow:visible!important}

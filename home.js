@@ -162,7 +162,7 @@
     pHead.append(pMain, pAll);
     const pRow = el('div', 'ah-prayer-row'); pRow.id = 'ah-prayer-row';
     const pNext = el('div', 'ah-next');
-    pNext.append(el('span', null, 'الصلاة القادمة: —'), el('span', null, 'متبقي '));
+    pNext.append(el('span', null, 'الصلاة القادمة: —'), el('span', null, 'متبقي\u00a0'));
     const cd = el('span', 'cd', '--:--:--'); pNext.lastChild.append(cd);
     prayer.append(pHead, pRow, pNext);
     home.append(prayer);
@@ -313,7 +313,7 @@
       const active = hash.startsWith('#/tasbih') ? 2
         : hash.startsWith('#/adhkar') ? 3
         : reader ? 1
-        : show ? 0 : 4;
+        : show ? 0 : -1; /* inner sections: no tab highlighted */
       [...bottomNav.children].forEach((a, i) => {
         a.classList.toggle('on', i === active);
         if (i === active) a.setAttribute('aria-current', 'page');
