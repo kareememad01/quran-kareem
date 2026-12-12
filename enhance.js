@@ -2,9 +2,39 @@
    prefetch on intent. Interface/performance only. No data leaves device. */
 (function () {
   'use strict';
-  var LAZY = /^#\/(library|stories|prophets|series|videos|names|radio|mushaf|pages|watch|knowledge|elder)(\/|$)/;
+  var LAZY = /^#\/(pages|mushaf)(\/|$)/; /* only the printed-mushaf payload stays lazy; the library stack loads eagerly with defer, in order */
   var deferred = null, lazyDone = false;
-  if (window.__atLazyReady) window.__atLazyReady.then(function () { lazyDone = true; hideSkeleton(); });
+  if (window.__atLazyReady) window.__atLazyReady.then(function () {
+    lazyDone = true; hideSkeleton();
+    if (/^#\/(pages|mushaf)(\/|$)/.test(location.hash || '') &&
+        typeof window.AT_PAGES_RENDER === 'function') { try { window.AT_PAGES_RENDER(); } catch (e) {} }
+  });
+
+  /* ---------- watchdog: library sections must exist ----------
+     library.js mounts its sections once (internal flag). If the app's first
+     render wiped them, or it executed before its data, stories/library look
+     empty forever. Rescue once: clear any hollow sections and reload it. */
+  var rescued = false;
+  function libraryWatchdog() {
+    if (rescued) return;
+    var sec = document.getElementById('px-stories');
+    var cards = sec ? sec.querySelectorAll('#at-story-list article.at-card').length : 0;
+    var haveData = !!(window.AT_LIB && window.AT_LIB.stories && window.AT_LIB.stories.length);
+    if (sec && (!haveData || cards > 0)) return; /* healthy */
+    if (!document.getElementById('platform-navigation')) return; /* app not up yet */
+    rescued = true;
+    ['px-stories','px-radio','px-prophets','px-zakat','px-names','px-theme','px-elder','px-share','px-series','px-pages','px-videos','px-watch'].forEach(function (id) {
+      var e = document.getElementById(id); if (e) e.remove();
+    });
+    ['nav-stories','nav-radio','nav-prophets','nav-zakat','nav-names','nav-theme','nav-elder','nav-share','nav-series','nav-pages','nav-videos'].forEach(function (id) {
+      var e = document.getElementById(id); if (e) e.remove();
+    });
+    var s = document.createElement('script');
+    s.src = './library.js?v=74&rescue=1';
+    document.head.appendChild(s);
+  }
+  setTimeout(libraryWatchdog, 3000);
+  setTimeout(libraryWatchdog, 7000);
 
   /* ---------- prefetch heavy sections on intent ---------- */
   function intent(e) {
