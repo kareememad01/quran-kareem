@@ -1801,3 +1801,346 @@
 
   watchSheet();
 })();
+
+/* ===== Athar Tayeb — four upgrades =====
+   1) working site search on the home screen
+   2) «المزيد» opens a real sections sheet
+   3) next-prayer card on the prayer page
+   4) save a surah for listening offline
+   Additive only: no Quran text, no existing section is changed. */
+(function () {
+  'use strict';
+  var CACHE = 'at-audio-v1', LS = 'at-audio-saved-v1';
+  function route() { var m = /^#\/([a-z][a-z-]*)/.exec(location.hash || ''); return m ? m[1] : ''; }
+  function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; }
+  function mb(n) { return (n / 1048576).toFixed(1) + ' ميجا'; }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* ---------------- 1. search on the home screen ---------------- */
+  var placedFor = '#init';
+  function placeSearch() {
+    var box = document.getElementById('at-search');
+    if (!box) return;
+    var r = route();
+    if (r !== '' && r !== 'search') return;
+    if (placedFor === r) return;
+    if (r === '') {
+      var home = document.getElementById('at-home');
+      if (!home || !home.parentNode) return;
+      var greet = home.querySelector('.ah-greet') || home.querySelector('.ah-top');
+      if (greet && greet.parentNode === home) home.insertBefore(box, greet.nextSibling);
+      else home.insertBefore(box, home.firstChild);
+      placedFor = r;
+    } else {
+      var main = document.querySelector('main.site-card');
+      if (!main) return;
+      var grid = main.querySelector('.qr-nav');
+      if (grid && grid.parentNode === main) main.insertBefore(box, grid);
+      else main.appendChild(box);
+      placedFor = r;
+    }
+  }
+  function dressSearch() {
+    var box = document.getElementById('at-search');
+    if (!box || box.classList.contains('at-search-dressed')) return;
+    box.classList.add('at-search-dressed');
+  }
+
+  /* ---------------- 2. «المزيد» sheet ---------------- */
+  var sheet = null;
+  function buildSheet() {
+    if (sheet) return sheet;
+    var wrap = el('div', 'at-sheet-wrap'); wrap.hidden = true;
+    var back = el('div', 'at-sheet-back');
+    var panel = el('section', 'at-sheet');
+    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', 'كل الأقسام');
+    var head = el('header', 'at-sheet-head');
+    head.append(el('h2', null, 'كل الأقسام'), (function () {
+      var x = el('button', 'at-sheet-x', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'إغلاق'); x.addEventListener('click', closeSheet); return x;
+    })());
+    var body = el('div', 'at-sheet-body');
+    panel.append(head, body); wrap.append(back, panel); document.body.appendChild(wrap);
+    back.addEventListener('click', closeSheet);
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+    sheet = wrap;
+    return wrap;
+  }
+  function fillSheet() {
+    var body = sheet.querySelector('.at-sheet-body');
+    if (body.dataset.filled === '1') return;
+    var grid = document.getElementById('platform-navigation');
+    var rows = [];
+    var seen = {};
+    rows.push({ href: '#/search', ico: '⌕', label: 'بحث في الموقع', sub: 'سورة، آية، قصة، إذاعة' });
+    seen['#/search'] = 1;
+    if (grid) {
+      Array.prototype.forEach.call(grid.querySelectorAll('a[href^="#/"]'), function (a) {
+        var href = a.getAttribute('href') || '';
+        if (!href || href === '#/' || seen[href]) return;
+        var icon = a.querySelector('.platform-nav-icon');
+        var lab = a.querySelector('.platform-nav-label');
+        var title = '', sub = '';
+        if (lab) {
+          title = (lab.firstChild && lab.firstChild.textContent || lab.textContent || '').trim();
+          var sm = lab.querySelector('small'); sub = sm ? sm.textContent.trim() : '';
+        } else { title = (a.textContent || '').trim().slice(0, 30); }
+        if (!title) return;
+        seen[href] = 1;
+        rows.push({ href: href, ico: icon ? icon.textContent.trim() : '•', label: title, sub: sub });
+      });
+    }
+    var list = el('div', 'at-sheet-grid');
+    rows.forEach(function (r) {
+      var a = el('a', 'at-sheet-row'); a.href = r.href;
+      var ic = el('span', 'at-sheet-ico', r.ico);
+      var tx = el('span', 'at-sheet-tx');
+      tx.append(el('b', null, r.label));
+      if (r.sub) tx.append(el('small', null, r.sub));
+      a.append(ic, tx);
+      a.addEventListener('click', function () { closeSheet(); });
+      list.appendChild(a);
+    });
+    body.appendChild(list);
+    body.dataset.filled = '1';
+  }
+  function openSheet() {
+    buildSheet(); fillSheet();
+    sheet.hidden = false;
+    document.documentElement.classList.add('at-sheet-on');
+    var first = sheet.querySelector('.at-sheet-row');
+    if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, 60);
+  }
+  function closeSheet() {
+    if (!sheet || sheet.hidden) return;
+    sheet.hidden = true;
+    document.documentElement.classList.remove('at-sheet-on');
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var a = t.closest('a');
+    if (!a) return;
+    var label = (a.textContent || '').replace(/\s+/g, '');
+    if (label !== 'المزيد') return;
+    if (!a.closest('nav')) return;
+    e.preventDefault(); e.stopPropagation();
+    openSheet();
+  }, true);
+
+  /* ---------------- 3. next prayer ---------------- */
+  var prayCard = null;
+  function prayerTick() {
+    if (route() !== 'prayer') {
+      if (prayCard && prayCard.parentNode) prayCard.remove();
+      prayCard = null;
+      return;
+    }
+    var cells = [].slice.call(document.querySelectorAll('.at-prayer-cell'));
+    if (!cells.length) return;
+    var now = new Date(), list = [];
+    cells.forEach(function (c) {
+      var b = c.querySelector('b'), t = c.querySelector('time');
+      if (!b || !t) return;
+      var m = /^(\d{1,2}):(\d{2})$/.exec((t.textContent || '').trim());
+      if (!m) return;
+      list.push({ node: c, name: b.textContent.trim(), raw: t.textContent.trim(),
+        at: new Date(now.getFullYear(), now.getMonth(), now.getDate(), +m[1], +m[2], 0, 0) });
+    });
+    if (!list.length) return;
+    var next = null;
+    list.forEach(function (p) { if (p.at > now && (!next || p.at < next.at)) next = p; });
+    var tomorrow = false;
+    if (!next) {
+      var f = list[0]; tomorrow = true;
+      next = { node: f.node, name: f.name, raw: f.raw,
+        at: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, f.at.getHours(), f.at.getMinutes(), 0, 0) };
+    }
+    list.forEach(function (p) { p.node.classList.toggle('at-np-next', p.node === next.node); });
+    var left = Math.max(0, Math.round((next.at - now) / 60000));
+    var hh = Math.floor(left / 60), mm = left % 60;
+    var leftTxt = hh > 0 ? ('باقي ' + hh + ' س و ' + mm + ' د') : ('باقي ' + mm + ' دقيقة');
+    if (!prayCard || !prayCard.parentNode) {
+      prayCard = el('div', 'at-np-card');
+      prayCard.innerHTML = '<div class="at-np-side"><span class="at-np-kicker">الصلاة القادمة</span><b class="at-np-name"></b></div>' +
+        '<div class="at-np-clock"><time></time><span class="at-np-left"></span></div>';
+      var host = cells[0].parentNode;
+      host.parentNode.insertBefore(prayCard, host);
+    }
+    prayCard.querySelector('.at-np-name').textContent = next.name;
+    prayCard.querySelector('time').textContent = next.raw;
+    prayCard.querySelector('.at-np-left').textContent = (tomorrow ? 'غدًا · ' : '') + leftTxt;
+  }
+
+  /* ---------------- 4. offline surah ---------------- */
+  var CACHE2 = CACHE, offPanel = null, offUrl = '', offBusy = false, offAbort = null, offSize = {};
+  function audioEl() { return document.querySelector('audio'); }
+  function curAudioUrl() {
+    var au = audioEl(); if (!au) return '';
+    var s = au.getAttribute('src') || au.currentSrc || au.src || '';
+    if (s.indexOf('blob:') === 0) return au.dataset.atOrigSrc || '';
+    return s;
+  }
+  function offState(txt, kind) {
+    if (!offPanel) return;
+    var p = offPanel.querySelector('.at-off-state');
+    p.textContent = txt;
+    p.className = 'at-off-state' + (kind ? ' at-off-' + kind : '');
+  }
+  function buildPanel() {
+    var card = document.querySelector('.at-audio-card');
+    if (!card || !card.querySelector('.at-audio-controls')) return null;
+    if (offPanel && offPanel.parentNode) return offPanel;
+    var box = el('div', 'at-off');
+    var row = el('div', 'at-off-row');
+    var save = el('button', 'at-off-save', 'حفظ السورة للاستماع بدون نت'); save.type = 'button';
+    var cancel = el('button', 'at-off-cancel', 'إلغاء'); cancel.type = 'button'; cancel.hidden = true;
+    var del = el('button', 'at-off-del', 'حذف المحفوظة'); del.type = 'button'; del.hidden = true;
+    row.append(save, cancel, del);
+    var st = el('p', 'at-off-state', 'التشغيل محتاج إنترنت. احفظ السورة مرة واحدة واسمعها بعد كده من غير نت.');
+    box.append(row, st);
+    card.appendChild(box);
+    save.addEventListener('click', doSave);
+    cancel.addEventListener('click', function () {
+      if (offAbort) { try { offAbort.abort(); } catch (e) {} }
+      offBusy = false;
+      cancel.hidden = true; save.hidden = false; save.disabled = false;
+      offState('اتلغى الحفظ. السورة لسه محتاجة نت للتشغيل.');
+    });
+    del.addEventListener('click', doDelete);
+    offPanel = box;
+    return box;
+  }
+  async function probeSize(url) {
+    if (offSize[url] !== undefined) return offSize[url];
+    offSize[url] = null;
+    try {
+      var r = await fetch(url, { method: 'HEAD' });
+      var n = +(r.headers.get('content-length') || 0);
+      if (n) offSize[url] = n;
+    } catch (e) {}
+    return offSize[url];
+  }
+  async function refreshOff() {
+    if (route() !== 'listen') { if (offPanel) { offPanel.remove(); offPanel = null; offUrl = ''; } return; }
+    if (!buildPanel()) return;
+    var url = curAudioUrl();
+    if (!url) return;
+    if (offBusy) return;
+    if (url !== offUrl) {
+      offUrl = url;
+      var save = offPanel.querySelector('.at-off-save'), del = offPanel.querySelector('.at-off-del');
+      save.hidden = false; del.hidden = true;
+      offState('بنجهّز الحجم…');
+      var hit = null;
+      try { var c = await caches.open(CACHE2); hit = await c.match(url); } catch (e) {}
+      if (offUrl !== url) return;
+      if (hit) {
+        save.hidden = true; del.hidden = false;
+        if (!blobMap[url]) hit.clone().blob().then(function (b) { try { blobMap[url] = URL.createObjectURL(b); } catch (e) {} }).catch(function () {});
+        var sz = +(hit.headers.get('content-length') || 0);
+        offState('محفوظة على جهازك ✓' + (sz ? ' (' + mb(sz) + ')' : '') + ' — بتشتغل من غير نت.', 'ok');
+      } else {
+        var n = await probeSize(url);
+        if (offUrl !== url) return;
+        offState(n ? ('حجم السورة ' + mb(n) + '. احفظها مرة واحدة على النت واسمعها بعد كده من غير نت.')
+                   : 'التشغيل محتاج إنترنت. احفظ السورة مرة واحدة واسمعها بعد كده من غير نت.');
+      }
+    }
+  }
+  async function doSave() {
+    if (offBusy) return;
+    var url = curAudioUrl();
+    if (!url) { offState('اختر السورة الأول.', 'warn'); return; }
+    offBusy = true;
+    var save = offPanel.querySelector('.at-off-save'), cancel = offPanel.querySelector('.at-off-cancel');
+    save.disabled = true; save.hidden = true; cancel.hidden = false;
+    offAbort = ('AbortController' in window) ? new AbortController() : null;
+    offState('جارٍ الحفظ… 0%');
+    try {
+      var res = await fetch(url, offAbort ? { signal: offAbort.signal } : undefined);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var total = +(res.headers.get('content-length') || 0), chunks = [], got = 0;
+      if (res.body && res.body.getReader) {
+        var rd = res.body.getReader();
+        for (;;) {
+          var step = await rd.read();
+          if (step.done) break;
+          chunks.push(step.value); got += step.value.length;
+          if (total) offState('جارٍ الحفظ… ' + Math.min(99, Math.round(got / total * 100)) + '% من ' + mb(total));
+        }
+      } else { var ab = await res.arrayBuffer(); chunks.push(new Uint8Array(ab)); got = ab.byteLength; }
+      var blob = new Blob(chunks, { type: 'audio/mpeg' });
+      var c = await caches.open(CACHE2);
+      await c.put(url, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': String(blob.size) } }));
+      save.hidden = true; cancel.hidden = true; offPanel.querySelector('.at-off-del').hidden = false;
+      offState('محفوظة على جهازك ✓ (' + mb(blob.size) + ') — بتشتغل من غير نت.', 'ok');
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      save.hidden = false; cancel.hidden = true;
+      offState('الحفظ فشل (' + (e && e.message ? e.message : 'خطأ') + '). جرّب تاني والنت شغال.', 'warn');
+    } finally {
+      offBusy = false; offAbort = null;
+      if (save) save.disabled = false;
+    }
+  }
+  async function doDelete() {
+    var url = curAudioUrl(); if (!url) return;
+    try {
+      var c = await caches.open(CACHE2);
+      await c.delete(url);
+      offUrl = '';
+      if (offPanel) {
+        offPanel.querySelector('.at-off-save').hidden = false;
+        offPanel.querySelector('.at-off-del').hidden = true;
+        offState('اتمسحت النسخة المحفوظة. التشغيل رجع محتاج إنترنت.');
+      }
+    } catch (e) {}
+  }
+  var blobMap = {};
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest('.at-audio-play');
+    if (!b) return;
+    var au = audioEl(); if (!au) return;
+    var u = curAudioUrl(); if (!u || !blobMap[u]) return;
+    if ((au.getAttribute('src') || '') === blobMap[u]) return;
+    au.dataset.atOrigSrc = u;
+    au.src = blobMap[u];
+    try { au.load(); } catch (err) {}
+  }, true);
+  function hookAudio() {
+    var au = audioEl();
+    if (!au || au.dataset.atOff === '1') return;
+    au.dataset.atOff = '1';
+    au.addEventListener('loadstart', function () { offUrl = ''; delete au.dataset.atCached; });
+    au.addEventListener('error', tryCached);
+    au.addEventListener('stalled', function () { setTimeout(tryCached, 3500); });
+  }
+  async function tryCached() {
+    var au = audioEl(); if (!au || au.dataset.atCached === '1') return;
+    var url = curAudioUrl(); if (!url) return;
+    try {
+      var c = await caches.open(CACHE2);
+      var hit = await c.match(url);
+      if (!hit) return;
+      var blob = await hit.blob();
+      au.dataset.atCached = '1'; au.dataset.atOrigSrc = url;
+      au.src = URL.createObjectURL(blob);
+      au.load();
+      au.play().catch(function () {});
+      if (offPanel) offState('بيتشغّل من النسخة المحفوظة على جهازك.', 'ok');
+    } catch (e) {}
+  }
+
+  /* ---------------- loop ---------------- */
+  function tick() {
+    placeSearch(); dressSearch();
+    prayerTick();
+    hookAudio(); refreshOff();
+  }
+  addEventListener('hashchange', function () { closeSheet(); setTimeout(tick, 120); });
+  document.addEventListener('DOMContentLoaded', tick);
+  setInterval(tick, 700);
+  setTimeout(tick, 300);
+})();
