@@ -501,3 +501,8 @@ main,main.site-card{padding-bottom:0!important}
 /* The mushaf toolbar is part of the reader. With the mushaf closed it used to
    float alone on the home page under the cards, looking like a stray bar. */
 html[data-at-home="1"]:not([data-at-reader="1"]) #at-mushaf-foot{display:none!important}
+
+/* The install prompt used to sit on top of the bottom nav and swallow taps
+   on it (the 'more' item was unclickable). Lift it clear of the nav bar. */
+.at-inst-float{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+.at-inst-toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
