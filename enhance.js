@@ -2,7 +2,7 @@
    prefetch on intent. Interface/performance only. No data leaves device. */
 (function () {
   'use strict';
-  var LAZY = /^#\/(pages|mushaf)(\/|$)/; /* only the printed-mushaf payload stays lazy; the library stack loads eagerly with defer, in order */
+  var LAZY = /$^/; /* nothing is lazy anymore: mushaf payload + library stack load eagerly with defer, in original order (lazy broke #/pages) */
   var deferred = null, lazyDone = false;
   if (window.__atLazyReady) window.__atLazyReady.then(function () {
     lazyDone = true; hideSkeleton();
@@ -472,6 +472,73 @@
   addEventListener('hashchange', function () { setTimeout(prayerDefault, 350); });
   setInterval(function () { if ((location.hash || '') === '#/prayer') prayerDefault(); }, 1500);
   setTimeout(prayerDefault, 600);
+
+  /* ---------- library: full book list + search ----------
+     The app payload ships only 3 books and no search. Restore the fuller
+     list (same trusted source, sunnah.com) and an in-section search that
+     filters every card, originals included. Interface layer only. */
+  var EXTRA_BOOKS = [
+    ['صحيح البخاري', 'الإمام البخاري', 'أصح كتب الحديث، بأبوابه وأحاديثه مع ترجمة إنجليزية على Sunnah.com.', 'https://sunnah.com/bukhari', 'كتاب حديث'],
+    ['صحيح مسلم', 'الإمام مسلم', 'ثاني الصحيحين، بأبوابه وأحاديثه مع ترجمة إنجليزية على Sunnah.com.', 'https://sunnah.com/muslim', 'كتاب حديث'],
+    ['سنن أبي داود', 'الإمام أبو داود', 'أحاديث الأحكام مرتبة بالأبواب على Sunnah.com.', 'https://sunnah.com/abudawud', 'كتاب حديث'],
+    ['جامع الترمذي', 'الإمام الترمذي', 'السنن مع بيان درجة الحديث على Sunnah.com.', 'https://sunnah.com/tirmidhi', 'كتاب حديث'],
+    ['سنن النسائي', 'الإمام النسائي', 'المجتبى من السنن مرتبًا بالأبواب على Sunnah.com.', 'https://sunnah.com/nasai', 'كتاب حديث'],
+    ['سنن ابن ماجه', 'الإمام ابن ماجه', 'أحد الكتب الستة، بأبوابه وأحاديثه على Sunnah.com.', 'https://sunnah.com/ibnmajah', 'كتاب حديث'],
+    ['موطأ مالك', 'الإمام مالك بن أنس', 'أقدم كتب الحديث والفقه المصنفة على Sunnah.com.', 'https://sunnah.com/malik', 'كتاب حديث'],
+    ['الأدب المفرد', 'الإمام البخاري', 'أحاديث الأدب والأخلاق وصلة الرحم على Sunnah.com.', 'https://sunnah.com/adab', 'كتاب أدب وأخلاق']
+  ];
+  function normAr(s) {
+    return String(s || '').replace(/[ً-ٰٟۖ-ۭـ]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function enhanceLibrary() {
+    if ((location.hash || '') !== '#/library') return;
+    var grid = document.querySelector('.qr-library');
+    if (!grid || grid.dataset.atEnhanced === '1') return;
+    grid.dataset.atEnhanced = '1';
+    var en = document.documentElement.lang === 'en';
+    EXTRA_BOOKS.forEach(function (b, i) {
+      var art = document.createElement('article');
+      art.className = 'qr-book at-lib-extra';
+      var icon = document.createElement('div');
+      icon.className = 'qr-book-icon'; icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = String(grid.children.length + 1);
+      var kind = document.createElement('p'); kind.textContent = b[4];
+      var h = document.createElement('h2'); h.textContent = b[0];
+      var au = document.createElement('p'); au.textContent = b[1];
+      var de = document.createElement('p'); de.textContent = b[2];
+      var a = document.createElement('a');
+      a.href = b[3]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.textContent = en ? 'Open the book at its source' : 'فتح الكتاب في مصدره';
+      art.append(icon, kind, h, au, de, a);
+      grid.appendChild(art);
+    });
+    var wrap = document.createElement('div');
+    wrap.className = 'at-lib-search';
+    var input = document.createElement('input');
+    input.type = 'search';
+    input.placeholder = en ? 'Search the library…' : 'ابحث في المكتبة…';
+    input.setAttribute('aria-label', input.placeholder);
+    var empty = document.createElement('p');
+    empty.className = 'at-lib-empty'; empty.hidden = true;
+    empty.textContent = en ? 'No book matches your search.' : 'لا يوجد كتاب مطابق لبحثك.';
+    wrap.appendChild(input);
+    grid.parentNode.insertBefore(wrap, grid);
+    grid.parentNode.insertBefore(empty, grid.nextSibling);
+    input.addEventListener('input', function () {
+      var q = normAr(input.value), shown = 0;
+      Array.prototype.forEach.call(grid.children, function (card) {
+        var hit = !q || normAr(card.textContent).indexOf(q) !== -1;
+        card.style.display = hit ? '' : 'none';
+        if (hit) shown++;
+      });
+      empty.hidden = shown > 0;
+    });
+  }
+  addEventListener('hashchange', function () { setTimeout(enhanceLibrary, 350); });
+  setInterval(enhanceLibrary, 1200);
+  setTimeout(enhanceLibrary, 600);
 
   watchSheet();
 })();

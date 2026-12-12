@@ -117,3 +117,9 @@ html[data-at-elder="1"] .set-opt,html[data-at-elder="1"] .set-btn{min-height:52p
 .at-prayer-cell b{display:block;font-size:.92rem;color:#e9e2cb;margin-bottom:4px}
 .at-prayer-cell time{font-size:1.12rem;font-weight:700;color:#fffdf6;direction:ltr;unicode-bidi:embed}
 .at-prayer-note{margin:14px 0 0;color:#e9e2cb;line-height:1.9;font-size:.9rem}
+
+/* library search (enhance layer) */
+.at-lib-search{margin:0 0 8px}
+.at-lib-search input{width:100%;min-height:48px;padding:10px 16px;border:1px solid var(--platform-hairline,#d9cdb6);border-radius:999px;background:var(--platform-panel,#fffdf8);color:inherit;font:inherit;box-sizing:border-box}
+.at-lib-search input:focus{outline:2px solid var(--platform-gold,#b08a2e);outline-offset:2px}
+.at-lib-empty{padding:24px 0;text-align:center;opacity:.75}
