@@ -47,7 +47,7 @@
   function hideCard() { if (card) { card.remove(); card = null; } }
   function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
   function maybeShow() {
-    if (standalone || dismissed() || card) return;
+    if (standalone || dismissed() || card || document.querySelector('.at-install')) return;
     if (!deferred && !isIOS()) return;
     var home = document.getElementById('at-home');
     if (!home) { setTimeout(maybeShow, 800); return; }
@@ -128,12 +128,62 @@
     var c = document.createElement('canvas');
     c.width = side; c.height = side;
     c.style.width = px + 'px'; c.style.height = px + 'px';
-    var g = c.getContext('2d');
+    var g = null; try { g = c.getContext('2d'); } catch (e) {}
+    if (!g) return c;
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, side, side);
     g.fillStyle = '#000000';
     for (var r = 0; r < N; r++) for (var col = 0; col < N; col++)
       if (QR_ROWS[r][col] === '1') g.fillRect((col + quiet) * scale, (r + quiet) * scale, scale, scale);
     return c;
+  }
+
+
+  /* ---- selected-state sync: language / elder / themes always show state ---- */
+  function curLang() {
+    var v = null;
+    try { v = localStorage.getItem('quran.ui.language'); } catch (e) {}
+    if (v !== 'ar' && v !== 'en')
+      v = (document.documentElement.lang || 'ar').toLowerCase().indexOf('en') === 0 ? 'en' : 'ar';
+    return v;
+  }
+  function mark(btn, on) {
+    btn.classList.toggle('on', !!on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  var THEME_NAMES = { 'نهاري': 'default', 'هادئ': 'calm', 'دافئ': 'warm', 'أخضر': 'green',
+    'مريح للقراءة': 'readable', 'تباين عالٍ': 'contrast', 'ليلي': 'night' };
+  function syncSheet(sheet) {
+    if (!sheet) return;
+    var lang = curLang(), theme = curTheme();
+    var elderOn = document.documentElement.hasAttribute('data-at-elder');
+    sheet.querySelectorAll('.set-row').forEach(function (row) {
+      var lbl = row.querySelector('.set-lbl');
+      var name = lbl ? (lbl.textContent || '').trim() : '';
+      var btns = row.querySelectorAll('.set-opt,.set-btn');
+      if (name === 'اللغة' || name === 'Language') {
+        btns.forEach(function (b) {
+          var t = (b.textContent || '').trim();
+          if (t === 'عربي') mark(b, lang === 'ar');
+          else if (t === 'English') mark(b, lang === 'en');
+        });
+        var sub = row.querySelector('.set-sub');
+        if (sub) sub.textContent = lang === 'ar' ? 'الموقع دلوقتي بالعربي.' : 'The site is in English now.';
+      } else if (name === 'وضع كبار السن' || name === 'Elderly mode') {
+        btns.forEach(function (b) { mark(b, elderOn); });
+      } else if (name === 'المظهر' || name === 'Theme') {
+        btns.forEach(function (b) {
+          var t = (b.textContent || '').trim().replace(' (الأساسي)', '');
+          if (THEME_NAMES[t]) mark(b, THEME_NAMES[t] === theme);
+        });
+      }
+      /* duplicate QR guard: keep only the first canvas in the share row */
+      if (name === 'شارك الموقع' || name === 'Share the site') {
+        var canvases = row.querySelectorAll('canvas');
+        canvases.forEach(function (c, i) {
+          if (i > 0) { var w = c.closest('.set-qr-wrap'); if (w) w.remove(); else c.remove(); }
+        });
+      }
+    });
   }
 
   function fillSheet(sheet) {
@@ -185,12 +235,33 @@
         row.appendChild(wrap);
       }
     });
+    syncSheet(sheet);
   }
   function watchSheet() {
     var sheet = document.querySelector('.set-sheet');
     if (!sheet) { setTimeout(watchSheet, 600); return; }
-    new MutationObserver(function () { fillSheet(sheet); })
-      .observe(sheet, { childList: true, attributes: true, attributeFilter: ['class'] });
+    var wasOn = false;
+    new MutationObserver(function () {
+      var on = sheet.classList.contains('on');
+      if (on && !wasOn) sheet.scrollTop = 0; /* never open mid-scroll / clipped */
+      wasOn = on;
+      fillSheet(sheet);
+    }).observe(sheet, { childList: true, attributes: true, attributeFilter: ['class'] });
+    /* language/elder buttons are built by settings.js without updating their
+       own selected state; reflect the choice immediately + after it applies */
+    sheet.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('.set-opt,.set-btn');
+      if (!b) return;
+      var row = b.closest('.set-row');
+      var lbl = row && row.querySelector('.set-lbl');
+      var name = lbl ? (lbl.textContent || '').trim() : '';
+      var t = (b.textContent || '').trim();
+      if ((name === 'اللغة' || name === 'Language') && (t === 'عربي' || t === 'English')) {
+        row.querySelectorAll('.set-opt').forEach(function (x) { mark(x, x === b); });
+      }
+      setTimeout(function () { syncSheet(sheet); }, 180);
+      setTimeout(function () { syncSheet(sheet); }, 600);
+    });
     fillSheet(sheet);
   }
   watchSheet();
