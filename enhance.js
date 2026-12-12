@@ -369,7 +369,7 @@
     'خطط لحفظك • متابعة وتكرار ذكي': 'Plan, track & smart repetition',
     'ورد اليوم': "Today's wird", 'أكمل ذكرك وختمتك من حيث توقفت': 'Continue your dhikr and khatmah',
     'متابعة الذكر ‹': 'Continue dhikr ›', 'الرئيسية': 'Home', 'القرآن': 'Quran',
-    'الأذكار': 'Adhkar', 'المزيد': 'More',
+    'الأذكار': 'Adhkar', 'المزيد': 'More', 'السبحة': 'Tasbih',
     'ثبّت «أثر طيّب» على شاشتك': 'Install Athar Tayeb on your home screen',
     'تثبيت التطبيق': 'Install the app',
     'افتحه كتطبيق من الشاشة الرئيسية، ويشتغل من غير نت بعد أول فتح.':
@@ -846,16 +846,16 @@
 
   /* ---------- stories route: prayer card must not push the list down ---------- */
   function storiesPrayerCard() {
-    var onStories = /^#\/(stories|ruqyah)(\/|$)/.test(location.hash || '');
+    var onStories = /^#\/(stories|ruqyah|listen)(\/|$)/.test(location.hash || '');
     var candidates = document.querySelectorAll(
       '.platform-dashboard, #daily-card, #streak-card, .ah-card');
     candidates.forEach(function (c) {
-      if (c.closest('#px-stories,#px-ruqyah')) return;
+      if (c.closest('#px-stories,#px-ruqyah,#px-listen')) return;
       c.classList.toggle('at-hide-stories', onStories);
     });
     if (onStories) {
       document.querySelectorAll('main.site-card section, main.site-card article').forEach(function (c) {
-        if (c.closest('#px-stories,#px-ruqyah') || c.id === 'px-stories' || c.id === 'px-ruqyah') return;
+        if (c.closest('#px-stories,#px-ruqyah,#px-listen') || c.id === 'px-stories' || c.id === 'px-ruqyah' || c.id === 'px-listen') return;
         var h = c.querySelector('h1,h2,h3');
         if (h && (h.textContent || '').trim() === 'مواقيت الصلاة')
           c.classList.add('at-hide-stories');
@@ -1000,6 +1000,100 @@
     requestAnimationFrame(function () { auditQueued = false; auditTick(); });
   }).observe(document.body, { childList: true, subtree: true });
 
+
+
+  /* ---------- final polish: spacing observer + nav subtitles ---------- */
+  /* 4) countdown / verse-strip spacing, applied the moment those nodes
+     change (design.js rewrites the strip without spaces between our
+     interval ticks). Scoped to countdown + pager nodes only — verse and
+     hadith body text is never touched. */
+  var SPACING_SEL = '.ah-next, .reading-progress-text, .reading-pager .site-caption';
+  function fixSpacingText(t) {
+    return String(t)
+      .replace(/(متبقي)(?=[0-9٠-٩])/g, '$1 ')
+      .replace(/\b(in)(?=[0-9٠-٩])/g, '$1 ')
+      .replace(/(الآيات)(?=[0-9٠-٩])/g, '$1 ')
+      .replace(/([0-9٠-٩])\s*[-–—]\s*(?=[0-9٠-٩])/g, '$1 – ')
+      .replace(/([0-9٠-٩])(إلى|من)(?=[0-9٠-٩])/g, '$1 $2 ')
+      .replace(/([0-9٠-٩])(آية|آيات)(?![\u0600-\u06FF])/g, '$1 $2');
+  }
+  var spacingBusy = false;
+  function fixSpacing(root) {
+    if (spacingBusy) return;
+    spacingBusy = true;
+    try {
+      var roots = [];
+      if (root && root.nodeType === 1) {
+        if (root.matches && root.matches(SPACING_SEL)) roots.push(root);
+        if (root.querySelectorAll) root.querySelectorAll(SPACING_SEL)
+          .forEach(function (r) { roots.push(r); });
+      } else {
+        document.querySelectorAll(SPACING_SEL)
+          .forEach(function (r) { roots.push(r); });
+      }
+      roots.forEach(function (r) {
+        var walker = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
+        var node;
+        while (node = walker.nextNode()) {
+          var fixed = fixSpacingText(node.nodeValue);
+          if (fixed !== node.nodeValue) node.nodeValue = fixed;
+        }
+      });
+    } finally { spacingBusy = false; }
+  }
+  new MutationObserver(function (muts) {
+    if (spacingBusy) return;
+    for (var i = 0; i < muts.length; i++) {
+      var t = muts[i].target;
+      var el = t.nodeType === 3 ? t.parentElement : t;
+      if (el && el.closest && el.closest(SPACING_SEL)) { fixSpacing(el.closest(SPACING_SEL)); return; }
+      if (muts[i].type === 'childList' && el && el.querySelector &&
+          el.querySelector(SPACING_SEL)) fixSpacing(el);
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  setInterval(function () { fixSpacing(document.body); }, 1000);
+  setTimeout(function () { fixSpacing(document.body); }, 500);
+
+  /* 7) Khatma / Favorites / Notes nav cards ship without a subtitle
+     (design.js builds them label-only); add one, in the current language,
+     and keep the centre bottom-nav label + aria-label translated. */
+  var NAV_SUBS = {
+    '#/khatma': ['خطة ختمة وورد يومي', 'Khatmah plan & daily wird'],
+    '#/favorites': ['آياتك المحفوظة على جهازك', 'Verses saved on your device'],
+    '#/notes': ['ملاحظاتك على الآيات', 'Your notes on verses']
+  };
+  function navSubtitles() {
+    var en = curLang() === 'en';
+    Object.keys(NAV_SUBS).forEach(function (href) {
+      document.querySelectorAll('#platform-navigation a[href="' + href + '"]')
+        .forEach(function (a) {
+          var label = a.querySelector('.platform-nav-label') || a;
+          var sub = label.querySelector('small.at-nav-sub') ||
+            label.querySelector('small');
+          if (!sub) {
+            sub = document.createElement('small');
+            sub.className = 'at-nav-sub';
+            label.appendChild(sub);
+          }
+          var txt = en ? NAV_SUBS[href][1] : NAV_SUBS[href][0];
+          if (sub.textContent !== txt) sub.textContent = txt;
+        });
+    });
+    var center = document.querySelector('.ah-bottom .ah-center');
+    if (center) {
+      center.setAttribute('aria-label', en ? 'Tasbih and dhikr' : 'السبحة والذكر');
+      var span = center.querySelector('span');
+      if (span) {
+        var lbl = en ? 'Tasbih' : 'السبحة';
+        if (span.textContent !== lbl) span.textContent = lbl;
+      }
+    }
+  }
+  addEventListener('hashchange', function () { setTimeout(navSubtitles, 120); });
+  new MutationObserver(function () { navSubtitles(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  setInterval(navSubtitles, 1500);
+  setTimeout(navSubtitles, 600);
 
   watchSheet();
 })();
