@@ -9,9 +9,9 @@
 body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;max-width:820px;margin:0 auto;padding:28px 18px 48px;line-height:2;color:#22302a;background:#f7f2e7}
 header{background:linear-gradient(150deg,#0d6b52,#06382b);color:#f7f1de;border:1px solid rgba(212,175,90,.5);border-radius:26px;padding:26px 28px;margin-bottom:24px;text-align:center}
 header img{width:72px;height:72px;border-radius:20px;background:#fffdf8}
-header h1{font-family:'Aref Ruqaa','Amiri',serif;line-height:1.9;margin:.3em 0 0;color:#fdf8ea}
+header h1{font-family:'Aref Ruqaa','Amiri',serif;font-style:normal;line-height:2.05;padding-block:.12em .18em;overflow:visible;margin:.3em 0 0;color:#fdf8ea}
 main{background:#fffdf8;border:1px solid #e3d9c4;border-radius:24px;padding:10px 28px 28px;box-shadow:0 8px 24px rgba(6,56,43,.08)}
-h1{font-size:1.6em;color:#0b5c46}h2{font-family:'Aref Ruqaa','Amiri',serif;line-height:1.95;font-size:1.25em;color:#0b5c46;margin-top:1.5em;border-bottom:2px solid #e8cf8f;padding-bottom:.15em}
+h1{font-size:1.6em;color:#0b5c46;font-style:normal;line-height:2.05;padding-block:.12em .18em;overflow:visible}h2{font-family:'Aref Ruqaa','Amiri',serif;font-style:normal;line-height:2.05;padding-block:.12em .18em;overflow:visible;font-size:1.25em;color:#0b5c46;margin-top:1.5em;border-bottom:2px solid #e8cf8f;padding-bottom:.15em}
 table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3d9c4;padding:8px 10px;text-align:right}
 a{color:#0b6b55}.en{direction:ltr;text-align:left}
 .back{display:inline-block;margin-top:22px;background:linear-gradient(135deg,#c9a24a,#b08a2e);color:#1d2a22;font-weight:700;text-decoration:none;border-radius:999px;padding:12px 24px}
@@ -25,7 +25,7 @@ a{color:#0b6b55}.en{direction:ltr;text-align:left}
 <h2>1) ملخص سريع</h2>
 <ul>
 <li>التطبيق <strong>لا يطلب إنشاء حساب ولا تسجيل دخول</strong>، ولا يجمع اسمك أو بريدك أو رقم هاتفك.</li>
-<li>التطبيق <strong>لا يعرض إعلانات</strong>، ولا يستخدم تتبعًا أو تحليلات.</li>
+<li>التطبيق <strong>لا يعرض إعلانات</strong>، ولا يستخدم تتبعًا إعلانيًا أو تحليلات تسويقية. الاستثناء الوحيد عدّاد زيارات مجهول موضّح في البند 6.</li>
 <li>بياناتك الشخصية داخل التطبيق — مثل المفضلة والملاحظات والورد اليومي وعلامات القراءة — <strong>تُحفظ على جهازك فقط</strong>، ولا تُرسل إلينا ولا تُزامَن بين الأجهزة.</li>
 <li>موقعك الجغرافي <strong>لا يُرسل إلا بعد أن تضغط زر تحديد الموقع بنفسك</strong> وتوافق من النظام، ويُستخدم فقط لحساب مواقيت الصلاة، ولا يُحفَظ لدينا.</li>
 <li>الصوت ومواقيت الصلاة يحتاجان إنترنت، لأن التسجيلات وبيانات الصلاة تأتي من خدمات خارجية موضحة أدناه.</li>
@@ -52,7 +52,9 @@ a{color:#0b6b55}.en{direction:ltr;text-align:left}
 <tr><td>Open-Meteo / GeoNames</td><td>بحث المدن</td></tr>
 <tr><td>الخطوط</td><td>خطوط عربية محلية داخل الموقع، لا تُحمَّل من طرف ثالث</td></tr>
 <tr><td>GitHub Pages</td><td>استضافة الموقع الأصلي</td></tr>
+<tr><td>عدّاد الزيارات (Cloudflare Worker)</td><td>عدّ إجمالي مجهول للزوار مرة واحدة يوميًا من كل جهاز</td></tr>
 </table>
+<p><strong>عدّاد الزيارات المجهول:</strong> مرة واحدة في اليوم من كل جهاز، يرسل الموقع إشارة صغيرة إلى خدمة العداد لحساب إجمالي عدد الزوار الجدد والعائدين فقط. الإشارة لا تتضمن اسمًا ولا بريدًا ولا ما تقرؤه ولا ملفات تعريف ارتباط، ولا تُستخدم لبناء ملف عنك. وكأي طلب شبكة، قد ترى البنية التحتية عنوان IP تقنيًا أثناء الطلب، لكننا لا نخزّنه في سجل العداد ولا نربطه بهويتك. يحترم العداد إعدادَي «عدم التتبع» (Do Not Track) وGlobal Privacy Control في متصفحك، فلا يرسل شيئًا إذا كانا مفعّلين.</p>
 <p>قد تتلقى هذه الخدمات طلبات تقنية عادية (مثل عنوان IP) عند استخدامك لها، وتخضع لسياساتها الخاصة، ولا نتحكم فيها. وقد تسجّل GitHub Pages وخدمات المحتوى الخارجية الطلبات وفق سياساتها الخاصة.</p>
 
 <h2>7) الأطفال</h2>
@@ -73,7 +75,7 @@ a{color:#0b6b55}.en{direction:ltr;text-align:left}
 <hr>
 <div class="en">
 <h2>English summary</h2>
-<p><strong>Athar Tayeb — Privacy Policy (summary).</strong> Developer: Kareem Emad. Package: <code>com.kareememad.athartayeb</code>. No accounts, no login, no ads, no tracking/analytics. No personal data (no name, email, or phone) is collected by the app itself. Favorites, notes, daily wird, reading bookmarks, and tasbih counts are stored <strong>on your device only</strong> and are not sent to us or synced. Location is sent <strong>only after you press the location button and grant permission</strong>, to AlAdhan solely to calculate prayer times; it is not stored by us. Manual city search uses Open-Meteo/GeoNames. Audio streaming (mp3quran.net, AlQuran Cloud) and prayer times need internet. External source links follow those sites' own policies. For contact or error reports, use the contact section in the app/website at <a href="https://kareememad01.github.io/quran-kareem/">https://kareememad01.github.io/quran-kareem/</a></p>
+<p><strong>Athar Tayeb — Privacy Policy (summary).</strong> Developer: Kareem Emad. Package: <code>com.kareememad.athartayeb</code>. No accounts, no login, no ads and no advertising tracking or marketing analytics; the only exception is an anonymous visit counter that sends one small signal per device per day to count total new and returning visitors, with no name, email, reading data or cookies, respecting Do Not Track / Global Privacy Control (as with any network request, the infrastructure may technically see an IP address during the request, but it is not stored in the counter record). No personal data (no name, email, or phone) is collected by the app itself. Favorites, notes, daily wird, reading bookmarks, and tasbih counts are stored <strong>on your device only</strong> and are not sent to us or synced. Location is sent <strong>only after you press the location button and grant permission</strong>, to AlAdhan solely to calculate prayer times; it is not stored by us. Manual city search uses Open-Meteo/GeoNames. Audio streaming (mp3quran.net, AlQuran Cloud) and prayer times need internet. External source links follow those sites' own policies. For contact or error reports, use the contact section in the app/website at <a href="https://kareememad01.github.io/quran-kareem/">https://kareememad01.github.io/quran-kareem/</a></p>
 </div>
 
 

@@ -130,3 +130,90 @@ html[data-at-elder="1"] .set-opt,html[data-at-elder="1"] .set-btn{min-height:52p
 html[lang=en] .set-sheet{direction:ltr;text-align:left}
 html[lang=en] .set-qr-wrap .set-sub{text-align:center}
 .at-hide-stories{display:none!important}
+
+/* ==== full-audit fixes (interface layer only) ==== */
+/* 1) headings: no faux-italic Arabic, room for ascenders/diacritics */
+h1,h2,h3,h4,h5,h6,.site-heading,.px-head,.px-head h2,.platform-section-heading,
+.at-story-head,.px-tafsir-head,.tafsir-head,.qr-surah,.qr-book h2,.ah-card h2,
+.ah-section-head h2,.ah-greet h1,.ah-wird h2,.set-h,.at-prayer-default h2{
+  font-style:normal!important;overflow:visible!important;
+  line-height:2.05;padding-block:.12em .18em}
+h1 em,h2 em,h3 em,h1 i,h2 i,h3 i{font-style:normal!important}
+.qr-verse,.ah-verse-text,.daily-verse,.at-ayah,.px-dhikr p{
+  font-style:normal;line-height:2.45;padding-block:.16em .2em;overflow:visible}
+/* 2) banners home-only; footer stays at the very bottom */
+html.at-inner #at-resume,html.at-inner .at-resume,html.at-inner #at-install,
+html.at-inner #at-install-float,html.at-inner .at-inst-toast,
+html.at-inner .at-install,html.at-inner #at-wb{display:none!important}
+.site-footer{max-width:1120px;margin:28px auto 0;padding:18px 16px 8px;box-sizing:border-box}
+/* 3) bottom nav clearance + centre label */
+body:has(.ah-bottom){padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))!important}
+.ah-bottom .ah-center{width:70px;height:74px;gap:1px;padding:6px 2px 8px}
+.ah-bottom .ah-center svg{width:30px;height:30px;flex:none}
+.ah-bottom .ah-center span{font-size:.68rem;line-height:1.35;font-weight:700}
+.ah-bottom a[aria-current="page"]{color:#0b5c46;background:var(--platform-tint,#e7f0e9);
+  box-shadow:inset 0 0 0 1.5px rgba(176,138,46,.65)}
+html[data-theme=dark] .ah-bottom a[aria-current="page"],
+html[data-at-theme=night] .ah-bottom a[aria-current="page"]{color:#b1dbcb}
+.ah-bottom .ah-center[aria-current="page"]{color:#ffe9a8!important;
+  box-shadow:0 6px 16px rgba(6,56,43,.26),0 0 0 3px rgba(212,175,90,.55)}
+/* 4) unknown-route card */
+.at-notfound{max-width:720px;margin:28px auto;padding:28px 22px;text-align:center;
+  background:var(--platform-panel,#fffdf8);border:1px solid var(--at-line,rgba(176,138,46,.4));
+  border-radius:24px;box-shadow:var(--platform-shadow,0 8px 22px rgba(6,56,43,.08))}
+.at-notfound h2{margin:0;color:var(--platform-green,#0b5c46)}
+.at-notfound p{color:var(--site-ink-2,#5d6a61);line-height:1.9}
+.at-notfound a{display:inline-flex;align-items:center;min-height:48px;padding:10px 24px;
+  border-radius:999px;background:linear-gradient(135deg,#c9a24a,#b08a2e);
+  color:#1d2a22;font-weight:700;text-decoration:none}
+/* 5+9) library: no flash, tighter cards, unified numbering */
+.qr-library{transition:opacity .15s ease}
+.qr-library .qr-book{min-height:0;padding:16px 18px}
+.qr-library .qr-book p{margin:.35em 0;line-height:1.85}
+.qr-library .qr-book-icon{font-variant-numeric:normal;font-weight:700}
+/* 6) ajza: expanded card must not stretch its neighbours */
+.px-juz-grid,.at-juz-grid,[class*="juz"][class*="grid"]{align-items:start!important}
+*:has(>.px-juz-card){align-items:start!important}
+.px-juz-card{align-self:start;height:auto;min-height:0}
+/* 7) back pill never overlaps heading cards */
+.at-back{position:relative;z-index:3;margin:12px 0 14px;clear:both}
+.at-back+*{margin-top:0}
+.px-head,.at-story-head,.px-tafsir-head{clear:both}
+/* 8) listening controls fill their row */
+.qr-audio,.at-player,.at-listen{box-sizing:border-box;width:100%}
+.qr-audio,.at-player{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.qr-audio select,.at-player select,.at-listen select{flex:1 1 180px;min-width:min(180px,100%)}
+.qr-audio input[type=range],.at-player input[type=range]{flex:1 1 160px;width:auto}
+.qr-audio>* ,.at-player>*{min-width:0}
+/* 10) stories/prophets/names/series/videos: tighter, 2 cols on desktop */
+.at-story-list .at-card,.at-prop-list .at-card,.at-series-list .at-card,
+#px-names .at-card,#px-videos .at-card,.at-vid{min-height:0;padding:14px 16px}
+.at-story-list .at-card p,.at-prop-list .at-card p,.at-series-list .at-card p,
+#px-names .at-card p{margin:.3em 0;line-height:1.8}
+@media(min-width:900px){
+  .at-story-list,.at-prop-list,.at-series-list,#px-names .at-list,
+  #px-videos .at-list,#px-series .at-list{
+    grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
+/* 11) night theme: settings sheet dark with readable contrast */
+html[data-at-theme=night] .set-sheet,html[data-theme=dark] .set-sheet{
+  background:#12241e!important;color:#f3f0e9!important}
+html[data-at-theme=night] .set-h,html[data-theme=dark] .set-h{
+  background:#12241e!important;color:#f3e5bb!important}
+html[data-at-theme=night] .set-lbl,html[data-theme=dark] .set-lbl{color:#f3f0e9!important}
+html[data-at-theme=night] .set-sub,html[data-theme=dark] .set-sub{color:#c8d8ce!important}
+html[data-at-theme=night] .set-opt,html[data-at-theme=night] .set-btn,
+html[data-theme=dark] .set-opt,html[data-theme=dark] .set-btn{
+  background:#1b332a;color:#f3f0e9;border-color:#3d5c4d}
+html[data-at-theme=night] .set-row,html[data-theme=dark] .set-row{border-color:#2c4a3c}
+/* 12) senior mode enlarges the sheet too */
+html[data-at-elder="1"] .set-sheet{font-size:18px;line-height:2}
+html[data-at-elder="1"] .set-h{font-size:1.5rem}
+html[data-at-elder="1"] .set-lbl{font-size:1.18rem}
+html[data-at-elder="1"] .set-sub{font-size:1.02rem;line-height:2}
+html[data-at-elder="1"] .set-opt,html[data-at-elder="1"] .set-btn{
+  min-height:58px;padding:10px 20px;font-size:1.05rem}
+html[data-at-elder="1"] .set-x{min-width:52px;min-height:52px;font-size:1.2rem}
+/* 13) QR fully visible inside the sheet */
+.set-qr-wrap{padding-bottom:8px;scroll-margin-bottom:24px}
+.set-qr-wrap canvas{width:min(168px,62vw)!important;height:auto!important;aspect-ratio:1}

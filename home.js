@@ -225,7 +225,7 @@
     bottomNav.append(
       item(ICONS.home, 'الرئيسية', '#/', () => { location.hash = '#/'; window.scrollTo({ top: 0, behavior: 'smooth' }); }, 'on'),
       item(ICONS.book, 'القرآن', '#/', openReader),
-      item(ICONS.beads, '', '#/tasbih', null, 'ah-center'),
+      item(ICONS.beads, 'السبحة', '#/tasbih', null, 'ah-center'),
       item(ICONS.adhkar, 'الأذكار', '#/adhkar'),
       item(ICONS.more, 'المزيد', '#/', goSections)
     );
@@ -312,6 +312,7 @@
       bottomNav.style.display = '';
       const active = hash.startsWith('#/tasbih') ? 2
         : hash.startsWith('#/adhkar') ? 3
+        : reader ? 1
         : show ? 0 : 4;
       [...bottomNav.children].forEach((a, i) => {
         a.classList.toggle('on', i === active);

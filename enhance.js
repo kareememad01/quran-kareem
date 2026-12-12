@@ -497,7 +497,9 @@
   function enhanceLibrary() {
     if ((location.hash || '') !== '#/library') return;
     var grid = document.querySelector('.qr-library');
-    if (!grid || grid.dataset.atEnhanced === '1') return;
+    if (!grid) return;
+    if (grid.dataset.atEnhanced === '1') { grid.style.visibility = ''; return; }
+    grid.style.visibility = 'hidden'; /* no flash of the 3-book grid */
     grid.dataset.atEnhanced = '1';
     var en = document.documentElement.lang === 'en';
     EXTRA_BOOKS.forEach(function (b, i) {
@@ -537,9 +539,19 @@
       });
       empty.hidden = shown > 0;
     });
+    renumberLibrary(grid);
+    grid.style.visibility = '';
   }
-  addEventListener('hashchange', function () { setTimeout(enhanceLibrary, 350); });
-  setInterval(enhanceLibrary, 1200);
+  function renumberLibrary(grid) {
+    grid = grid || document.querySelector('.qr-library');
+    if (!grid) return;
+    grid.querySelectorAll('.qr-book-icon').forEach(function (ic, i) {
+      var n = String(i + 1).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
+      if (ic.textContent !== n) ic.textContent = n;
+    });
+  }
+  addEventListener('hashchange', function () { setTimeout(enhanceLibrary, 50); });
+  setInterval(enhanceLibrary, 300);
   setTimeout(enhanceLibrary, 600);
 
   /* ---------- English mode: settings sheet + explore/section cards ----------
@@ -605,7 +617,75 @@
     'صفحة صفحة زي المصحف': 'Page by page, like the printed mushaf',
     'قصص من قنوات باسم أصحابها': 'Stories from named channels',
     'الإبلاغ عن خطأ أو شكوى': 'Report an error or complaint',
-    'الأجزاء والأحزاب': 'Juz & hizb'
+    'الأجزاء والأحزاب': 'Juz & hizb',
+    /* top utility buttons (design.js rewrites these labels on toggle) */
+    '☾ ليلي': '☾ Night', '☀ نهاري': '☀ Day',
+    'وضع التركيز': 'Focus mode', 'إنهاء التركيز': 'Exit focus',
+    'إيقاف الحركة': 'Turn motion off', 'تشغيل الحركة': 'Turn motion on',
+    'مساحة هادئة للقراءة': 'A quiet space for reading',
+    'قرآن وذكر · by Kareem Emad': 'Quran & dhikr · by Kareem Emad',
+    /* reading-streak card (streak.js) */
+    'سلسلة القراءة': 'Reading streak', 'يوم واحد': '1 day', 'يومان': '2 days',
+    'لم تُسجَّل قراءة اليوم': "Today's reading is not logged yet",
+    'لم تبدأ السلسلة بعد': "The streak has not started yet",
+    'سجّلنا قراءتك اليوم. عُد غدًا لتكمل السلسلة.':
+      "Today's reading is logged. Come back tomorrow to keep the streak going.",
+    'افتح المصحف اليوم لتكمل السلسلة.': 'Open the mushaf today to keep the streak going.',
+    'ابدأ سلسلة جديدة اليوم بفتح المصحف.': 'Start a new streak today by opening the mushaf.',
+    'افتح المصحف اليوم لتسجيل أول يوم.': 'Open the mushaf today to log your first day.',
+    /* gentle reminder card + welcome-back banner (reminder.js, its own English) */
+    'تذكير هادئ بالقراءة': 'A gentle reading reminder',
+    'إشعار هادئ في الدقيقة التي تختارها إذا غبت عن الموقع نحو يوم، حتى لو كان الموقع مغلقًا. اختياري. إن غبت يصلك تذكير كل يوم لأول ثلاثة أيام، ثم كل 4 أيام، ويتوقف فور عودتك أو عند إيقافه. يُحفظ فقط عنوان الإشعار على جهازك ووقت التذكير الذي اخترته، دون أي بيانات قراءة. الموقع يعمل كاملًا بدونه.':
+      'A calm notification at the exact minute you choose if you have been away for about a day, even when the site is closed. Optional. If you stay away you get one every day for the first three days, then one every 4 days, and it stops as soon as you return or turn it off. Only your device notification address and the chosen time are stored, never your reading data. The site works fully without it.',
+    'اختياري · اضغط للضبط': 'Optional · tap to set up',
+    'وقت التذكير:': 'Reminder time:',
+    'تفعيل التذكير': 'Turn reminder on', 'إيقاف التذكير': 'Turn reminder off',
+    'جرّب إشعارًا الآن': 'Send a test now',
+    'تم تحديث الوقت.': 'Time updated.',
+    'تعذر الاتصال الآن. حاول لاحقًا.': 'Could not connect now. Try again later.',
+    'تم إيقاف التذكير.': 'Reminder is off.',
+    'على الآيفون: أضف الموقع إلى الشاشة الرئيسية ثم افتحه من الأيقونة لتفعيل التذكير.':
+      'On iPhone: add the site to your Home Screen, then open it from the icon to turn the reminder on.',
+    'هذا المتصفح لا يدعم التذكير. جرّب Chrome.':
+      'This browser does not support reminders. Try Chrome.',
+    'جارٍ التفعيل…': 'Turning on…',
+    'لم يُسمح بالإشعارات. يمكنك السماح بها من إعدادات المتصفح ثم المحاولة مرة أخرى.':
+      'Notifications were not allowed. You can allow them in browser settings and try again.',
+    'تم تفعيل التذكير.': 'Reminder is on.',
+    'تعذر التفعيل الآن. الموقع يعمل كالمعتاد، حاول لاحقًا.':
+      'Could not turn it on now. The site works as usual, try again later.',
+    'جارٍ الإرسال…': 'Sending…',
+    'هذا المتصفح لا يدعم الإشعارات.': 'This browser does not support notifications.',
+    'الإشعارات موقوفة لهذا الموقع من إعدادات المتصفح. اسمح بها ثم جرّب مرة أخرى.':
+      'Notifications are blocked for this site in your browser settings. Allow them, then try again.',
+    'أُرسل الإشعار. سيصل خلال لحظات.': 'Sent. It should arrive in a moment.',
+    'تعذر الإرسال الآن. التذكير نفسه ما زال مفعّلًا.':
+      'Could not send now. The reminder itself stays on.',
+    'تعذر الإرسال الآن.': 'Could not send now.',
+    'تذكير يومي بوردك (اختياري)': 'Daily reminder for your wird (optional)',
+    'اختر الدقيقة التي تناسبك، ويصلك إشعار هادئ إن غبت نحو يوم، ثم كل 4 أيام إن طالت المدة. هو نفس التذكير الاختياري في أسفل الموقع، ومغلق حتى تفعّله.':
+      'Pick the exact minute that suits you and get one calm notification if you have been away for about a day, then one every 4 days if it goes on. It is the same optional reminder as at the bottom of the site, and it stays off until you turn it on.',
+    'أهلًا بعودتك': 'Welcome back',
+    'مرّ وقت منذ آخر زيارة. لا بأس، المهم أنك رجعت. تابع بهدوء من حيث توقفت.':
+      'It has been a while. No worries, what matters is that you are here. Continue gently from where you stopped.',
+    'تابع من حيث توقفت': 'Continue where I stopped', 'لاحقًا': 'Later',
+    /* resume banner (media.js) + install card/banner/toast (install.js) */
+    'كمّل من حيث وقفت': 'Pick up where you left off', 'كمّل': 'Continue',
+    'أضف أثر طيّب إلى شاشة هاتفك': 'Add Athar Tayeb to your home screen',
+    'يفتح مثل التطبيق، ويعمل بدون إنترنت بعد أول فتح.':
+      'Opens like an app and works offline after the first visit.',
+    'إضافة إلى الشاشة الرئيسية': 'Add to home screen',
+    'أضف الموقع إلى الشاشة الرئيسية كتطبيق': 'Add this site to your home screen as an app',
+    'إضافة': 'Add',
+    'على الآيفون: افتح الموقع من متصفح Safari، اضغط زر المشاركة (المربع والسهم لأعلى)، ثم اختر «إضافة إلى الشاشة الرئيسية».':
+      'On iPhone: open this site in Safari, tap the Share button (square with an arrow), then choose "Add to Home Screen".',
+    'اضغط على قائمة المتصفح (⋮ أو ⋯) ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». إذا لم تجدها افتح الموقع من Chrome.':
+      'Open the browser menu (⋮ or ⋯), then choose "Install app" or "Add to Home Screen". If you do not see it, open the site in Chrome.',
+    'تم إضافة الموقع إلى الشاشة الرئيسية': 'Added to your home screen',
+    /* footer: version/update (extras.js, update.js) */
+    'تحديث الموقع الآن': 'Update the site now', 'جارٍ التحديث…': 'Updating…',
+    'في تحديث جديد، دوس هنا': 'A new update is ready — tap here',
+    'بيتم التحديث…': 'Updating now…'
   };
   /* design.js translates some labels itself (e.g. تواصل معنا -> Contact);
      if our first sight of a node is already English, map it back so Arabic
@@ -615,9 +695,56 @@
     if (!UI_AR[UI_EN[ar]]) UI_AR[UI_EN[ar]] = ar;
   });
   var uiOriginals = new WeakMap();
+  /* dynamic strings (counts, times, version) in both directions, so a node
+     first built in either language still restores correctly */
+  function arNum(t) { return String(t).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+  function daysEn(phrase) {
+    var m = /^([٠-٩]+) (?:أيام|يومًا)$/.exec(phrase);
+    if (m) return arDigits(m[1]) + ' days';
+    return UI_EN[phrase] || null;
+  }
+  function daysAr(phrase) {
+    var m = /^(\d+) days$/.exec(phrase);
+    if (m) { var n = +m[1]; return n === 1 ? 'يوم واحد' : n === 2 ? 'يومان'
+      : arNum(n) + (n <= 10 ? ' أيام' : ' يومًا'); }
+    return null;
+  }
+  function dynEn(key) {
+    var m;
+    if ((m = /^أطول سلسلة: (.+)$/.exec(key)) && daysEn(m[1]))
+      return 'Longest streak: ' + daysEn(m[1]);
+    if (daysEn(key)) return daysEn(key);
+    if ((m = /^مفعّل · (\d{1,2}:\d{2})$/.exec(key))) return 'On · ' + m[1];
+    if ((m = /^✓ التذكير مفعّل الساعة (\d{1,2}:\d{2})\. يصلك تذكير كل يوم لأول ثلاثة أيام غياب، ثم كل 4 أيام، ويتوقف فور عودتك\. يمكنك إيقافه من الزر\.$/.exec(key)))
+      return '✓ Reminder is on at ' + m[1] + '. You get one a day for the first three days away, then one every 4 days, and it stops as soon as you return. Turn it off with the button.';
+    if ((m = /^مرّت (\d+) أيام منذ آخر زيارة\. لا بأس، المهم أنك رجعت\. تابع بهدوء من حيث توقفت\.$/.exec(key)))
+      return 'It has been ' + m[1] + ' days. No worries, what matters is that you are here. Continue gently from where you stopped.';
+    if ((m = /^تعذر الإرسال الآن \((.+)\)\. التذكير نفسه ما زال مفعّلًا\.$/.exec(key)))
+      return 'Could not send now (' + m[1] + '). The reminder itself stays on.';
+    if ((m = /^الإصدار (\S+) ·$/.exec(key))) return 'Version ' + m[1] + ' ·';
+    return null;
+  }
+  function dynAr(key) {
+    var m;
+    if ((m = /^Longest streak: (.+)$/.exec(key)) && daysAr(m[1]))
+      return 'أطول سلسلة: ' + daysAr(m[1]);
+    if (/^\d+ days$/.test(key) && daysAr(key)) return daysAr(key);
+    if ((m = /^On · (\d{1,2}:\d{2})$/.exec(key))) return 'مفعّل · ' + m[1];
+    if ((m = /^✓ Reminder is on at (\d{1,2}:\d{2})\. You get one a day for the first three days away, then one every 4 days, and it stops as soon as you return\. Turn it off with the button\.$/.exec(key)))
+      return '✓ التذكير مفعّل الساعة ' + m[1] + '. يصلك تذكير كل يوم لأول ثلاثة أيام غياب، ثم كل 4 أيام، ويتوقف فور عودتك. يمكنك إيقافه من الزر.';
+    if ((m = /^It has been (\d+) days\. No worries, what matters is that you are here\. Continue gently from where you stopped\.$/.exec(key)))
+      return 'مرّت ' + m[1] + ' أيام منذ آخر زيارة. لا بأس، المهم أنك رجعت. تابع بهدوء من حيث توقفت.';
+    if ((m = /^Could not send now \((.+)\)\. The reminder itself stays on\.$/.exec(key)))
+      return 'تعذر الإرسال الآن (' + m[1] + '). التذكير نفسه ما زال مفعّلًا.';
+    if ((m = /^Version (\S+) ·$/.exec(key))) return 'الإصدار ' + m[1] + ' ·';
+    return null;
+  }
+  var UI_ROOTS = '.set-sheet, #platform-navigation, .platform-top, .streak-card,' +
+    ' #at-rem, #at-rem-panel, .at-plan-rem, #at-wb, #at-install,' +
+    ' #at-install-float, .at-inst-toast, #at-resume, .site-footer, #at-update-bar';
   function applyUiLang() {
     var en = curLang() === 'en';
-    document.querySelectorAll('.set-sheet, #platform-navigation').forEach(function (root) {
+    document.querySelectorAll(UI_ROOTS).forEach(function (root) {
       var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       var node;
       while (node = walker.nextNode()) {
@@ -625,12 +752,18 @@
         if (orig === undefined) {
           orig = node.nodeValue;
           var seen = (orig || '').trim();
-          if (UI_AR[seen]) orig = orig.replace(seen, UI_AR[seen]);
+          var back = UI_AR[seen] || dynAr(seen);
+          if (back) orig = orig.replace(seen, back);
           uiOriginals.set(node, orig);
         }
         var key = (orig || '').trim();
         if (!key || key === 'عربي' || key === 'English') continue;
-        var target = (en && UI_EN[key]) ? orig.replace(key, UI_EN[key]) : orig;
+        var enText = UI_EN[key] || dynEn(key);
+        /* streak number: Arabic-Indic digits become Western in English */
+        if (!enText && /^[٠-٩]+$/.test(key) && node.parentElement &&
+            node.parentElement.classList.contains('streak-num'))
+          enText = arDigits(key);
+        var target = (en && enText) ? orig.replace(key, enText) : orig;
         if (node.nodeValue !== target) node.nodeValue = target;
       }
     });
@@ -640,8 +773,21 @@
       var x = sheet.querySelector('.set-x');
       if (x) x.setAttribute('aria-label', en ? 'Close' : 'إغلاق');
     }
+    var themeBtn = document.querySelector('.platform-theme');
+    if (themeBtn) themeBtn.setAttribute('aria-label', en ? 'Toggle appearance' : 'تبديل المظهر');
+    var pill = document.querySelector('.ah-theme-pill');
+    if (pill) pill.setAttribute('aria-label', en ? 'Change appearance' : 'تغيير المظهر');
+    var streak = document.querySelector('.streak-card');
+    if (streak) streak.setAttribute('aria-label', en ? 'Reading streak' : 'سلسلة القراءة');
   }
-  new MutationObserver(function () { applyUiLang(); })
+  /* design.js / streak.js / reminder.js repaint their labels in Arabic on
+     toggle and click; re-apply right after so English mode never lingers */
+  var uiClickTimer = null;
+  document.addEventListener('click', function () {
+    clearTimeout(uiClickTimer);
+    uiClickTimer = setTimeout(applyUiLang, 150);
+  }, true);
+  new MutationObserver(function () { applyUiLang(); counterNote(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   setInterval(applyUiLang, 1500);
   setTimeout(applyUiLang, 600);
@@ -717,14 +863,19 @@
      tracking is added. */
   function counterNote() {
     var f = document.querySelector('.site-footer');
-    if (!f || document.getElementById('at-vc')) return;
-    var p = document.createElement('p');
-    p.id = 'at-vc';
-    p.style.cssText = 'margin:10px 0;font-size:.9rem;line-height:1.8;opacity:.9';
-    p.textContent = curLang() === 'en'
+    if (!f) return;
+    var p = document.getElementById('at-vc');
+    if (!p) {
+      p = document.createElement('p');
+      p.id = 'at-vc';
+      p.style.cssText = 'margin:10px 0;font-size:.9rem;line-height:1.8;opacity:.9';
+      f.appendChild(p);
+    }
+    /* keep the note in the current language even after switching */
+    var txt = curLang() === 'en'
       ? 'Anonymous visit counter: we only count visitors, day by day. We store no name, no IP address, nothing you read and no cookies.'
       : 'عدّاد زيارات مجهول: نحسب عدد الزوار فقط، يومًا بيوم. لا نحفظ اسمًا ولا عنوان IP ولا ما تقرؤه ولا أي ملفات تعريف ارتباط.';
-    f.appendChild(p);
+    if (p.textContent !== txt) p.textContent = txt;
   }
   setInterval(counterNote, 2000);
   setTimeout(counterNote, 800);
@@ -745,6 +896,74 @@
       }).catch(function () {});
     } catch (e) {}
   }, 9000);
+
+
+  /* ---------- full-audit fixes: routes, banners, footer, labels ---------- */
+  var KNOWN_ROUTES = { '':1, listen:1, 'hadith-books':1, adhkar:1, khatma:1,
+    prayer:1, tasbih:1, library:1, stories:1, radio:1, prophets:1, zakat:1,
+    names:1, series:1, videos:1, watch:1, pages:1, theme:1, elder:1, share:1,
+    mushaf:1, reader:1, juz:1, ajza:1, divisions:1, hadith:1, ruqyah:1,
+    calendar:1, hijri:1, favorites:1, favourites:1, notes:1, settings:1,
+    search:1, surah:1, tafsir:1, wird:1, daily:1, install:1, privacy:1,
+    about:1, contact:1, video:1, story:1, memorization:1 };
+  function routeName() {
+    var m = /^#\/([a-z][a-z-]*)/.exec(location.hash || '');
+    return m ? m[1] : '';
+  }
+  function auditTick() {
+    var route = routeName();
+    var home = route === '';
+    document.documentElement.classList.toggle('at-inner', !home);
+    /* footer always last, above the fixed bottom nav */
+    var footer = document.querySelector('.site-footer');
+    var nav = document.querySelector('.ah-bottom');
+    if (footer && nav && footer.nextElementSibling !== nav)
+      document.body.insertBefore(footer, nav);
+    else if (footer && !nav && footer.parentElement !== document.body)
+      document.body.appendChild(footer);
+    /* unknown hash route: friendly not-found with a way home */
+    var nf = document.getElementById('at-notfound');
+    if (!KNOWN_ROUTES[route]) {
+      if (!nf) {
+        nf = document.createElement('section');
+        nf.id = 'at-notfound'; nf.className = 'at-notfound';
+        var en = curLang() === 'en';
+        nf.innerHTML = '<h2></h2><p></p><a href="#/"></a>';
+        nf.querySelector('h2').textContent = en ? 'Page not found' : 'الصفحة غير موجودة';
+        nf.querySelector('p').textContent = en
+          ? 'This link does not lead to a section of Athar Tayeb.'
+          : 'الرابط ده مش بيودي لقسم موجود في أثر طيّب.';
+        nf.querySelector('a').textContent = en ? 'Back to home' : 'العودة للرئيسية';
+        var host = document.querySelector('main.site-card') ||
+          document.querySelector('.platform-shell') || document.body;
+        host.prepend(nf);
+      }
+    } else if (nf) nf.remove();
+    /* library: enhance as soon as the grid exists, keep numbering unified */
+    if (route === 'library') { enhanceLibrary(); renumberLibrary(); }
+    /* UI-label plurals only (series/videos), never religious text */
+    if (route === 'series' || route === 'videos' || route === 'watch')
+    ['px-series', 'px-videos'].forEach(function (id) {
+      var sec = document.getElementById(id);
+      if (!sec) return;
+      var walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
+      var node;
+      while (node = walker.nextNode()) {
+        var t = node.nodeValue;
+        var fixed = t.replace(/([0-9٠-٩]+)\s+حلقة(?![\u0600-\u06FF])/g, '$1 حلقات')
+                     .replace(/([0-9٠-٩]+)\s+قناة(?![\u0600-\u06FF])/g, '$1 قنوات');
+        if (fixed !== t) node.nodeValue = fixed;
+      }
+    });
+  }
+  addEventListener('hashchange', function () { setTimeout(auditTick, 60); });
+  setInterval(auditTick, 700);
+  setTimeout(auditTick, 400);
+  var auditQueued = false;
+  new MutationObserver(function () {
+    if (auditQueued) return; auditQueued = true;
+    requestAnimationFrame(function () { auditQueued = false; auditTick(); });
+  }).observe(document.body, { childList: true, subtree: true });
 
 
   watchSheet();
