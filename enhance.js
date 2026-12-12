@@ -25,9 +25,36 @@
     skel.innerHTML = '<div class="bar"><i></i></div><div class="card"></div><div class="card"></div><div class="card"></div><p>جارٍ تجهيز القسم…</p>';
     var host = document.querySelector('.platform-shell') || document.body;
     host.appendChild(skel);
-    skelTimer = setTimeout(hideSkeleton, 20000); /* never trap the user */
+    skelTimer = setTimeout(hideSkeleton, 7000); /* never trap the user */
   }
-  function onHash() { if (LAZY.test(location.hash || '') && !lazyDone) showSkeleton(); else hideSkeleton(); }
+  var ROUTE_ID = { stories: 'px-stories', radio: 'px-radio', prophets: 'px-prophets',
+    zakat: 'px-zakat', names: 'px-names', series: 'px-series', videos: 'px-videos',
+    watch: 'px-watch', pages: 'px-pages', theme: 'px-theme', elder: 'px-elder', share: 'px-share' };
+  function ensureSection() {
+    var m = /^#\/([a-z]+)/.exec(location.hash || '');
+    if (!m) return;
+    var id = ROUTE_ID[m[1]];
+    if (id) {
+      var sec = document.getElementById(id);
+      /* library.js route() owns visibility; only rescue a section that is
+         built with content but stuck hidden (e.g. after a re-render) */
+      if (sec && sec.dataset.sectionHidden === 'true' && sec.children.length > 1 &&
+          (sec.textContent || '').trim().length > 40)
+        sec.dataset.sectionHidden = 'false';
+      if (sec && sec.dataset.sectionHidden !== 'true') hideSkeleton();
+    } else if (m[1] === 'library') {
+      var enter = document.querySelector('.qr-enter');
+      if (enter && (enter.querySelectorAll('a').length >= 3 ||
+          (enter.textContent || '').trim().length > 300)) hideSkeleton();
+    }
+  }
+  setInterval(function () {
+    if (skel || LAZY.test(location.hash || '')) ensureSection();
+  }, 600);
+  function onHash() {
+    if (LAZY.test(location.hash || '') && !lazyDone) { showSkeleton(); ensureSection(); }
+    else { hideSkeleton(); ensureSection(); }
+  }
   addEventListener('hashchange', onHash);
   if (LAZY.test(location.hash || '')) setTimeout(onHash, 300);
 
@@ -155,7 +182,7 @@
   function syncSheet(sheet) {
     if (!sheet) return;
     var lang = curLang(), theme = curTheme();
-    var elderOn = document.documentElement.hasAttribute('data-at-elder');
+    var elderOn = elderState();
     sheet.querySelectorAll('.set-row').forEach(function (row) {
       var lbl = row.querySelector('.set-lbl');
       var name = lbl ? (lbl.textContent || '').trim() : '';
@@ -257,12 +284,164 @@
       var name = lbl ? (lbl.textContent || '').trim() : '';
       var t = (b.textContent || '').trim();
       if ((name === 'اللغة' || name === 'Language') && (t === 'عربي' || t === 'English')) {
+        e.preventDefault(); e.stopPropagation();
+        var want = t === 'English' ? 'en' : 'ar';
         row.querySelectorAll('.set-opt').forEach(function (x) { mark(x, x === b); });
+        if (curLang() !== want) {
+          var src = document.querySelector('.platform-language');
+          if (src) src.click(); /* fresh lookup: toggles either way */
+        }
+      } else if (name === 'وضع كبار السن' || name === 'Elderly mode') {
+        e.preventDefault(); e.stopPropagation();
+        applyElder(!elderState());
+        mark(b, elderState());
       }
-      setTimeout(function () { syncSheet(sheet); }, 180);
-      setTimeout(function () { syncSheet(sheet); }, 600);
-    });
+      setTimeout(function () { syncSheet(sheet); applyHomeLang(); }, 180);
+      setTimeout(function () { syncSheet(sheet); applyHomeLang(); }, 700);
+    }, true);
     fillSheet(sheet);
   }
+
+  /* ---------- elder mode: works before lazy library.js, state always shown ---------- */
+  var K_ELDER = 'athar.elder.v1';
+  function elderState() {
+    if (document.documentElement.dataset.atElder === '1') return true;
+    try { return localStorage.getItem(K_ELDER) === '1'; } catch (err) { return false; }
+  }
+  function applyElder(on) {
+    if (on) document.documentElement.dataset.atElder = '1';
+    else delete document.documentElement.dataset.atElder;
+    try { localStorage.setItem(K_ELDER, on ? '1' : '0'); } catch (err) {}
+    var src = document.getElementById('at-elder-btn');
+    if (src) src.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var sheet = document.querySelector('.set-sheet');
+    if (sheet) syncSheet(sheet);
+  }
+  if (elderState()) document.documentElement.dataset.atElder = '1'; /* restore after reload */
+
+  /* ---------- home strings in English mode (religious text untouched) ---------- */
+  var HOME_EN = {
+    'المظهر': 'Appearance', 'السلام عليكم ورحمة الله': 'Peace be upon you',
+    'صباح النور والطمأنينة': 'A morning of light and calm',
+    'مساء النور والطمأنينة': 'An evening of light and calm',
+    '✦ القاهرة': '✦ Cairo', 'آية اليوم': 'Verse of the day',
+    'تأمل الآية': 'Reflect on the verse', 'مواقيت الصلاة': 'Prayer times',
+    'القاهرة • بتوقيت مصر': 'Cairo • Egypt time', 'عرض الكل ‹': 'View all ›',
+    'استكشف': 'Explore', 'القرآن الكريم': 'The Holy Quran',
+    'قراءة وتدبر • ٦٢٣٦ آية': 'Read & reflect • 6,236 verses',
+    'الاستماع للتلاوة': 'Listen to recitation',
+    'مختارات بأصوات كبار القراء': 'Selections by renowned reciters',
+    'الحديث الشريف': 'Hadith', 'من البخاري ومسلم بمصادرها': 'From Bukhari & Muslim, sourced',
+    'حصن المسلم': 'Hisn al-Muslim', 'أذكار الصباح والمساء': 'Morning & evening adhkar',
+    'أدوات الحفظ والمراجعة': 'Memorization & review',
+    'خطط لحفظك • متابعة وتكرار ذكي': 'Plan, track & smart repetition',
+    'ورد اليوم': "Today's wird", 'أكمل ذكرك وختمتك من حيث توقفت': 'Continue your dhikr and khatmah',
+    'متابعة الذكر ‹': 'Continue dhikr ›', 'الرئيسية': 'Home', 'القرآن': 'Quran',
+    'الأذكار': 'Adhkar', 'المزيد': 'More',
+    'ثبّت «أثر طيّب» على شاشتك': 'Install Athar Tayeb on your home screen',
+    'تثبيت التطبيق': 'Install the app',
+    'افتحه كتطبيق من الشاشة الرئيسية، ويشتغل من غير نت بعد أول فتح.':
+      'Open it as an app from your home screen; works offline after first open.',
+    'من زر المشاركة في المتصفح اختر «إضافة إلى الشاشة الرئيسية»، ويشتغل من غير نت بعد أول فتح.':
+      'From the browser share button choose "Add to Home Screen"; works offline after first open.',
+    'المواقيت تظهر عند الاتصال بالإنترنت': 'Times appear when you are online',
+    'الفجر': 'Fajr', 'الشروق': 'Sunrise', 'الظهر': 'Dhuhr',
+    'العصر': 'Asr', 'المغرب': 'Maghrib', 'العشاء': 'Isha'
+  };
+  var homeOriginals = new WeakMap();
+  function applyHomeLang() {
+    var en = curLang() === 'en';
+    document.querySelectorAll('#at-home, .ah-bottom').forEach(function (root) {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      var node;
+      while (node = walker.nextNode()) {
+        var p = node.parentElement;
+        if (!p || p.closest('.ah-verse-text,.ah-verse-src,.ah-wisdom,.ah-date,.ah-brand-name')) continue;
+        var orig = homeOriginals.get(node);
+        if (orig === undefined) { orig = node.nodeValue; homeOriginals.set(node, orig); }
+        var key = (orig || '').trim();
+        var target = orig;
+        if (en) {
+          if (HOME_EN[key]) target = orig.replace(key, HOME_EN[key]);
+          else if (key.indexOf('الصلاة القادمة:') === 0)
+            target = orig.replace('الصلاة القادمة:', 'Next prayer:')
+              .replace(/الفجر|الشروق|الظهر|العصر|المغرب|العشاء/,
+                function (m) { return HOME_EN[m] || m; });
+          else if (key === 'متبقي') target = orig.replace('متبقي', 'in');
+          else if (key.indexOf('حكمة اليوم:') === 0) continue; /* wisdom text stays Arabic */
+        }
+        if (node.nodeValue !== target) node.nodeValue = target;
+      }
+    });
+  }
+  new MutationObserver(function () { applyHomeLang(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  setTimeout(applyHomeLang, 600); setTimeout(applyHomeLang, 2000);
+
+  /* ---------- prayer section: Cairo by default until a city is chosen ---------- */
+  var PRAYER_NAMES = [['Fajr', 'الفجر'], ['Sunrise', 'الشروق'], ['Dhuhr', 'الظهر'],
+    ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
+  var prayerCard = null, prayerFetchTried = false;
+  function originalPrayerTimesShown() {
+    var main = document.querySelector('main.site-card') || document.body;
+    var cloneText = '';
+    main.querySelectorAll('.qr-enter').forEach(function (s) { cloneText += ' ' + (s.textContent || ''); });
+    return /(الفجر|Fajr)[^0-9٠-٩]{0,40}[0-9٠-٩]{1,2}[:：][0-9٠-٩]{2}/.test(cloneText);
+  }
+  function renderPrayerCard(timings) {
+    if (!prayerCard || !timings) return;
+    var en = curLang() === 'en';
+    var grid = prayerCard.querySelector('.at-prayer-grid');
+    grid.textContent = '';
+    PRAYER_NAMES.forEach(function (pair) {
+      var cell = document.createElement('div'); cell.className = 'at-prayer-cell';
+      var b = document.createElement('b'); b.textContent = en ? pair[0] : pair[1];
+      var t = document.createElement('time'); t.textContent = timings[pair[0]] || '--:--';
+      cell.append(b, t); grid.appendChild(cell);
+    });
+    prayerCard.querySelector('.at-prayer-note').textContent = en
+      ? 'Cairo — the default city. Choose another city below any time.'
+      : 'القاهرة — المدينة الافتراضية، وتقدر تغيّر المدينة من تحت في أي وقت.';
+    prayerCard.querySelector('h2').textContent = en ? 'Prayer times — Cairo' : 'مواقيت الصلاة — القاهرة';
+  }
+  function prayerDefault() {
+    var onPrayer = (location.hash || '') === '#/prayer';
+    if (!onPrayer) { if (prayerCard) { prayerCard.remove(); prayerCard = null; } return; }
+    if (originalPrayerTimesShown()) {
+      if (prayerCard) { prayerCard.remove(); prayerCard = null; }
+      return;
+    }
+    var main = document.querySelector('main.site-card');
+    if (!main) return;
+    if (!prayerCard) {
+      prayerCard = document.createElement('section');
+      prayerCard.className = 'at-prayer-default';
+      prayerCard.innerHTML = '<h2></h2><div class="at-prayer-grid"></div><p class="at-prayer-note"></p>';
+      var enter = main.querySelector('.qr-enter');
+      if (enter) main.insertBefore(prayerCard, enter); else main.prepend(prayerCard);
+    }
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem('athar.prayer.cache') || 'null'); } catch (err) {}
+    if (cached && cached.timings) renderPrayerCard(cached.timings);
+    if ((!cached || cached.day !== new Date().toDateString()) && !prayerFetchTried && navigator.onLine) {
+      prayerFetchTried = true;
+      fetch('https://api.aladhan.com/v1/timingsByCity?city=Cairo&country=EG&method=5')
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error(r.status)); })
+        .then(function (j) {
+          var t = j && j.data && j.data.timings; if (!t) return;
+          var timings = {};
+          PRAYER_NAMES.forEach(function (p) { timings[p[0]] = String(t[p[0]] || '').slice(0, 5); });
+          try {
+            localStorage.setItem('athar.prayer.cache',
+              JSON.stringify({ day: new Date().toDateString(), timings: timings }));
+          } catch (err) {}
+          renderPrayerCard(timings);
+        }).catch(function () {});
+    }
+  }
+  addEventListener('hashchange', function () { setTimeout(prayerDefault, 350); });
+  setInterval(function () { if ((location.hash || '') === '#/prayer') prayerDefault(); }, 1500);
+  setTimeout(prayerDefault, 600);
+
   watchSheet();
 })();

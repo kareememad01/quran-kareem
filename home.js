@@ -303,7 +303,18 @@
     const reader = document.documentElement.dataset.atReader === '1';
     const show = (hash === '#/' || hash === '' || hash === '#') && !reader;
     home.hidden = !show;
-    if (bottomNav) bottomNav.style.display = show ? '' : 'none';
+    /* bottom nav stays visible on every section view, not only home */
+    if (bottomNav) {
+      bottomNav.style.display = '';
+      const active = hash.startsWith('#/tasbih') ? 2
+        : hash.startsWith('#/adhkar') ? 3
+        : show ? 0 : 4;
+      [...bottomNav.children].forEach((a, i) => {
+        a.classList.toggle('on', i === active);
+        if (i === active) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+    }
     document.documentElement.classList.toggle('at-home-on', show);
   }
   addEventListener('hashchange', syncVisibility);
