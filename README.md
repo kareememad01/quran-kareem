@@ -4,6 +4,22 @@ by Kareem Emad
 
 An Arabic Quran reader with all 114 surahs, recitation, Arabic site search, sourced hadith and Quranic duas, a linked religious library, and location-based prayer times. No AI assistant or religious ruling service is included.
 
+**Live:** https://athartayeb.pages.dev/ · https://kareememad01.github.io/quran-kareem/
+
+## Features
+
+- All 114 surahs of the Quran
+- Recitation by multiple reciters
+- Search
+- Prayer times
+- Hadith
+- Dhikr
+- Memorization tools
+- Offline / installable web app
+- Themes
+- No ads
+- No account required
+
 ## Privacy
 
 Device location is requested only after pressing the location button. Coordinates are sent to AlAdhan for prayer time calculations and are not stored by this site. Manual city search uses Open-Meteo/GeoNames. Reading bookmarks stay in the visitor’s browser only. The optional reading reminder (off by default) stores only the browser's notification address and the chosen reminder hour on a free Cloudflare Worker, never reading data; turning it off deletes them. A simple anonymous visit counter runs on the same free Cloudflare Worker: once a day per device it adds 1 to a daily total (and 1 to an all-time device total the first time a device is seen). It stores only those numbers and the date, with no names, IP addresses, cookie, device ID or reading data; the browser keeps a small local mark of the last visit day so a device is counted once a day. It is skipped when the browser sends Do Not Track, and the site works the same if it fails. GitHub Pages and external content services may log requests under their own privacy policies. Cloudflare may also log requests under its own privacy policy.
@@ -55,7 +71,7 @@ with others.
 
 The OFL allows the licensed fonts to be used, studied, modified and
 redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
+fonts, including any derivative works, can be bundled, embedded,
 redistributed and/or sold with any software provided that any reserved
 names are not used by derivative works. The fonts and derivatives,
 however, cannot be released under any other type of license. The
@@ -95,7 +111,7 @@ redistributed and/or sold with any software, provided that each copy
 contains the above copyright notice and this license. These can be
 included either as stand-alone text files, human-readable headers or
 in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
+embedded data files as long as those fields can be easily viewed by the user.
 
 3) No Modified Version of the Font Software may use the Reserved Font
 Name(s) unless explicit written permission is granted by the corresponding
@@ -185,3 +201,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ```
+
+## License
+
+The code in this repository is licensed under the MIT License — see [LICENSE](LICENSE). Quran text, audio, fonts, and other third-party content keep their own licenses, as listed in [Sources and licenses](#sources-and-licenses) above.
